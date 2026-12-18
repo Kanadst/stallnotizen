@@ -61,6 +61,7 @@ button{font:600 19px Barlow,sans-serif;min-height:50px;padding:0 18px;border-rad
 .toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 8px 8px 18px;border-radius:14px;display:none;gap:12px;align-items:center;z-index:5;max-width:calc(100% - 28px)}
 .toast button{background:var(--tag);border:0;color:#151413}
 .ver{white-space:nowrap}
+#log{font-size:13px;white-space:pre-wrap;background:var(--card);padding:10px;border-radius:8px;overflow-x:auto}
 .small{font-size:15px;color:var(--mute);margin-top:30px}
 </style>
 </head>
@@ -81,7 +82,8 @@ button{font:600 19px Barlow,sans-serif;min-height:50px;padding:0 18px;border-rad
   <div class="selrow"><button id="selall" hidden>Alle auswählen</button><button id="selbtn">Mehrere löschen</button></div>
   <div id="list"></div>
   <div class="selbar" id="selbar"><button id="selcancel">Abbrechen</button><button id="seldel" disabled>Löschen</button></div>
-  <p class="small">Notiz antippen zum Ändern oder Löschen. Zum Löschen mehrerer Notizen: „Mehrere löschen“. <span id="st"></span> <span class="ver">Version 4</span></p>
+  <p class="small">Notiz antippen zum Ändern oder Löschen. Zum Löschen mehrerer Notizen: „Mehrere löschen“. <span id="st"></span> <span class="ver" id="ver">Version 5</span></p>
+  <pre id="log" hidden></pre>
 </main>
 <div class="toast" id="toast"><span id="tm"></span><button id="undo">Rückgängig</button></div>
 <script>
@@ -201,45 +203,51 @@ $('list').addEventListener('click',e=>{
 $('undo').addEventListener('click',()=>{if(last){last();last=null;render()}$('toast').style.display='none'});
 
 // ---- Spracheingabe (Chrome) mit automatischem Speichern ----
-// Chrome beendet die Erkennung schon bei kurzen Atempausen. Die App startet sie dann
-// sofort neu und speichert erst, wenn STILLE Millisekunden lang nichts gesagt wurde.
+// Gespeichert wird NUR, wenn STILLE ms lang kein neues Wort erkannt wurde (oder per Knopf).
+// Beendet Chrome die Erkennung zwischendurch, wird sie still neu gestartet.
 const STILLE=4000, START_WARTEN=10000;
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-let rec=null,listening=false,running=false,userStop=false,base='',segs='',curFin='',curPart='',lastAct=0,startAt=0,tick=null;
-const join=(...p)=>p.map(x=>x.trim()).filter(Boolean).join(' ');
+let rec=null,listening=false,running=false,base='',done='',cur='',lastAct=0,startAt=0,tick=null,retry=null;
+const join=(...p)=>p.map(x=>(x||'').trim()).filter(Boolean).join(' ');
+// Android liefert Ergebnisse teils doppelt bzw. aufaddiert: zusammenführen ohne Wiederholung
+function merge(a,t){a=(a||'').trim();t=(t||'').trim();if(!a)return t;if(!t)return a;const A=a.toLowerCase(),B=t.toLowerCase();
+  if(B.startsWith(A))return t;if(A.endsWith(B)||A.includes(B))return a;return a+' '+t}
+const LOG=[];const log=m=>{const d=new Date();LOG.push(pad(d.getMinutes())+':'+pad(d.getSeconds())+'.'+String(d.getMilliseconds()).padStart(3,'0')+' '+m);if(LOG.length>80)LOG.shift();const el=$('log');if(el&&!el.hidden)el.textContent=LOG.join('\n')};
 const setMic=on=>{listening=on;$('mic').classList.toggle('on',on);$('ml').textContent=on?'Ich höre zu …':'Sprechen'};
-const heard=()=>join(segs,curFin||curPart);
-function stopRec(){userStop=true;try{rec.stop()}catch(e){}if(!running)finish()}
-function finish(){
-  clearInterval(tick);segs=join(segs,curFin||curPart);curFin=curPart='';
-  const text=segs;const was=listening;setMic(false);segs='';
-  if(was&&text){T.value=fixT(join(base,text));doSave()}
+const heard=()=>merge(done,cur);
+function finish(why){
+  if(!listening)return;log('SPEICHERN: '+why);
+  clearInterval(tick);clearTimeout(retry);const text=heard();setMic(false);done=cur='';
+  try{rec.abort()}catch(e){}
+  if(text){T.value=fixT(join(base,text));doSave()}
 }
-let tries=0;
-function startRec(){try{rec.start();running=true;tries=0}catch(e){running=false;
-  // Chrome ist manchmal noch nicht bereit: kurz warten und nochmal versuchen statt zu speichern
-  if(listening&&++tries<8)setTimeout(()=>{if(listening&&!running)startRec()},200);else{tries=0;finish()}}}
+function startRec(){
+  if(!listening||running)return;
+  try{rec.start();running=true;log('start')}
+  catch(e){log('start fehlgeschlagen: '+e.name);retry=setTimeout(startRec,300)}
+}
 if(SR){
-  rec=new SR();rec.lang='de-AT';rec.interimResults=true;rec.continuous=false;rec.maxAlternatives=1;
+  rec=new SR();rec.lang='de-AT';rec.interimResults=true;rec.continuous=true;rec.maxAlternatives=1;
   $('mic').hidden=false;
-  rec.onresult=e=>{let fin='',part='';for(let i=0;i<e.results.length;i++){const r=e.results[i];(r.isFinal?(fin=join(fin,r[0].transcript)):(part=join(part,r[0].transcript)))}
-    curFin=fin;curPart=part;lastAct=Date.now();T.value=fixT(join(base,heard()))};
-  rec.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed'){userStop=true;status('Mikrofon nicht erlaubt – in den Chrome-Einstellungen freigeben.')}else if(e.error==='network'){userStop=true;status('Spracherkennung braucht Internet.')}};
-  rec.onend=()=>{
-    running=false;segs=join(segs,curFin||curPart);curFin=curPart='';
-    if(!listening)return;
-    const now=Date.now();
-    if(userStop||(segs&&now-lastAct>=STILLE)||(!segs&&now-startAt>=START_WARTEN))finish();
-    else setTimeout(()=>{if(listening&&!running)startRec()},120); // kurze Pause: weiter zuhören
-  };
+  rec.onresult=e=>{if(!listening)return;let fin='',part='';
+    for(let i=0;i<e.results.length;i++){const r=e.results[i],t=r[0].transcript;r.isFinal?(fin=merge(fin,t)):(part=merge(part,t))}
+    cur=merge(fin,part);lastAct=Date.now();log('wort: '+cur.slice(-40));T.value=fixT(join(base,heard()))};
+  rec.onspeechstart=()=>{lastAct=Date.now();log('sprache erkannt')};
+  rec.onerror=e=>{log('fehler: '+e.error);
+    if(e.error==='not-allowed'||e.error==='service-not-allowed'){status('Mikrofon nicht erlaubt – in den Chrome-Einstellungen freigeben.');finish('kein Mikrofon')}
+    else if(e.error==='network'){status('Spracherkennung braucht Internet.');finish('kein Internet')}};
+  rec.onend=()=>{running=false;log('ende');if(!listening)return;
+    done=merge(done,cur);cur='';clearTimeout(retry);retry=setTimeout(startRec,250)}; // weiter zuhören
 }
 $('mic').addEventListener('click',()=>{
   if(!rec)return;
-  if(listening){stopRec();return}
-  base=T.value;segs=curFin=curPart='';userStop=false;startAt=lastAct=Date.now();setMic(true);startRec();
-  clearInterval(tick);tick=setInterval(()=>{if(!listening)return clearInterval(tick);
-    const now=Date.now();if((heard()&&now-lastAct>=STILLE)||(!heard()&&now-startAt>=START_WARTEN))stopRec()},250);
+  if(listening){finish('Knopf');return}
+  base=T.value;done=cur='';startAt=lastAct=Date.now();setMic(true);log('--- Knopf: zuhören');startRec();
+  clearInterval(tick);tick=setInterval(()=>{if(!listening)return clearInterval(tick);const now=Date.now();
+    if(heard()&&now-lastAct>=STILLE)finish('4 s still');else if(!heard()&&now-startAt>=START_WARTEN)finish('nichts gesagt')},250);
 });
+// Protokoll für die Fehlersuche: 3x auf die Versionsnummer tippen
+{let n=0,t=null;$('ver').addEventListener('click',()=>{n++;clearTimeout(t);t=setTimeout(()=>n=0,800);if(n>=3){n=0;const el=$('log');el.hidden=!el.hidden;el.textContent=LOG.join('\n')||'(noch leer)'}})}
 render();
 if('serviceWorker' in navigator){
   navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{});
