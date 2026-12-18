@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#a3271b">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="app-symbol.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="app-symbol-192.png">
+<title>Stallnotizen</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700&family=Barlow:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#141211);--card:light-dark(#f3f1ee,#221f1d);--ink:light-dark(#151413,#f5f2ee);--mute:light-dark(#57524d,#b8b1aa);--red:light-dark(#a3271b,#8a2217);--tag:#ffd21f;--line:light-dark(#d9d4ce,#3a3532);--ok:light-dark(#2f6b2a,#8fcf86)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:500 19px/1.4 Barlow,system-ui,sans-serif;overflow-x:clip}
+header{background:var(--red);color:#fff;padding:14px 16px 46px}
+h1{font:700 34px/1.05 "Barlow Condensed",sans-serif;margin:0}
+main{max-width:720px;margin:0 auto;padding:0 14px 60px}
+.compose{background:var(--card);border-radius:16px;padding:12px;margin-top:-36px;box-shadow:0 2px 10px rgb(0 0 0/.1)}
+textarea{display:block;width:100%;min-height:120px;font:500 21px/1.35 Barlow,sans-serif;padding:14px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);resize:none}
+textarea::placeholder{color:var(--mute)}
+textarea:focus,button:focus-visible{outline:4px solid var(--tag);outline-offset:1px}
+button{font:600 19px Barlow,sans-serif;min-height:50px;padding:0 18px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+#mic{display:flex;width:100%;min-height:80px;align-items:center;justify-content:center;gap:12px;font-size:26px;background:var(--red);border-color:var(--red);color:#fff;border-radius:16px}
+#mic[hidden]{display:none}
+#mic.on{background:#151413;border-color:var(--tag);color:var(--tag)}
+@media(prefers-reduced-motion:no-preference){#mic.on svg{animation:p 1s ease-in-out infinite alternate}@keyframes p{to{opacity:.35}}}
+.mh{font-size:16px;color:var(--mute);margin:8px 2px 12px;text-align:center}
+#mic[hidden]+.mh{display:none}
+#save{display:block;width:100%;margin-top:12px;min-height:56px;font-size:22px;background:var(--bg);border-color:var(--red);color:var(--ink)}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:26px 0 4px}
+.tabs button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.selrow{display:flex;justify-content:flex-end;gap:8px;margin-top:8px}
+.selrow button{min-height:44px;font-size:17px;border-width:1px}
+.picking .note{cursor:pointer}
+.picking .chk{border-radius:10px}
+.note.sel{background:light-dark(#fbe9e6,#3a1f1b);margin:0 -8px;padding-inline:8px;border-radius:10px}
+.note.sel .chk{background:var(--red);border-color:var(--red);color:#fff}
+.selbar{position:sticky;bottom:0;display:none;gap:8px;padding:10px 0 14px;background:var(--bg);border-top:2px solid var(--line)}
+.picking+.selbar,.selbar.on{display:flex}
+.selbar button{flex:1}
+#seldel{background:var(--red);border-color:var(--red);color:#fff}
+#seldel:disabled{opacity:.45}
+.day{font-size:17px;font-weight:600;color:var(--mute);margin:20px 0 4px;border-bottom:2px solid var(--line);padding-bottom:4px}
+.note{display:grid;grid-template-columns:48px minmax(0,1fr);gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.chk{width:48px;height:48px;border-radius:50%;padding:0;font-size:24px;display:grid;place-items:center;border-width:3px}
+.done .chk{background:var(--ok);border-color:var(--ok);color:var(--bg)}
+.txt{font-size:21px;line-height:1.3;overflow-wrap:anywhere;cursor:pointer}
+.done .txt{text-decoration:line-through;color:var(--mute)}
+.tm{display:block;text-align:center;font-size:14px;color:var(--mute);margin-top:4px}
+.ani{background:var(--tag);color:#151413;font:700 22px/1 "Barlow Condensed",sans-serif;padding:6px 10px 5px;border-radius:6px 6px 12px 12px}
+.info{margin-top:6px;font-size:20px;color:var(--ink)}
+.acts{display:none;gap:8px;margin-top:10px}
+.open .acts{display:flex}
+.acts button{flex:1}
+.acts .del{color:light-dark(#a3271b,#ff8a7a)}
+.empty{color:var(--mute);padding:30px 0;text-align:center}
+.toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 8px 8px 18px;border-radius:14px;display:none;gap:12px;align-items:center;z-index:5;max-width:calc(100% - 28px)}
+.toast button{background:var(--tag);border:0;color:#151413}
+.small{font-size:15px;color:var(--mute);margin-top:30px}
+</style>
+</head>
+<body>
+<header><h1>Stallnotizen</h1></header>
+<main>
+  <section class="compose">
+    <label for="t" class="sr" style="position:absolute;left:-9999px">Notiz</label>
+    <button id="mic" hidden aria-label="Sprechen"><svg viewBox="0 0 24 24" width="40" height="40" aria-hidden="true"><path fill="currentColor" d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.9V21h2v-3.1A7 7 0 0 0 19 11z"/></svg><span id="ml">Sprechen</span></button>
+    <p id="mh" class="mh">Nach einer kurzen Sprechpause wird automatisch gespeichert.</p>
+    <textarea id="t" placeholder="Oder hier schreiben …"></textarea>
+    <button id="save">Speichern</button>
+  </section>
+  <div class="tabs">
+    <button id="f-open" aria-pressed="true">Offen</button>
+    <button id="f-done" aria-pressed="false">Erledigt</button>
+  </div>
+  <div class="selrow"><button id="selall" hidden>Alle auswählen</button><button id="selbtn">Mehrere löschen</button></div>
+  <div id="list"></div>
+  <div class="selbar" id="selbar"><button id="selcancel">Abbrechen</button><button id="seldel" disabled>Löschen</button></div>
+  <p class="small">Notiz antippen zum Ändern oder Löschen. Zum Löschen mehrerer Notizen: „Mehrere löschen“. <span id="st"></span></p>
+</main>
+<div class="toast" id="toast"><span id="tm"></span><button id="undo">Rückgängig</button></div>
+<script>
+{
+const KEY='stallnotizen.v1';
+const pad=n=>String(n).padStart(2,'0');
+const dkey=d=>{d=new Date(d);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+const fmtD=d=>new Date(d).toLocaleDateString('de-AT',{weekday:'long',day:'numeric',month:'numeric'});
+const fmtT=d=>new Date(d).toLocaleTimeString('de-AT',{hour:'2-digit',minute:'2-digit'});
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+// Typische Fehler der Spracherkennung korrigieren
+const FIXES=[
+ [/\b(?:Q|Ku|Kuhh|Kuhe|Cu|Coo)\b(?=\s*(?:Nr\.?|Nummer)?\s*\d)/gi,'Kuh'],
+ [/\bkalb(?:inn|in|\s+in|\s+inn)\b(?=\s*(?:Nr\.?|Nummer)?\s*\d)/gi,'Kalbin'],
+ [/\bOhr[\s-]+[Mm]arke/g,'Ohrmarke'],
+ [/\b(Kuh|Kalbin|Kalb|Halsband|Ohrmarke)\s+Nummer\b/gi,'$1 Nr.'],
+ [/\b([lr])\.?\s?([vh])\b\.?/gi,(m,a,b)=>(a+b).toUpperCase()],
+ [/\b(links|rechts)\s+(vorne?|hinten)\b/gi,(m,a,b)=>(a[0]+b[0]).toUpperCase()],
+ [/\bK(?:ä|ae)lber\s*Mama\b/gi,'Kälbermama']
+];
+// Gesprochene Zahlwörter in Ziffern umwandeln (0–9999)
+const U={null:0,eins:1,ein:1,zwei:2,zwo:2,drei:3,vier:4,'fünf':5,sechs:6,sieben:7,acht:8,neun:9,zehn:10,elf:11,'zwölf':12,dreizehn:13,vierzehn:14,'fünfzehn':15,sechzehn:16,siebzehn:17,achtzehn:18,neunzehn:19};
+const Z={zwanzig:20,'dreißig':30,dreissig:30,vierzig:40,'fünfzig':50,sechzig:60,siebzig:70,achtzig:80,neunzig:90};
+function n100(w){if(w==='')return 0;if(w in U)return U[w];if(w in Z)return Z[w];
+  const m=/^(.+?)und(.+)$/.exec(w);if(m&&m[2] in Z&&m[1] in U&&U[m[1]]<10&&U[m[1]]>0)return U[m[1]]+Z[m[2]];return null}
+function n1000(w){const i=w.indexOf('hundert');if(i<0)return n100(w);
+  const a=w.slice(0,i),h=a===''?1:n100(a),r=n100(w.slice(i+7));return h&&h<10&&r!==null?h*100+r:null}
+function wordNum(w){w=w.toLowerCase();const i=w.indexOf('tausend');if(i<0)return n1000(w);
+  const a=w.slice(0,i),t=a===''?1:n1000(a),r=n1000(w.slice(i+7));return t&&t<10&&r!==null?t*1000+r:null}
+const NOT=new Set(['ein','eine','einen','einer','einem','eines','acht']);
+const nums=t=>t.replace(/[A-Za-zÄÖÜäöüß]+/g,w=>{if(NOT.has(w.toLowerCase()))return w;const v=wordNum(w);return v===null?w:String(v)})
+  .replace(/\b(Kuh|Kalbin|Kalb|Halsband|Nr\.?|Nummer)(\s+)acht\b/gi,'$1$28')
+  .replace(/\b(Ohrmarke\w*|OM)(\s*(?:Nr\.?|Nummer)?\s*)(\d{2})\s+(\d{2})\b/gi,'$1$2$3$4');
+const fixT=t=>FIXES.reduce((s,[r,v])=>s.replace(r,v),nums(t));
+
+function animals(t){
+  const out=[],seen=new Set(),add=(k,n)=>{const id=k+' '+n;if(!seen.has(id)){seen.add(id);out.push({k,n:String(n)})}};
+  let m;
+  const om=/(?:ohrmarke(?:nnummer|nnr\.?)?|\bOM)\s*(?:nr\.?|nummer)?\s*(\d{4})\b/gi;
+  while(m=om.exec(t))add('OM',m[1]);
+  const re=/\b(Kuh|Kalbin|Kalb|Halsband)\b\s*(?:Nr\.?|Nummer)?\s*(\d{1,4})\b/gi;
+  while(m=re.exec(t)){const k=m[1][0].toUpperCase()+m[1].slice(1).toLowerCase();add(k,m[2])}
+  if(!out.length&&(m=/^\s*(\d{1,3})\b/.exec(t)))add('Kuh',m[1]);
+  return out;
+}
+const label=a=>a.k==='OM'?'OM '+a.n:a.k==='Kalb'?'Kalb '+a.n+' (KM)':a.k+' '+a.n;
+const cats=t=>CATS.filter(([,r])=>r.test(t)).map(([c])=>c);
+function brunstInfo(t,at){
+  const d=x=>new Date(+new Date(at)+x*864e5).toLocaleDateString('de-AT',{day:'numeric',month:'numeric'});
+  if(/rot gemerkt|abgeblutet|abblut/i.test(t))return 'Brunst war ca. am '+d(-2)+'. Nächste Brunst erwartet um den '+d(19);
+  if(/stierig|aufgesprungen|brunst/i.test(t))return 'Nächste Brunst erwartet um den '+d(21)+' (falls nicht trächtig)';
+  return '';
+}
+
+let notes=[],filter='open',last=null,openId=null,editing=null,sel=null;
+const $=id=>document.getElementById(id),T=$('t');
+// ---- Speicherung direkt auf dem Handy ----
+const mode='local';
+const saveLocal=()=>{try{localStorage.setItem(KEY,JSON.stringify(notes))}catch(e){status('Speichern fehlgeschlagen!')}};
+const put=()=>saveLocal(),del=()=>saveLocal();
+const status=m=>{$('st').textContent=m};
+try{const l=JSON.parse(localStorage.getItem(KEY));if(Array.isArray(l))notes=l}catch(e){}
+if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
+status('Notizen werden auf diesem Handy gespeichert.');
+
+function render(){
+  ['open','done'].forEach(f=>$('f-'+f).setAttribute('aria-pressed',filter===f));
+  $('f-open').textContent='Offen ('+notes.filter(n=>!n.done).length+')';
+  const list=notes.filter(n=>(filter==='open')===!n.done).sort((a,b)=>b.at-a.at);
+  if(sel)for(const id of [...sel])if(!list.some(n=>n.id===id))sel.delete(id);
+  $('list').classList.toggle('picking',!!sel);$('selbar').classList.toggle('on',!!sel);
+  $('selbtn').hidden=!!sel||!list.length;$('selall').hidden=!sel;
+  if(sel){const all=list.length&&sel.size===list.length;$('selall').textContent=all?'Keine auswählen':'Alle auswählen';$('seldel').disabled=!sel.size;$('seldel').textContent='Löschen ('+sel.size+')'}
+  if(mode==='wait'&&!list.length){$('list').innerHTML='<p class="empty">Lade Notizen …</p>';return}
+  if(!list.length){$('list').innerHTML=`<p class="empty">${filter==='open'?'Keine offenen Notizen.':'Noch nichts erledigt.'}</p>`;return}
+  let html='',day='',today=dkey(Date.now());
+  for(const n of list){
+    const dk=dkey(n.at);
+    if(dk!==day){day=dk;html+=`<div class="day">${dk===today?'Heute':fmtD(n.at)}</div>`}
+    const tx=fixT(n.t);
+    const on=sel&&sel.has(n.id);
+    html+=`<div class="note${n.done?' done':''}${!sel&&openId===n.id?' open':''}${on?' sel':''}" data-id="${n.id}">
+      <div><button class="chk" data-x="toggle" aria-label="${sel?(on?'Abwählen':'Auswählen'):n.done?'Wieder offen':'Als erledigt abhaken'}">${sel?(on?'✓':''):n.done?'✓':''}</button><span class="tm">${fmtT(n.at)}</span></div>
+      <div><div class="txt" data-x="open">${esc(tx)}</div>
+      <div class="acts"><button data-x="edit">Ändern</button><button class="del" data-x="del">Löschen</button></div></div></div>`;
+  }
+  $('list').innerHTML=html;
+}
+function toast(msg,undo){last=undo;$('tm').textContent=msg;$('toast').style.display='flex';clearTimeout(toast.h);toast.h=setTimeout(()=>{$('toast').style.display='none';last=null},6000)}
+function doSave(){
+  const t=fixT(T.value.trim());if(!t)return false;
+  if(editing){const n=notes.find(x=>x.id===editing);editing=null;$('save').textContent='Speichern';
+    if(n){const old=n.t;n.t=t;put(n);toast('Geändert',()=>{n.t=old;put(n)})}}
+  else{const n={id:Date.now(),t,at:Date.now(),done:false};notes.push(n);put(n);toast('Gespeichert',()=>{notes=notes.filter(x=>x!==n);del(n)})}
+  T.value='';filter='open';openId=null;render();return true;
+}
+$('save').addEventListener('click',()=>{if(!doSave())T.focus();else T.blur()});
+['open','done'].forEach(f=>$('f-'+f).addEventListener('click',()=>{filter=f;openId=null;sel=null;render()}));
+$('selbtn').addEventListener('click',()=>{sel=new Set();openId=null;render()});
+$('selcancel').addEventListener('click',()=>{sel=null;render()});
+$('selall').addEventListener('click',()=>{const ids=notes.filter(n=>(filter==='open')===!n.done).map(n=>n.id);sel=sel.size===ids.length?new Set():new Set(ids);render()});
+$('seldel').addEventListener('click',()=>{
+  const gone=notes.filter(n=>sel.has(n.id));if(!gone.length)return;
+  notes=notes.filter(n=>!sel.has(n.id));gone.forEach(del);sel=null;
+  toast(gone.length===1?'1 Notiz gelöscht':gone.length+' Notizen gelöscht',()=>{gone.forEach(n=>{notes.push(n);put(n)})});render();
+});
+$('list').addEventListener('click',e=>{
+  if(sel){const nt=e.target.closest('.note');if(!nt)return;const id=+nt.dataset.id;sel.has(id)?sel.delete(id):sel.add(id);render();return}
+  const b=e.target.closest('[data-x]');if(!b)return;
+  const id=+b.closest('.note').dataset.id,n=notes.find(x=>x.id===id),x=b.dataset.x;if(!n)return;
+  if(x==='open'){openId=openId===id?null:id;render();return}
+  if(x==='toggle'){n.done=!n.done;put(n);toast(n.done?'Abgehakt':'Wieder offen',()=>{n.done=!n.done;put(n)})}
+  if(x==='del'){notes=notes.filter(y=>y!==n);del(n);toast('Gelöscht',()=>{notes.push(n);put(n)})}
+  if(x==='edit'){editing=id;T.value=fixT(n.t);$('save').textContent='Änderung speichern';window.scrollTo({top:0});T.focus()}
+  openId=null;render();
+});
+$('undo').addEventListener('click',()=>{if(last){last();last=null;render()}$('toast').style.display='none'});
+
+// ---- Spracheingabe (Chrome) mit automatischem Speichern ----
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+let rec=null,listening=false,base='',heard='',quiet=null;
+const join=(...p)=>p.map(x=>x.trim()).filter(Boolean).join(' ');
+const setMic=on=>{listening=on;$('mic').classList.toggle('on',on);$('ml').textContent=on?'Ich höre zu …':'Sprechen'};
+function armQuiet(ms){clearTimeout(quiet);quiet=setTimeout(()=>{if(listening)try{rec.stop()}catch(e){}},ms||2500)}
+function finish(){clearTimeout(quiet);const had=listening&&heard;setMic(false);if(had){T.value=fixT(join(base,heard));doSave()}heard=''}
+if(SR){
+  rec=new SR();rec.lang='de-AT';rec.interimResults=true;rec.continuous=false;rec.maxAlternatives=1;
+  $('mic').hidden=false;
+  rec.onresult=e=>{let fin='',part='';for(let i=0;i<e.results.length;i++){const r=e.results[i];(r.isFinal?(fin=join(fin,r[0].transcript)):(part=join(part,r[0].transcript)))}
+    heard=fin;T.value=fixT(join(base,fin,part));armQuiet()};
+  rec.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed')status('Mikrofon nicht erlaubt – in den Chrome-Einstellungen freigeben.');else if(e.error==='network')status('Spracherkennung braucht Internet.')};
+  rec.onend=()=>{if(!heard){const v=T.value.trim();if(listening&&v&&v!==base.trim())heard=v.slice(base.trim().length)}finish()};
+}
+$('mic').addEventListener('click',()=>{
+  if(!rec)return;
+  if(listening){try{rec.stop()}catch(e){}return}
+  base=T.value;heard='';setMic(true);
+  try{rec.start();armQuiet(10000)}catch(e){setMic(false)}
+});
+render();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,15 @@
+{
+  "name": "Stallnotizen",
+  "short_name": "Stallnotizen",
+  "lang": "de",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#a3271b",
+  "icons": [
+    {"src": "app-symbol-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "app-symbol-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "app-symbol.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any"}
+  ]
+}
