@@ -60,6 +60,7 @@ button{font:600 19px Barlow,sans-serif;min-height:50px;padding:0 18px;border-rad
 .empty{color:var(--mute);padding:30px 0;text-align:center}
 .toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 8px 8px 18px;border-radius:14px;display:none;gap:12px;align-items:center;z-index:5;max-width:calc(100% - 28px)}
 .toast button{background:var(--tag);border:0;color:#151413}
+.ver{white-space:nowrap}
 .small{font-size:15px;color:var(--mute);margin-top:30px}
 </style>
 </head>
@@ -80,7 +81,7 @@ button{font:600 19px Barlow,sans-serif;min-height:50px;padding:0 18px;border-rad
   <div class="selrow"><button id="selall" hidden>Alle auswählen</button><button id="selbtn">Mehrere löschen</button></div>
   <div id="list"></div>
   <div class="selbar" id="selbar"><button id="selcancel">Abbrechen</button><button id="seldel" disabled>Löschen</button></div>
-  <p class="small">Notiz antippen zum Ändern oder Löschen. Zum Löschen mehrerer Notizen: „Mehrere löschen“. <span id="st"></span></p>
+  <p class="small">Notiz antippen zum Ändern oder Löschen. Zum Löschen mehrerer Notizen: „Mehrere löschen“. <span id="st"></span> <span class="ver">Version 3</span></p>
 </main>
 <div class="toast" id="toast"><span id="tm"></span><button id="undo">Rückgängig</button></div>
 <script>
@@ -237,7 +238,11 @@ $('mic').addEventListener('click',()=>{
     const now=Date.now();if((heard()&&now-lastAct>=STILLE)||(!heard()&&now-startAt>=START_WARTEN))stopRec()},250);
 });
 render();
-if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+if('serviceWorker' in navigator){
+  navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{});
+  // Neue Version aktiv geworden: einmal neu laden (nur wenn gerade nichts eingegeben wird)
+  let reloaded=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!reloaded&&!listening&&!T.value.trim()&&!sel){reloaded=true;location.reload()}});
+}
 }
 </script>
 </body>
