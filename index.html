@@ -81,7 +81,7 @@ button{font:600 19px Barlow,sans-serif;min-height:50px;padding:0 18px;border-rad
   <div class="selrow"><button id="selall" hidden>Alle auswählen</button><button id="selbtn">Mehrere löschen</button></div>
   <div id="list"></div>
   <div class="selbar" id="selbar"><button id="selcancel">Abbrechen</button><button id="seldel" disabled>Löschen</button></div>
-  <p class="small">Notiz antippen zum Ändern oder Löschen. Zum Löschen mehrerer Notizen: „Mehrere löschen“. <span id="st"></span> <span class="ver">Version 3</span></p>
+  <p class="small">Notiz antippen zum Ändern oder Löschen. Zum Löschen mehrerer Notizen: „Mehrere löschen“. <span id="st"></span> <span class="ver">Version 4</span></p>
 </main>
 <div class="toast" id="toast"><span id="tm"></span><button id="undo">Rückgängig</button></div>
 <script>
@@ -203,7 +203,7 @@ $('undo').addEventListener('click',()=>{if(last){last();last=null;render()}$('to
 // ---- Spracheingabe (Chrome) mit automatischem Speichern ----
 // Chrome beendet die Erkennung schon bei kurzen Atempausen. Die App startet sie dann
 // sofort neu und speichert erst, wenn STILLE Millisekunden lang nichts gesagt wurde.
-const STILLE=2500, START_WARTEN=10000;
+const STILLE=4000, START_WARTEN=10000;
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 let rec=null,listening=false,running=false,userStop=false,base='',segs='',curFin='',curPart='',lastAct=0,startAt=0,tick=null;
 const join=(...p)=>p.map(x=>x.trim()).filter(Boolean).join(' ');
@@ -215,7 +215,10 @@ function finish(){
   const text=segs;const was=listening;setMic(false);segs='';
   if(was&&text){T.value=fixT(join(base,text));doSave()}
 }
-function startRec(){try{rec.start();running=true}catch(e){running=false;finish()}}
+let tries=0;
+function startRec(){try{rec.start();running=true;tries=0}catch(e){running=false;
+  // Chrome ist manchmal noch nicht bereit: kurz warten und nochmal versuchen statt zu speichern
+  if(listening&&++tries<8)setTimeout(()=>{if(listening&&!running)startRec()},200);else{tries=0;finish()}}}
 if(SR){
   rec=new SR();rec.lang='de-AT';rec.interimResults=true;rec.continuous=false;rec.maxAlternatives=1;
   $('mic').hidden=false;
@@ -227,7 +230,7 @@ if(SR){
     if(!listening)return;
     const now=Date.now();
     if(userStop||(segs&&now-lastAct>=STILLE)||(!segs&&now-startAt>=START_WARTEN))finish();
-    else startRec(); // kurze Pause: weiter zuhören
+    else setTimeout(()=>{if(listening&&!running)startRec()},120); // kurze Pause: weiter zuhören
   };
 }
 $('mic').addEventListener('click',()=>{
