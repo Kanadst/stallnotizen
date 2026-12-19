@@ -82,7 +82,7 @@ button{font:600 19px Barlow,sans-serif;min-height:50px;padding:0 18px;border-rad
   <div class="selrow"><button id="selall" hidden>Alle auswählen</button><button id="selbtn">Mehrere löschen</button></div>
   <div id="list"></div>
   <div class="selbar" id="selbar"><button id="selcancel">Abbrechen</button><button id="seldel" disabled>Löschen</button></div>
-  <p class="small">Notiz antippen zum Ändern oder Löschen. Zum Löschen mehrerer Notizen: „Mehrere löschen“. <span id="st"></span> <span class="ver" id="ver">Version 6</span></p>
+  <p class="small">Notiz antippen zum Ändern oder Löschen. Zum Löschen mehrerer Notizen: „Mehrere löschen“. <span id="st"></span> <span class="ver" id="ver">Version 7</span></p>
   <pre id="log" hidden></pre>
 </main>
 <div class="toast" id="toast"><span id="tm"></span><button id="undo">Rückgängig</button></div>
@@ -175,12 +175,14 @@ function render(){
 function toast(msg,undo){last=undo;$('tm').textContent=msg;$('toast').style.display='flex';clearTimeout(toast.h);toast.h=setTimeout(()=>{$('toast').style.display='none';last=null},6000)}
 function doSave(){
   const t=fixT(T.value.trim());if(!t)return false;
+  // Schutz vor Doppelten: gleicher Text in den letzten 15 Sekunden schon gespeichert
+  if(!editing&&notes.some(n=>n.t===t&&Date.now()-n.at<15000)){T.value='';toast('Schon gespeichert',null);render();return true}
   if(editing){const n=notes.find(x=>x.id===editing);editing=null;$('save').textContent='Speichern';
     if(n){const old=n.t;n.t=t;put(n);toast('Geändert',()=>{n.t=old;put(n)})}}
   else{const n={id:Date.now(),t,at:Date.now(),done:false};notes.push(n);put(n);toast('Gespeichert',()=>{notes=notes.filter(x=>x!==n);del(n)})}
   T.value='';filter='open';openId=null;render();return true;
 }
-$('save').addEventListener('click',()=>{if(!doSave())T.focus();else T.blur()});
+$('save').addEventListener('click',()=>{if(listening){finish('Speichern-Knopf');return}if(!doSave())T.focus();else T.blur()});
 ['open','done'].forEach(f=>$('f-'+f).addEventListener('click',()=>{filter=f;openId=null;sel=null;render()}));
 $('selbtn').addEventListener('click',()=>{sel=new Set();openId=null;render()});
 $('selcancel').addEventListener('click',()=>{sel=null;render()});
