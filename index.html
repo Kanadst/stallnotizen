@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700&family=Barlow:wght@500;600&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#141211);--card:light-dark(#f3f1ee,#221f1d);--ink:light-dark(#151413,#f5f2ee);--mute:light-dark(#57524d,#b8b1aa);--red:light-dark(#a3271b,#8a2217);--tag:#ffd21f;--line:light-dark(#d9d4ce,#3a3532);--ok:light-dark(#2f6b2a,#8fcf86)}
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#141211);--card:light-dark(#f3f1ee,#221f1d);--ink:light-dark(#151413,#f5f2ee);--mute:light-dark(#57524d,#b8b1aa);--red:light-dark(#a3271b,#8a2217);--tag:#ffd21f;--blue:light-dark(#1d5fa8,#2a6cb8);--line:light-dark(#d9d4ce,#3a3532);--ok:light-dark(#2f6b2a,#8fcf86)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
@@ -27,6 +27,13 @@ button{font:600 19px Barlow,sans-serif;min-height:50px;padding:0 18px;border-rad
 #mic{display:flex;width:100%;min-height:80px;align-items:center;justify-content:center;gap:12px;font-size:26px;background:var(--red);border-color:var(--red);color:#fff;border-radius:16px}
 #mic[hidden]{display:none}
 #mic.on{background:#151413;border-color:var(--tag);color:var(--tag)}
+.rub{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.rub button{background:transparent;border-color:rgb(255 255 255/.6);color:#fff;font-size:18px;padding:0 6px;white-space:nowrap}
+.rub button[aria-pressed=true]{background:#fff;border-color:#fff;color:var(--red)}
+body.beh header{background:var(--blue)}
+body.beh .rub button[aria-pressed=true]{color:var(--blue)}
+body.beh #mic:not(.on){background:var(--blue);border-color:var(--blue)}
+body.beh #save{border-color:var(--blue)}
 @media(prefers-reduced-motion:no-preference){#mic.on svg{animation:p 1s ease-in-out infinite alternate}@keyframes p{to{opacity:.35}}}
 .mh{font-size:16px;color:var(--mute);margin:8px 2px 12px;text-align:center}
 #mic[hidden]+.mh{display:none}
@@ -66,7 +73,9 @@ button{font:600 19px Barlow,sans-serif;min-height:50px;padding:0 18px;border-rad
 </style>
 </head>
 <body>
-<header><h1>Stallnotizen</h1></header>
+<header><h1>Stallnotizen</h1>
+  <div class="rub" role="group" aria-label="Rubrik"><button id="r-stall" aria-pressed="true">Stall</button><button id="r-beh" aria-pressed="false">Behandlungen</button></div>
+</header>
 <main>
   <section class="compose">
     <label for="t" class="sr" style="position:absolute;left:-9999px">Notiz</label>
@@ -82,7 +91,7 @@ button{font:600 19px Barlow,sans-serif;min-height:50px;padding:0 18px;border-rad
   <div class="selrow"><button id="selall" hidden>Alle auswählen</button><button id="selbtn">Mehrere löschen</button></div>
   <div id="list"></div>
   <div class="selbar" id="selbar"><button id="selcancel">Abbrechen</button><button id="seldel" disabled>Löschen</button></div>
-  <p class="small">Notiz antippen zum Ändern oder Löschen. Zum Löschen mehrerer Notizen: „Mehrere löschen“. <span id="st"></span> <span class="ver" id="ver">Version 7</span></p>
+  <p class="small">Notiz antippen zum Ändern oder Löschen. Zum Löschen mehrerer Notizen: „Mehrere löschen“. <span id="st"></span> <span class="ver" id="ver">Version 8</span></p>
   <pre id="log" hidden></pre>
 </main>
 <div class="toast" id="toast"><span id="tm"></span><button id="undo">Rückgängig</button></div>
@@ -116,6 +125,9 @@ function wordNum(w){w=w.toLowerCase();const i=w.indexOf('tausend');if(i<0)return
 const NOT=new Set(['ein','eine','einen','einer','einem','eines','acht']);
 const nums=t=>t.replace(/[A-Za-zÄÖÜäöüß]+/g,w=>{if(NOT.has(w.toLowerCase()))return w;const v=wordNum(w);return v===null?w:String(v)})
   .replace(/\b(Kuh|Kalbin|Kalb|Halsband|Nr\.?|Nummer)(\s+)acht\b/gi,'$1$28')
+  // einzeln gesprochene Ziffern ("vier fünf sieben acht") zu einer Nummer zusammenziehen
+  .replace(/\b(\d)\s+acht\b/gi,'$1 8').replace(/\bacht\s+(\d)\b/gi,'8 $1')
+  .replace(/\b\d(?:\s+\d){2,3}\b/g,m=>m.replace(/\s+/g,''))
   .replace(/\b(Ohrmarke\w*|OM)(\s*(?:Nr\.?|Nummer)?\s*)(\d{2})\s+(\d{2})\b/gi,'$1$2$3$4');
 const fixT=t=>FIXES.reduce((s,[r,v])=>s.replace(r,v),nums(t));
 
@@ -139,6 +151,9 @@ function brunstInfo(t,at){
 }
 
 let notes=[],filter='open',last=null,openId=null,editing=null,sel=null;
+// Rubriken: Stall (Standard) und Behandlungen
+let rub='stall';try{rub=localStorage.getItem('stallnotizen.rubrik')==='beh'?'beh':'stall'}catch(e){}
+const inRub=n=>(n.cat||'stall')===rub;
 const $=id=>document.getElementById(id),T=$('t');
 // ---- Speicherung direkt auf dem Handy ----
 const mode='local';
@@ -151,8 +166,14 @@ status('Notizen werden auf diesem Handy gespeichert.');
 
 function render(){
   ['open','done'].forEach(f=>$('f-'+f).setAttribute('aria-pressed',filter===f));
-  $('f-open').textContent='Offen ('+notes.filter(n=>!n.done).length+')';
-  const list=notes.filter(n=>(filter==='open')===!n.done).sort((a,b)=>b.at-a.at);
+  document.body.classList.toggle('beh',rub==='beh');
+  const openOf=r=>notes.filter(n=>!n.done&&(n.cat||'stall')===r).length;
+  $('r-stall').setAttribute('aria-pressed',rub==='stall');$('r-beh').setAttribute('aria-pressed',rub==='beh');
+  $('r-stall').textContent='Stall ('+openOf('stall')+')';$('r-beh').textContent='Behandlungen ('+openOf('beh')+')';
+  $('mh').textContent=rub==='beh'?'Neue Notiz kommt zu: Behandlungen':'Neue Notiz kommt zu: Stall';
+  T.placeholder=rub==='beh'?'Oder Behandlung hier schreiben …':'Oder hier schreiben …';
+  $('f-open').textContent='Offen ('+openOf(rub)+')';
+  const list=notes.filter(n=>inRub(n)&&(filter==='open')===!n.done).sort((a,b)=>b.at-a.at);
   if(sel)for(const id of [...sel])if(!list.some(n=>n.id===id))sel.delete(id);
   $('list').classList.toggle('picking',!!sel);$('selbar').classList.toggle('on',!!sel);
   $('selbtn').hidden=!!sel||!list.length;$('selall').hidden=!sel;
@@ -176,17 +197,19 @@ function toast(msg,undo){last=undo;$('tm').textContent=msg;$('toast').style.disp
 function doSave(){
   const t=fixT(T.value.trim());if(!t)return false;
   // Schutz vor Doppelten: gleicher Text in den letzten 15 Sekunden schon gespeichert
-  if(!editing&&notes.some(n=>n.t===t&&Date.now()-n.at<15000)){T.value='';toast('Schon gespeichert',null);render();return true}
+  if(!editing&&notes.some(n=>inRub(n)&&n.t===t&&Date.now()-n.at<15000)){T.value='';toast('Schon gespeichert',null);render();return true}
   if(editing){const n=notes.find(x=>x.id===editing);editing=null;$('save').textContent='Speichern';
     if(n){const old=n.t;n.t=t;put(n);toast('Geändert',()=>{n.t=old;put(n)})}}
-  else{const n={id:Date.now(),t,at:Date.now(),done:false};notes.push(n);put(n);toast('Gespeichert',()=>{notes=notes.filter(x=>x!==n);del(n)})}
+  else{const n={id:Date.now(),t,at:Date.now(),done:false};if(rub==='beh')n.cat='beh';notes.push(n);put(n);toast('Gespeichert',()=>{notes=notes.filter(x=>x!==n);del(n)})}
   T.value='';filter='open';openId=null;render();return true;
 }
 $('save').addEventListener('click',()=>{if(listening){finish('Speichern-Knopf');return}if(!doSave())T.focus();else T.blur()});
 ['open','done'].forEach(f=>$('f-'+f).addEventListener('click',()=>{filter=f;openId=null;sel=null;render()}));
+['stall','beh'].forEach(r=>$('r-'+r).addEventListener('click',()=>{if(listening||rub===r)return;rub=r;try{localStorage.setItem('stallnotizen.rubrik',r)}catch(e){}
+  filter='open';openId=null;sel=null;if(editing){editing=null;T.value='';$('save').textContent='Speichern'}render()}));
 $('selbtn').addEventListener('click',()=>{sel=new Set();openId=null;render()});
 $('selcancel').addEventListener('click',()=>{sel=null;render()});
-$('selall').addEventListener('click',()=>{const ids=notes.filter(n=>(filter==='open')===!n.done).map(n=>n.id);sel=sel.size===ids.length?new Set():new Set(ids);render()});
+$('selall').addEventListener('click',()=>{const ids=notes.filter(n=>inRub(n)&&(filter==='open')===!n.done).map(n=>n.id);sel=sel.size===ids.length?new Set():new Set(ids);render()});
 $('seldel').addEventListener('click',()=>{
   const gone=notes.filter(n=>sel.has(n.id));if(!gone.length)return;
   notes=notes.filter(n=>!sel.has(n.id));gone.forEach(del);sel=null;
