@@ -184,7 +184,7 @@ input[type=color]{width:42px;height:42px;padding:2px;border:2px solid var(--line
   <div class="selbar" id="selbar"><button id="selcancel">Abbrechen</button><button id="seldel" disabled>Löschen</button></div>
   <button id="donebtn" class="link" aria-expanded="false">Erledigt anzeigen</button>
   <div id="donelist" hidden></div>
-  <p class="small">Notiz antippen zum Ändern oder Löschen. Erledigte Notizen werden nach 7 Tagen gelöscht. <span id="st"></span> <span class="ver" id="ver">Version 19</span></p>
+  <p class="small">Notiz antippen zum Ändern oder Löschen. Erledigte Notizen werden nach 7 Tagen gelöscht. <span id="st"></span> <span class="ver" id="ver">Version 20</span></p>
   <pre id="log" hidden></pre>
 </main>
 <dialog id="adlg"><form id="aform">
@@ -531,7 +531,7 @@ $('gart').addEventListener('change',e=>{const k=e.target.value;e.target.value=''
 const F=k=>$('f-'+k);
 function openAnimal(id,g){
   const a=id?GD.animals.find(x=>x.id===id):null;acur=a;anew=!a;
-  F('art').innerHTML=artOpts('– nicht festgelegt –');F('art').value=a?(a.art||''):(grpOf(g||'')||{}).art||'';F('calved').hidden=!(a&&a.art==='kalbin');F('g').innerHTML=gopts();F('plan').innerHTML=gopts('– nicht vorgemerkt –');
+  F('art').innerHTML=artOpts('– nicht festgelegt –');F('art').value=a?(a.art||''):(grpOf(g||[...gopen][0]||GD.groups[0].id)||{}).art||'';F('calved').hidden=!(a&&a.art==='kalbin');F('g').innerHTML=gopts();F('plan').innerHTML=gopts('– nicht vorgemerkt –');
   $('atitle').textContent=a?mainId(a)+(a.name?' · '+a.name:''):'Neues Tier';
   for(const k of ['hb','tr','om','name','born','note'])F(k).value=a?(a[k]||''):'';
   F('sex').value=a?(a.sex||'w'):'w';F('g').value=a?a.g:(g||[...gopen][0]||GD.groups[0].id);F('plan').value=a?(a.plan||''):'';
@@ -551,6 +551,7 @@ function saveAnimal(){const v=readAnimal();if(!v)return null;
   gsave();acur=a;return a}
 F('save').addEventListener('click',()=>{const n=anew,a=saveAnimal();if(!a)return;$('adlg').close();gopen.add(a.g);grender();toast(n?'Tier angelegt':'Gespeichert',null)});
 F('cancel').addEventListener('click',()=>$('adlg').close());
+F('g').addEventListener('change',()=>{if(anew){F('art').value=(grpOf(F('g').value)||{}).art||'';F('calved').hidden=F('art').value!=='kalbin'}});
 F('art').addEventListener('change',()=>F('calved').hidden=F('art').value!=='kalbin');
 F('calved').addEventListener('click',()=>{F('art').value='kuh';const a=saveAnimal();if(!a)return;$('adlg').close();grender();toast(mainId(a)+' ist jetzt Kuh',()=>{a.art='kalbin';gsave()})});
 $('aform').addEventListener('submit',e=>e.preventDefault());
