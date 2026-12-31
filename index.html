@@ -165,7 +165,7 @@ input[type=color]{width:42px;height:42px;padding:2px;border:2px solid var(--line
   <div class="selbar" id="selbar"><button id="selcancel">Abbrechen</button><button id="seldel" disabled>Löschen</button></div>
   <button id="donebtn" class="link" aria-expanded="false">Erledigt anzeigen</button>
   <div id="donelist" hidden></div>
-  <p class="small">Notiz antippen zum Ändern oder Löschen. Erledigte Notizen werden nach 7 Tagen gelöscht. <span id="st"></span> <span class="ver" id="ver">Version 12</span></p>
+  <p class="small">Notiz antippen zum Ändern oder Löschen. Erledigte Notizen werden nach 7 Tagen gelöscht. <span id="st"></span> <span class="ver" id="ver">Version 13</span></p>
   <pre id="log" hidden></pre>
 </main>
 <dialog id="adlg"><form id="aform">
@@ -417,11 +417,15 @@ const digits=s=>String(s??'').replace(/\D/g,'');
 const om4=a=>{const d=digits(a.om);return d.length>=9?d.slice(d.length-7,d.length-3):d.length>=6?d.slice(2,6):d};
 const grpOf=id=>GD.groups.find(g=>g.id===id);
 const mainId=a=>a.hb?'HB '+a.hb:a.tr?'KM '+a.tr:(om4(a)||a.name||'?');
-const subId=a=>[(a.hb||a.tr)?om4(a):'',a.name].filter(Boolean).join(' · ');
+const subId=a=>[(a.hb||a.tr)?om4(a):'',(a.hb||a.tr||om4(a))?a.name:''].filter(Boolean).join(' · ');
 const noteLabel=a=>a.hb?'Halsband '+a.hb+(om4(a)?' ('+om4(a)+')':''):a.tr?'Kalb '+a.tr+(om4(a)?' (Ohrmarke '+om4(a)+')':''):om4(a)?'Ohrmarke '+om4(a):(a.name||'');
-function age(b){if(!b)return'';const [y,m,d]=b.split('-').map(Number);const now=new Date();
-  let mo=(now.getFullYear()-y)*12+(now.getMonth()+1-m)-(now.getDate()<d?1:0);
-  if(mo<2)return Math.max(0,Math.floor((now-new Date(y,m-1,d))/6048e5))+' Wo.';return mo<24?mo+' Mon.':Math.floor(mo/12)+' J.'+(mo%12?' '+mo%12+' M.':'')}
+function age(b){if(!b)return'';const [y,m,d]=b.split('-').map(Number);const now=new Date(),born=new Date(y,m-1,d);
+  const days=Math.max(0,Math.round((new Date(now.getFullYear(),now.getMonth(),now.getDate())-born)/864e5));
+  if(days<60)return days+(days===1?' Tag':' Tage');           // Kälber bis 2 Monate: Tage
+  if(days<183)return Math.floor(days/7)+' Wo.';               // bis ½ Jahr: Wochen
+  const mo=(now.getFullYear()-y)*12+(now.getMonth()+1-m)-(now.getDate()<d?1:0);
+  if(mo<24)return mo+' Mon.';                                 // bis 2 Jahre: Monate
+  return (days/365.25).toFixed(1).replace('.',',')+' J.'}     // dann Jahre mit Komma
 const fmtBorn=b=>b?b.slice(8,10)+'.'+b.slice(5,7)+'.'+b.slice(2,4):'';
 const numv=x=>{const n=parseInt(digits(x),10);return isNaN(n)?1e12:n};
 const SORTS={born:(a,b)=>(a.born||'9999').localeCompare(b.born||'9999'),young:(a,b)=>(b.born||'0').localeCompare(a.born||'0'),hb:(a,b)=>numv(a.hb||a.tr)-numv(b.hb||b.tr),
