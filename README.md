@@ -1,4 +1,4 @@
-# Stallnotizen
+# Stallbuch
 
 Einfache Handy-App (Web-App) für Beobachtungen beim Stallrundgang auf dem Milchviehbetrieb.
 

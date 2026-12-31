@@ -7,7 +7,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="app-symbol.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="app-symbol-192.png">
-<title>Stallnotizen</title>
+<title>Stallbuch</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700&family=Barlow:wght@500;600&display=swap" rel="stylesheet">
 <style>
@@ -120,7 +120,8 @@ input[type=color]{width:42px;height:42px;padding:2px;border:2px solid var(--line
 .wide{display:block;width:100%;margin-top:12px}
 .danger{color:light-dark(#a3271b,#ff8a7a)}
 .hint{font-size:14px;color:var(--mute);margin:2px 0 6px}
-.sg{display:grid;grid-template-columns:42px minmax(0,1fr) 74px 30px 30px;gap:6px;align-items:center;margin:6px 0}
+.sg{display:grid;grid-template-columns:74px minmax(0,1fr) 30px 30px;gap:6px;align-items:center;margin:0;padding:8px 0;border-bottom:1px solid var(--line)}
+.sg input[data-k=name]{grid-column:2/5}
 .sg input{margin:0!important}
 .sg .link{min-height:42px;font-size:18px;text-decoration:none}
 .pgrp{margin:12px 0}
@@ -150,10 +151,16 @@ input[type=color]{width:42px;height:42px;padding:2px;border:2px solid var(--line
 #bkhint span{flex:1}
 #bkhint button{min-height:38px;font-size:15px;padding:0 10px;border-width:1px}
 #bkhint .link{color:#151413}
+.atag{font-size:13px;font-weight:700;border-radius:10px;padding:0 8px;white-space:nowrap;color:#fff}
+.art-kalb{background:#c8692f}.art-jv{background:#3f8a4f}.art-kalbin{background:#7b3fb0}.art-kuh{background:#2f5b8f}
+.sart{grid-column:2/3;min-height:38px!important;font-size:15px!important}
+#f-calved{background:#7b3fb0;color:#fff;border-color:#7b3fb0}
+#f-calved[hidden]{display:none}
+#printarea .atag{font-size:16pt;border:2pt solid #000;color:#000;background:none!important}
 </style>
 </head>
 <body>
-<header><h1>Stallnotizen</h1>
+<header><h1>Stallbuch</h1>
   <div class="rub" role="group" aria-label="Rubrik"><button id="r-stall" aria-pressed="true">Stall</button><button id="r-beh" aria-pressed="false">Behandlungen</button><button id="r-grp" aria-pressed="false">Gruppen</button></div>
 </header>
 <main>
@@ -169,14 +176,14 @@ input[type=color]{width:42px;height:42px;padding:2px;border:2px solid var(--line
     <div class="gtop"><b id="gtot">0 Tiere</b><button id="gplan" class="link">Umstellplan</button><button id="gadd" class="link">+ Tier</button><button id="gset" class="link">Gruppen &amp; Daten</button></div>
     <div class="gsortrow"><label for="gsort">Sortieren:</label><select id="gsort"><option value="born">Alter (älteste zuerst)</option><option value="young">Alter (jüngste zuerst)</option><option value="hb">Halsband-/Gurt-Nummer</option><option value="om">Ohrmarke</option><option value="sex">weiblich / männlich</option><option value="name">Name</option></select></div>
     <div id="glist"></div>
-    <div id="gbar" class="gbar" hidden><span id="gbarn"></span><select id="gto" aria-label="Zielgruppe"></select><button id="gmove" class="pri">Umstellen</button><button id="gmark">Vormerken</button><button id="gcancel" class="link">Abbrechen</button></div>
+    <div id="gbar" class="gbar" hidden><span id="gbarn"></span><select id="gto" aria-label="Zielgruppe"></select><button id="gmove" class="pri">Umstellen</button><button id="gmark">Vormerken</button><select id="gart" aria-label="Tierart setzen"></select><button id="gcancel" class="link">Abbrechen</button></div>
   </section>
   <div class="lhead"><b id="ocount">Offen</b><button id="selall" class="link" hidden>Alle auswählen</button><button id="selbtn" class="link">Mehrere löschen</button></div>
   <div id="list"></div>
   <div class="selbar" id="selbar"><button id="selcancel">Abbrechen</button><button id="seldel" disabled>Löschen</button></div>
   <button id="donebtn" class="link" aria-expanded="false">Erledigt anzeigen</button>
   <div id="donelist" hidden></div>
-  <p class="small">Notiz antippen zum Ändern oder Löschen. Erledigte Notizen werden nach 7 Tagen gelöscht. <span id="st"></span> <span class="ver" id="ver">Version 16</span></p>
+  <p class="small">Notiz antippen zum Ändern oder Löschen. Erledigte Notizen werden nach 7 Tagen gelöscht. <span id="st"></span> <span class="ver" id="ver">Version 17</span></p>
   <pre id="log" hidden></pre>
 </main>
 <dialog id="adlg"><form id="aform">
@@ -184,7 +191,9 @@ input[type=color]{width:42px;height:42px;padding:2px;border:2px solid var(--line
   <div class="frow"><label>Halsband-Nr.<input id="f-hb" inputmode="numeric" autocomplete="off"></label><label>Tränke-Gurt-Nr.<input id="f-tr" inputmode="numeric" autocomplete="off"></label></div>
   <label>Ohrmarke (ganze Nummer)<input id="f-om" inputmode="numeric" autocomplete="off"></label>
   <div class="frow"><label>Name<input id="f-name" autocomplete="off"></label><label>Geschlecht<select id="f-sex"><option value="w">weiblich</option><option value="m">männlich</option></select></label></div>
-  <div class="frow"><label>Geburtsdatum<input id="f-born" type="date"></label><label>Gruppe<select id="f-g"></select></label></div>
+  <div class="frow"><label>Tierart<select id="f-art"></select></label><label>Geburtsdatum<input id="f-born" type="date"></label></div>
+  <button type="button" id="f-calved" class="wide">Abgekalbt → Kuh</button>
+  <label>Gruppe<select id="f-g"></select></label>
   <label>Umstellplan: vormerken nach<select id="f-plan"></select></label>
   <label>Notiz zum Tier<textarea id="f-note" rows="2"></textarea></label>
   <p id="f-msg" class="hint danger"></p>
@@ -201,7 +210,7 @@ input[type=color]{width:42px;height:42px;padding:2px;border:2px solid var(--line
 </dialog>
 <dialog id="sdlg">
   <h2>Gruppen</h2>
-  <p class="hint">Farbe, Name und Liegeplätze (bei Strohflächen leer lassen). Gruppen mit Tieren können nicht entfernt werden.</p>
+  <p class="hint">Farbe, Name, Liegeplätze (bei Strohflächen leer lassen) und welche Tierart dort normal ist – Tiere einer anderen Tierart werden markiert. Gruppen mit Tieren können nicht entfernt werden.</p>
   <div id="sgroups"></div>
   <button type="button" id="sadd" class="link">+ Gruppe hinzufügen</button>
   <h2>Tabelle vom PC einlesen</h2>
@@ -418,8 +427,10 @@ function pauseForEdit(){
 ['pointerdown','focus','keydown'].forEach(ev=>T.addEventListener(ev,pauseForEdit));
 // ---- Gruppen & Tiere (bleiben nur auf diesem Handy) ----
 const GKEY='stallnotizen.tiere';
+const norm=s=>String(s||'').toLowerCase().replace(/ä/g,'ae').replace(/ö/g,'oe').replace(/ü/g,'ue').replace(/ß/g,'ss').trim();
 const GDEF=[['Kälberboxen','#e07a5f'],['Kälbergruppe Kälbertränkeautomat','#e9b949'],['Kälbergruppe (entwöhnt)','#b08968'],['Jungvieh','#81b29a'],['Kalbinnen','#2f8f5b'],['Trockensteher und großträchtige Kalbinnen','#7b5ea7'],['Abkalbebox','#d1495b'],['Milchkühe','#3d5a80']];
-let GD={groups:GDEF.map(([name,color],i)=>({id:'g'+(i+1),name,color,cap:null})),animals:[]};
+const GART=['kalb','kalb','kalb','jv','kalbin',null,null,'kuh'];
+let GD={groups:GDEF.map(([name,color],i)=>({id:'g'+(i+1),name,color,cap:null,art:GART[i]??null})),animals:[]};
 try{const l=JSON.parse(localStorage.getItem(GKEY));if(l&&Array.isArray(l.groups)&&Array.isArray(l.animals)&&l.groups.length)GD=l}catch(e){}
 // Einmalig: neue Gruppennamen (31.12.2026). Nur Gruppen, die noch den alten Namen haben.
 try{if(!localStorage.getItem('stallnotizen.gruppen2')){
@@ -427,6 +438,14 @@ try{if(!localStorage.getItem('stallnotizen.gruppen2')){
   for(const g of GD.groups)if(REN[g.name])g.name=REN[g.name];
   for(const [n,c] of [['Abkalbebox','#d1495b'],['Milchkühe','#3d5a80']])if(!GD.groups.some(g=>g.name===n))GD.groups.push({id:'g'+Date.now().toString(36)+GD.groups.length,name:n,color:c,cap:null});
   localStorage.setItem(GKEY,JSON.stringify(GD));localStorage.setItem('stallnotizen.gruppen2','1')}}catch(e){}
+const ARTEN=[['kalb','Kalb','Kälber'],['jv','Jungvieh','Jungvieh'],['kalbin','Kalbin','Kalbinnen'],['kuh','Kuh','Kühe']];
+const artName=k=>(ARTEN.find(x=>x[0]===k)||[,''])[1],artPl=k=>(ARTEN.find(x=>x[0]===k)||[,,''])[2];
+const artOpts=none=>`<option value="">${none}</option>`+ARTEN.map(([k,n])=>`<option value="${k}">${n}</option>`).join('');
+// Einmalig: normale Tierart der vorhandenen Gruppen nach dem Namen setzen
+try{if(!localStorage.getItem('stallnotizen.tierart1')){for(const g of GD.groups)if(g.art===undefined){const n=norm(g.name);
+  g.art=/trocken|abkalb/.test(n)?null:/kaelber|kalb(?!in)/.test(n)?'kalb':/jungv/.test(n)?'jv':/kalbin/.test(n)?'kalbin':/kuh|kueh|laktier|melk/.test(n)?'kuh':null}
+  localStorage.setItem(GKEY,JSON.stringify(GD));localStorage.setItem('stallnotizen.tierart1','1')}}catch(e){}
+const misfit=a=>{const g=grpOf(a.g);return !!(a.art&&g&&g.art&&a.art!==g.art)};
 const gsave=()=>{try{localStorage.setItem(GKEY,JSON.stringify(GD))}catch(e){status('Speichern fehlgeschlagen!')}markChange();$('r-grp').textContent='Gruppen ('+GD.animals.length+')'};
 let gopen=new Set(),gsort='born',gsel=null,gselG=null,acur=null,anew=null;
 try{gsort=localStorage.getItem('stallnotizen.sort')||'born'}catch(e){}
@@ -460,7 +479,7 @@ function arow(a,showG){const g=grpOf(a.g),p=a.plan&&grpOf(a.plan),on=gsel&&gsel.
   return `<div class="an${on?' sel':''}" data-a="${esc(a.id)}">${gsel?`<span class="ack">${on?'✓':''}</span>`:''}<b class="aid">${mainHtml(a)}</b>`+
   `<span class="asub">${subHtml(a)}${a.sex==='m'?' <span class="male" title="männlich">♂</span>':''}${a.note?' <span title="Notiz">✎</span>':''}</span>`+
   (a.born?`<span class="awhen"><span class="aage">${esc(age(a.born))}</span><span class="aborn">geb. ${esc(fmtBorn(a.born))}</span></span>`:'')+
-  (showG&&g?`<span class="gtag" style="--gc:${esc(g.color)}">${esc(g.name)}</span>`:'')+(p?`<span class="plan">→ ${esc(p.name)}</span>`:'')+'</div>'}
+  (a.art&&(misfit(a)||showG)?`<span class="atag art-${a.art}">${artName(a.art)}</span>`:'')+(showG&&g?`<span class="gtag" style="--gc:${esc(g.color)}">${esc(g.name)}</span>`:'')+(p?`<span class="plan">→ ${esc(p.name)}</span>`:'')+'</div>'}
 function grender(){
   const q=T.value.trim().toLowerCase(),tot=GD.animals.length,np=GD.animals.filter(a=>a.plan).length;
   $('gtot').textContent=tot+(tot===1?' Tier':' Tiere');
@@ -471,9 +490,10 @@ function grender(){
     h=`<div class="gtools" style="justify-content:flex-start"><b>${r.length} gefunden</b></div>`+(r.map(a=>arow(a,true)).join('')||'<p class="empty">Kein Tier gefunden.</p>')}
   else{
     if(!tot)h='<p class="empty">Noch keine Tiere eingetragen. Über „+ Tier“ einzeln anlegen oder unter „Gruppen &amp; Daten“ eine Tabelle vom PC einlesen.</p>';
-    for(const g of GD.groups){const as=GD.animals.filter(a=>a.g===g.id).sort(SORTS[gsort]||SORTS.born),n=as.length,open=gopen.has(g.id),m=as.filter(a=>a.sex==='m').length;
+    for(const g of GD.groups){const as=GD.animals.filter(a=>a.g===g.id).sort(SORTS[gsort]||SORTS.born),n=as.length,open=gopen.has(g.id),m=as.filter(a=>a.sex==='m').length,mf={};as.filter(misfit).forEach(a=>mf[a.art]=(mf[a.art]||0)+1);
+      const extra=[...Object.entries(mf).map(([k,c])=>c+' '+(c===1?artName(k):artPl(k))),m?m+' ♂':''].filter(Boolean).join(', ');
       h+=`<div class="grp" style="--gc:${esc(g.color)}"><button class="grow" data-g="${esc(g.id)}" aria-expanded="${open}"><span class="gname">${open?'▾':'▸'} ${esc(g.name)}</span>`+
-        `<span class="gcnt${g.cap&&n>g.cap?' full':''}">${n}${g.cap?' / '+g.cap:''}${m?` <small>(${m} ♂)</small>`:''}</span></button>`;
+        `<span class="gcnt${g.cap&&n>g.cap?' full':''}">${n}${g.cap?' / '+g.cap:''}${extra?` <small>(${extra})</small>`:''}</span></button>`;
       if(open)h+=`<div class="glist"><div class="gtools"><button class="link" data-gsel="${esc(g.id)}">${gsel&&gselG===g.id?'Auswahl beenden':'Mehrere auswählen'}</button><button class="link" data-gadd="${esc(g.id)}">+ Tier</button></div>`+
         (as.map(a=>arow(a,false)).join('')||'<p class="empty">Keine Tiere in dieser Gruppe.</p>')+'</div>';
       h+='</div>'}}
@@ -483,7 +503,7 @@ function grender(){
 $('gsort').addEventListener('change',e=>{gsort=e.target.value;try{localStorage.setItem('stallnotizen.sort',gsort)}catch(x){}grender()});
 $('glist').addEventListener('click',e=>{
   const gr=e.target.closest('.grow');if(gr){const id=gr.dataset.g;if(gopen.has(id)){gopen.delete(id);if(gselG===id)gsel=null}else gopen.add(id);grender();return}
-  const gs=e.target.closest('[data-gsel]');if(gs){if(gsel&&gselG===gs.dataset.gsel)gsel=null;else{gsel=new Set();gselG=gs.dataset.gsel;$('gto').innerHTML=gopts()}grender();return}
+  const gs=e.target.closest('[data-gsel]');if(gs){if(gsel&&gselG===gs.dataset.gsel)gsel=null;else{gsel=new Set();gselG=gs.dataset.gsel;$('gto').innerHTML=gopts();$('gart').innerHTML=artOpts('Tierart setzen …')}grender();return}
   const ga=e.target.closest('[data-gadd]');if(ga){openAnimal(null,ga.dataset.gadd);return}
   const an=e.target.closest('.an');if(!an)return;const id=an.dataset.a;
   if(gsel){gsel.has(id)?gsel.delete(id):gsel.add(id);grender();return}
@@ -491,16 +511,19 @@ $('glist').addEventListener('click',e=>{
 });
 function moveSel(plan){const to=$('gto').value,g=grpOf(to);if(!gsel||!gsel.size||!g)return;
   const as=GD.animals.filter(a=>gsel.has(a.id)),prev=as.map(a=>[a,a.g,a.plan]);
-  as.forEach(a=>{if(plan)a.plan=a.g===to?null:to;else{a.g=to;a.plan=null}});gsel=null;gsave();grender();
-  toast(as.length+(as.length===1?' Tier':' Tiere')+(plan?' vorgemerkt → ':' umgestellt → ')+g.name,()=>{prev.forEach(([a,og,op])=>{a.g=og;a.plan=op});gsave()})}
+  const prevArt=as.map(a=>a.art);as.forEach(a=>{if(plan)a.plan=a.g===to?null:to;else{a.g=to;a.plan=null;if(!a.art&&g.art)a.art=g.art}});gsel=null;gsave();grender();
+  toast(as.length+(as.length===1?' Tier':' Tiere')+(plan?' vorgemerkt → ':' umgestellt → ')+g.name,()=>{prev.forEach(([a,og,op],i)=>{a.g=og;a.plan=op;if(prevArt[i])a.art=prevArt[i];else delete a.art});gsave()})}
 $('gmove').addEventListener('click',()=>moveSel(false));
 $('gmark').addEventListener('click',()=>moveSel(true));
 $('gcancel').addEventListener('click',()=>{gsel=null;grender()});
+$('gart').addEventListener('change',e=>{const k=e.target.value;e.target.value='';if(!k||!gsel||!gsel.size)return;
+  const as=GD.animals.filter(a=>gsel.has(a.id)),prev=as.map(a=>[a,a.art]);as.forEach(a=>a.art=k);gsel=null;gsave();grender();
+  toast(as.length+(as.length===1?' Tier':' Tiere')+' → '+artName(k),()=>{prev.forEach(([a,o])=>{if(o)a.art=o;else delete a.art});gsave()})});
 // --- Tier anlegen / bearbeiten ---
 const F=k=>$('f-'+k);
 function openAnimal(id,g){
   const a=id?GD.animals.find(x=>x.id===id):null;acur=a;anew=!a;
-  F('g').innerHTML=gopts();F('plan').innerHTML=gopts('– nicht vorgemerkt –');
+  F('art').innerHTML=artOpts('– nicht festgelegt –');F('art').value=a?(a.art||''):(grpOf(g||'')||{}).art||'';F('calved').hidden=!(a&&a.art==='kalbin');F('g').innerHTML=gopts();F('plan').innerHTML=gopts('– nicht vorgemerkt –');
   $('atitle').textContent=a?mainId(a)+(a.name?' · '+a.name:''):'Neues Tier';
   for(const k of ['hb','tr','om','name','born','note'])F(k).value=a?(a[k]||''):'';
   F('sex').value=a?(a.sex||'w'):'w';F('g').value=a?a.g:(g||[...gopen][0]||GD.groups[0].id);F('plan').value=a?(a.plan||''):'';
@@ -509,7 +532,7 @@ function openAnimal(id,g){
 }
 function readAnimal(){
   const v={hb:digits(F('hb').value),tr:digits(F('tr').value),om:F('om').value.replace(/\s+/g,' ').trim(),name:F('name').value.trim(),
-    born:F('born').value,sex:F('sex').value,g:F('g').value,plan:F('plan').value||null,note:F('note').value.trim()};
+    born:F('born').value,sex:F('sex').value,art:F('art').value||null,g:F('g').value,plan:F('plan').value||null,note:F('note').value.trim()};
   if(!v.hb&&!v.tr&&!digits(v.om)&&!v.name){F('msg').textContent='Bitte mindestens Ohrmarke, Halsband-Nr. oder Name eingeben.';return null}
   const d=digits(v.om);const dup=d&&GD.animals.find(x=>x!==acur&&digits(x.om)===d);
   if(dup){F('msg').textContent='Diese Ohrmarke gibt es schon: '+mainId(dup)+' in '+(grpOf(dup.g)||{}).name+'.';return null}
@@ -520,6 +543,8 @@ function saveAnimal(){const v=readAnimal();if(!v)return null;
   gsave();acur=a;return a}
 F('save').addEventListener('click',()=>{const n=anew,a=saveAnimal();if(!a)return;$('adlg').close();gopen.add(a.g);grender();toast(n?'Tier angelegt':'Gespeichert',null)});
 F('cancel').addEventListener('click',()=>$('adlg').close());
+F('art').addEventListener('change',()=>F('calved').hidden=F('art').value!=='kalbin');
+F('calved').addEventListener('click',()=>{F('art').value='kuh';const a=saveAnimal();if(!a)return;$('adlg').close();grender();toast(mainId(a)+' ist jetzt Kuh',()=>{a.art='kalbin';gsave()})});
 $('aform').addEventListener('submit',e=>e.preventDefault());
 F('del').addEventListener('click',()=>{const a=acur;if(!a)return;
   if(F('del').dataset.sure!=='1'){F('del').dataset.sure='1';F('del').textContent='Wirklich entfernen? Nochmal tippen';setTimeout(()=>{F('del').dataset.sure='';F('del').textContent='Tier entfernen (z. B. verkauft)'},4000);return}
@@ -528,11 +553,12 @@ F('del').addEventListener('click',()=>{const a=acur;if(!a)return;
 ['stall','beh'].forEach(r=>F(r==='stall'?'nstall':'nbeh').addEventListener('click',()=>{const a=saveAnimal();if(!a)return;$('adlg').close();noteFor(r,noteLabel(a)+': ')}));
 $('gadd').addEventListener('click',()=>openAnimal(null));
 // --- Umstellplan ---
+function planTag(a){const t=grpOf(a.plan);return a.art&&t&&t.art&&a.art!==t.art?`<span class="atag art-${a.art}">${artName(a.art)}</span>`:''}
 function planMap(){const map=new Map();for(const a of GD.animals.filter(a=>a.plan&&grpOf(a.plan)).sort(SORTS.hb)){const k=a.g+'>'+a.plan;if(!map.has(k))map.set(k,[]);map.get(k).push(a)}return map}
 function prender(){let h='';
   for(const [k,as] of planMap()){const [f,t]=k.split('>'),gf=grpOf(f)||{name:'?',color:'#999'},gt=grpOf(t);
     h+=`<div class="pgrp"><div class="ph"><span class="pc" style="--gc:${esc(gf.color)}">${esc(gf.name)}</span> → <span class="pc" style="--gc:${esc(gt.color)}">${esc(gt.name)}</span> (${as.length})</div>`+
-      as.map(a=>`<button type="button" class="prow" data-p="${esc(a.id)}"><span class="pbox"></span><b>${mainHtml(a)}</b><span>${subHtml(a)}</span></button>`).join('')+'</div>'}
+      as.map(a=>`<button type="button" class="prow" data-p="${esc(a.id)}"><span class="pbox"></span><b>${mainHtml(a)}</b><span>${subHtml(a)}</span>${planTag(a)}</button>`).join('')+'</div>'}
   $('plist').innerHTML=h||'<p class="empty">Noch keine Tiere vorgemerkt. In einer Gruppe „Mehrere auswählen“, Tiere antippen und „Vormerken“ wählen – oder beim Tier „Umstellplan: vormerken nach“.</p>'}
 $('gplan').addEventListener('click',()=>{prender();$('pdlg').showModal()});
 $('pclose').addEventListener('click',()=>$('pdlg').close());
@@ -544,15 +570,16 @@ $('pclear').addEventListener('click',()=>{const ps=GD.animals.filter(a=>a.plan).
 $('pprint').addEventListener('click',()=>{const map=planMap();if(!map.size)return;const d=new Date();
   let h=`<h1>Umstellplan</h1><div class="pd">${d.toLocaleDateString('de-AT',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}</div>`;
   for(const [k,as] of map){const [f,t]=k.split('>'),gf=grpOf(f)||{name:'?'},gt=grpOf(t);
-    h+=`<h2 style="--gc:${esc(gt.color)}">${esc(gf.name)} → ${esc(gt.name)}</h2>`+as.map(a=>`<div class="pl"><span class="bx"></span><b>${mainHtml(a)}</b><span>${subHtml(a)}</span></div>`).join('')}
+    h+=`<h2 style="--gc:${esc(gt.color)}">${esc(gf.name)} → ${esc(gt.name)}</h2>`+as.map(a=>`<div class="pl"><span class="bx"></span><b>${mainHtml(a)}</b><span>${subHtml(a)}</span>${planTag(a)}</div>`).join('')}
   $('printarea').innerHTML=h;try{window.print()}catch(e){toast('Drucken ist hier nicht möglich',null)}});
 // --- Gruppen bearbeiten ---
 function srender(){$('sgroups').innerHTML=GD.groups.map((g,i)=>{const n=GD.animals.filter(a=>a.g===g.id).length;
   return `<div class="sg" data-g="${esc(g.id)}"><input type="color" value="${esc(g.color)}" data-k="color" aria-label="Farbe"><input value="${esc(g.name)}" data-k="name" aria-label="Name der Gruppe"><input type="number" min="0" inputmode="numeric" value="${g.cap??''}" data-k="cap" placeholder="Plätze" aria-label="Liegeplätze">`+
+  `<select data-k="art" class="sart" aria-label="Normale Tierart">${artOpts('gemischt').replace(`value="${g.art}"`,`value="${g.art}" selected`)}</select>`+
   `<button type="button" class="link" data-up="${i}" ${i?'':'disabled'} aria-label="nach oben">↑</button><button type="button" class="link danger" data-rm="${esc(g.id)}" ${n?'disabled':''} aria-label="Gruppe entfernen">✕</button></div>`}).join('');
   $('igroup').innerHTML=gopts()}
 $('sgroups').addEventListener('change',e=>{const r=e.target.closest('.sg'),k=e.target.dataset.k;if(!r||!k)return;const g=grpOf(r.dataset.g);
-  if(k==='cap'){const n=parseInt(e.target.value,10);g.cap=n>0?n:null}else if(k==='name'){g.name=e.target.value.trim()||g.name;e.target.value=g.name}else g.color=e.target.value;gsave();grender();$('igroup').innerHTML=gopts()});
+  if(k==='art'){g.art=e.target.value||null}else if(k==='cap'){const n=parseInt(e.target.value,10);g.cap=n>0?n:null}else if(k==='name'){g.name=e.target.value.trim()||g.name;e.target.value=g.name}else g.color=e.target.value;gsave();grender();$('igroup').innerHTML=gopts()});
 $('sgroups').addEventListener('click',e=>{const up=e.target.closest('[data-up]'),rm=e.target.closest('[data-rm]');
   if(up){const i=+up.dataset.up;if(i>0){[GD.groups[i-1],GD.groups[i]]=[GD.groups[i],GD.groups[i-1]];gsave();srender();grender()}}
   if(rm&&!rm.disabled){GD.groups=GD.groups.filter(g=>g.id!==rm.dataset.rm);gsave();srender();grender()}});
@@ -570,13 +597,14 @@ function importCSV(text,defG){
   const lines=text.replace(/^\uFEFF/,'').split(/\r?\n/).filter(l=>l.trim());if(!lines.length)return'Die Datei ist leer.';
   const first=lines[0],d=[';','\t',','].sort((a,b)=>first.split(b).length-first.split(a).length)[0];
   const head=splitLine(first,d).map(h=>norm(h));
-  const KEYS=[['om',/ohrmarke|^om$|lom|ohr|lebensn|life/],['name',/^name|tiername/],['born',/geb|datum/],['sex',/geschl|^sex/],['hb',/halsb|hals|^hb$|transp|resp|kuhnum|kuhnr|tiernummer|tiernr/],['tr',/traenk|trank|^km|automat/],['g',/grupp|^stall/],['note',/notiz|bemerk/]];
+  const KEYS=[['om',/ohrmarke|^om$|lom|ohr|lebensn|life/],['name',/^name|tiername/],['born',/geb|datum/],['sex',/geschl|^sex/],['hb',/halsb|hals|^hb$|transp|resp|kuhnum|kuhnr|tiernummer|tiernr/],['tr',/traenk|trank|^km|automat/],['g',/grupp|^stall/],['note',/notiz|bemerk/],['lak',/laktat|^lakt|anzahl.*kalb/]];
   let map=head.map(h=>{const k=KEYS.find(([,r])=>r.test(h));return k?k[0]:null});let rows=lines.slice(1);
   if(!map.some(Boolean)){map=['om','name','born','sex'];rows=lines}
   let neu=0,upd=0,skip=0;
   for(const l of rows){const c=splitLine(l,d),v={};map.forEach((k,i)=>{if(k&&c[i]!==undefined&&c[i]!=='')v[k]=c[i]});
     if(v.born)v.born=parseDate(v.born);if(v.hb)v.hb=digits(v.hb);if(v.tr)v.tr=digits(v.tr);
     if(v.sex)v.sex=/^(m|männl|maennl|male|stier)/i.test(v.sex)?'m':'w';
+    if(v.lak!==undefined){const L=parseInt(digits(v.lak),10);if(L>0)v.art='kuh';delete v.lak}
     if(v.g){const g=GD.groups.find(x=>norm(x.name)===norm(v.g))||findGroup(v.g);v.g=g?g.id:defG}else v.g=defG;
     if(!digits(v.om)&&!v.hb&&!v.name){skip++;continue}
     const ex=digits(v.om)&&GD.animals.find(a=>digits(a.om)===digits(v.om));
@@ -598,7 +626,6 @@ $('bfile').addEventListener('change',()=>{const f=$('bfile').files[0];if(!f)retu
   if(d.app!=='stallnotizen'||!d.tiere||!Array.isArray(d.notes))throw 0;notes=d.notes;GD=d.tiere;saveLocal();gsave();render();$('bmsg').textContent='Sicherung geladen: '+GD.animals.length+' Tiere, '+notes.length+' Notizen.';srender()}
   catch(e){$('bmsg').textContent='Diese Datei ist keine Stallnotizen-Sicherung.'}$('bfile').value=''};r.readAsText(f)});
 // --- Sprache: "Halsband 24 zu den Trockenstehern" ---
-const norm=s=>String(s||'').toLowerCase().replace(/ä/g,'ae').replace(/ö/g,'oe').replace(/ü/g,'ue').replace(/ß/g,'ss').trim();
 function findGroup(ph){const w=norm(ph).split(/[^a-z0-9]+/).filter(x=>x.length>=3);let best=null,bs=0;
   for(const g of GD.groups){const gw=norm(g.name).split(/[^a-z0-9]+/).filter(x=>x.length>=3);let sc=0;
     for(const a of w){let mx=0;for(const b of gw){let k=0;while(k<a.length&&k<b.length&&a[k]===b[k])k++;if(k>=4&&k>mx)mx=k}sc+=mx}sc-=gw.length*0.01;

@@ -1,6 +1,6 @@
 {
-  "name": "Stallnotizen",
-  "short_name": "Stallnotizen",
+  "name": "Stallbuch",
+  "short_name": "Stallbuch",
   "lang": "de",
   "start_url": "./",
   "scope": "./",
