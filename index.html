@@ -176,7 +176,7 @@ input[type=color]{width:42px;height:42px;padding:2px;border:2px solid var(--line
   <div class="selbar" id="selbar"><button id="selcancel">Abbrechen</button><button id="seldel" disabled>Löschen</button></div>
   <button id="donebtn" class="link" aria-expanded="false">Erledigt anzeigen</button>
   <div id="donelist" hidden></div>
-  <p class="small">Notiz antippen zum Ändern oder Löschen. Erledigte Notizen werden nach 7 Tagen gelöscht. <span id="st"></span> <span class="ver" id="ver">Version 15</span></p>
+  <p class="small">Notiz antippen zum Ändern oder Löschen. Erledigte Notizen werden nach 7 Tagen gelöscht. <span id="st"></span> <span class="ver" id="ver">Version 16</span></p>
   <pre id="log" hidden></pre>
 </main>
 <dialog id="adlg"><form id="aform">
@@ -418,9 +418,15 @@ function pauseForEdit(){
 ['pointerdown','focus','keydown'].forEach(ev=>T.addEventListener(ev,pauseForEdit));
 // ---- Gruppen & Tiere (bleiben nur auf diesem Handy) ----
 const GKEY='stallnotizen.tiere';
-const GDEF=[['Einzelkälberboxen','#e07a5f'],['Kälbermama (Stroh)','#e9b949'],['Strohbox','#b08968'],['Jungvieh','#81b29a'],['Kalbinnen','#2f8f5b'],['Trockensteher','#7b5ea7'],['Abkalbebox','#d1495b'],['Laktierende','#3d5a80']];
+const GDEF=[['Kälberboxen','#e07a5f'],['Kälbergruppe Kälbertränkeautomat','#e9b949'],['Kälbergruppe (entwöhnt)','#b08968'],['Jungvieh','#81b29a'],['Kalbinnen','#2f8f5b'],['Trockensteher und großträchtige Kalbinnen','#7b5ea7'],['Abkalbebox','#d1495b'],['Milchkühe','#3d5a80']];
 let GD={groups:GDEF.map(([name,color],i)=>({id:'g'+(i+1),name,color,cap:null})),animals:[]};
 try{const l=JSON.parse(localStorage.getItem(GKEY));if(l&&Array.isArray(l.groups)&&Array.isArray(l.animals)&&l.groups.length)GD=l}catch(e){}
+// Einmalig: neue Gruppennamen (31.12.2026). Nur Gruppen, die noch den alten Namen haben.
+try{if(!localStorage.getItem('stallnotizen.gruppen2')){
+  const REN={'Einzelkälberboxen':'Kälberboxen','Kälbermama (Stroh)':'Kälbergruppe Kälbertränkeautomat','Strohbox':'Kälbergruppe (entwöhnt)','Trockensteher':'Trockensteher und großträchtige Kalbinnen','Laktierende':'Milchkühe'};
+  for(const g of GD.groups)if(REN[g.name])g.name=REN[g.name];
+  for(const [n,c] of [['Abkalbebox','#d1495b'],['Milchkühe','#3d5a80']])if(!GD.groups.some(g=>g.name===n))GD.groups.push({id:'g'+Date.now().toString(36)+GD.groups.length,name:n,color:c,cap:null});
+  localStorage.setItem(GKEY,JSON.stringify(GD));localStorage.setItem('stallnotizen.gruppen2','1')}}catch(e){}
 const gsave=()=>{try{localStorage.setItem(GKEY,JSON.stringify(GD))}catch(e){status('Speichern fehlgeschlagen!')}markChange();$('r-grp').textContent='Gruppen ('+GD.animals.length+')'};
 let gopen=new Set(),gsort='born',gsel=null,gselG=null,acur=null,anew=null;
 try{gsort=localStorage.getItem('stallnotizen.sort')||'born'}catch(e){}
@@ -595,7 +601,7 @@ $('bfile').addEventListener('change',()=>{const f=$('bfile').files[0];if(!f)retu
 const norm=s=>String(s||'').toLowerCase().replace(/ä/g,'ae').replace(/ö/g,'oe').replace(/ü/g,'ue').replace(/ß/g,'ss').trim();
 function findGroup(ph){const w=norm(ph).split(/[^a-z0-9]+/).filter(x=>x.length>=3);let best=null,bs=0;
   for(const g of GD.groups){const gw=norm(g.name).split(/[^a-z0-9]+/).filter(x=>x.length>=3);let sc=0;
-    for(const a of w)for(const b of gw){const k=Math.min(5,a.length,b.length);if(a.slice(0,k)===b.slice(0,k))sc+=k}
+    for(const a of w){let mx=0;for(const b of gw){let k=0;while(k<a.length&&k<b.length&&a[k]===b[k])k++;if(k>=4&&k>mx)mx=k}sc+=mx}sc-=gw.length*0.01;
     if(sc>bs){bs=sc;best=g}}return bs>=4?best:null}
 function findAnimals(t){const found=[],miss=[];const re=/(halsband|kuh|kalbin|kalb|ohrmarke|om|tränke|traenke|nummer)?\s*(?:nr\.?)?\s*(\d{1,9})\b/gi;let m;
   const M={hb:n=>a=>digits(a.hb)===n,tr:n=>a=>digits(a.tr)===n,om:n=>a=>om4(a)===n||(n.length>=5&&digits(a.om).includes(n))};
