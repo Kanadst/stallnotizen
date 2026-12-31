@@ -184,7 +184,7 @@ input[type=color]{width:42px;height:42px;padding:2px;border:2px solid var(--line
   <div class="selbar" id="selbar"><button id="selcancel">Abbrechen</button><button id="seldel" disabled>Löschen</button></div>
   <button id="donebtn" class="link" aria-expanded="false">Erledigt anzeigen</button>
   <div id="donelist" hidden></div>
-  <p class="small">Notiz antippen zum Ändern oder Löschen. Erledigte Notizen werden nach 7 Tagen gelöscht. <span id="st"></span> <span class="ver" id="ver">Version 18</span></p>
+  <p class="small">Notiz antippen zum Ändern oder Löschen. Erledigte Notizen werden nach 7 Tagen gelöscht. <span id="st"></span> <span class="ver" id="ver">Version 19</span></p>
   <pre id="log" hidden></pre>
 </main>
 <dialog id="adlg"><form id="aform">
@@ -429,15 +429,14 @@ function pauseForEdit(){
 // ---- Gruppen & Tiere (bleiben nur auf diesem Handy) ----
 const GKEY='stallnotizen.tiere';
 const norm=s=>String(s||'').toLowerCase().replace(/ä/g,'ae').replace(/ö/g,'oe').replace(/ü/g,'ue').replace(/ß/g,'ss').trim();
-const GDEF=[['Kälberboxen','#e07a5f'],['Kälbergruppe Kälbertränkeautomat','#e9b949'],['Kälbergruppe (entwöhnt)','#b08968'],['Jungvieh','#81b29a'],['Kalbinnen','#2f8f5b'],['Trockensteher und großträchtige Kalbinnen','#7b5ea7'],['Abkalbebox','#d1495b'],['Milchkühe','#3d5a80']];
-const GART=['kalb','kalb','kalb','jv','kalbin',null,null,'kuh'];
+const GDEF=[['Kälberboxen','#e07a5f'],['Kälbergruppe Kälbertränkeautomat','#e9b949'],['Kälbergruppe (entwöhnt)','#b08968'],['Jungvieh','#81b29a'],['Kalbinnen','#2f8f5b'],['Trockensteher und großträchtige Kalbinnen','#7b5ea7'],['Milchkühe und Abkalbebox','#3d5a80']];
+const GART=['kalb','kalb','kalb','jv','kalbin',null,'kuh'];
 let GD={groups:GDEF.map(([name,color],i)=>({id:'g'+(i+1),name,color,cap:null,art:GART[i]??null})),animals:[]};
 try{const l=JSON.parse(localStorage.getItem(GKEY));if(l&&Array.isArray(l.groups)&&Array.isArray(l.animals)&&l.groups.length)GD=l}catch(e){}
 // Einmalig: neue Gruppennamen (31.12.2026). Nur Gruppen, die noch den alten Namen haben.
 try{if(!localStorage.getItem('stallnotizen.gruppen2')){
   const REN={'Einzelkälberboxen':'Kälberboxen','Kälbermama (Stroh)':'Kälbergruppe Kälbertränkeautomat','Strohbox':'Kälbergruppe (entwöhnt)','Trockensteher':'Trockensteher und großträchtige Kalbinnen','Laktierende':'Milchkühe'};
   for(const g of GD.groups)if(REN[g.name])g.name=REN[g.name];
-  for(const [n,c] of [['Abkalbebox','#d1495b'],['Milchkühe','#3d5a80']])if(!GD.groups.some(g=>g.name===n))GD.groups.push({id:'g'+Date.now().toString(36)+GD.groups.length,name:n,color:c,cap:null});
   localStorage.setItem(GKEY,JSON.stringify(GD));localStorage.setItem('stallnotizen.gruppen2','1')}}catch(e){}
 const ARTEN=[['kalb','Kalb','Kälber'],['jv','Jungvieh','Jungvieh'],['kalbin','Kalbin','Kalbinnen'],['kuh','Kuh','Kühe']];
 const artName=k=>(ARTEN.find(x=>x[0]===k)||[,''])[1],artPl=k=>(ARTEN.find(x=>x[0]===k)||[,,''])[2];
@@ -446,6 +445,14 @@ const artOpts=none=>`<option value="">${none}</option>`+ARTEN.map(([k,n])=>`<opt
 try{if(!localStorage.getItem('stallnotizen.tierart1')){for(const g of GD.groups)if(g.art===undefined){const n=norm(g.name);
   g.art=/trocken|abkalb/.test(n)?null:/kaelber|kalb(?!in)/.test(n)?'kalb':/jungv/.test(n)?'jv':/kalbin/.test(n)?'kalbin':/kuh|kueh|laktier|melk/.test(n)?'kuh':null}
   localStorage.setItem(GKEY,JSON.stringify(GD));localStorage.setItem('stallnotizen.tierart1','1')}}catch(e){}
+// Einmalig: Milchkühe und Abkalbebox zu einer Gruppe zusammenlegen
+try{if(!localStorage.getItem('stallnotizen.gruppen3')){const NM='Milchkühe und Abkalbebox';
+  const ab=GD.groups.find(g=>g.name==='Abkalbebox'),mk=GD.groups.find(g=>g.name==='Milchkühe');
+  if(mk){mk.name=NM;if(mk.art===undefined)mk.art='kuh'}
+  if(ab&&mk){for(const a of GD.animals){if(a.g===ab.id)a.g=mk.id;if(a.plan===ab.id)a.plan=a.g===mk.id?undefined:mk.id;if(!a.plan)delete a.plan}
+    GD.groups=GD.groups.filter(g=>g!==ab)}
+  else if(ab&&!mk){ab.name=NM;ab.art='kuh'}
+  localStorage.setItem(GKEY,JSON.stringify(GD));localStorage.setItem('stallnotizen.gruppen3','1')}}catch(e){}
 const misfit=a=>{const g=grpOf(a.g);return !!(a.art&&g&&g.art&&a.art!==g.art)};
 const gsave=()=>{try{localStorage.setItem(GKEY,JSON.stringify(GD))}catch(e){status('Speichern fehlgeschlagen!')}markChange();$('r-grp').textContent='Gruppen ('+GD.animals.length+')'};
 let gopen=new Set(),gsort='born',gsel=null,gselG=null,acur=null,anew=null;
