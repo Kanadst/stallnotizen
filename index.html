@@ -15,7 +15,8 @@
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
-body{background:var(--bg);color:var(--ink);font:500 17px/1.4 Barlow,system-ui,sans-serif;overflow-x:clip}
+body{background:var(--bg);color:var(--ink);font:500 17px/1.4 Barlow,system-ui,sans-serif}
+header,main{overflow-x:clip}
 header{background:var(--red);color:#fff;padding:10px 14px 34px}
 h1{font:700 26px/1.05 "Barlow Condensed",sans-serif;margin:0}
 main{max-width:720px;margin:0 auto;padding:0 14px 60px}
@@ -72,11 +73,11 @@ body.beh #save{border-color:var(--blue)}
 #log{font-size:13px;white-space:pre-wrap;background:var(--card);padding:10px;border-radius:8px;overflow-x:auto}
 .small{font-size:13px;color:var(--mute);margin-top:24px}
 /* ---- Gruppen ---- */
-body.grp .lhead,body.grp #list,body.grp #selbar,body.grp #donebtn,body.grp #donelist,body.grp #save{display:none!important}
-body.grp textarea{min-height:44px}
-body.grp header{background:#2f5d3a}
-body.grp .rub button[aria-pressed=true]{color:#2f5d3a}
-body.grp #mic:not(.on){background:#2f5d3a;border-color:#2f5d3a}
+body.vgrp .lhead,body.vgrp #list,body.vgrp #selbar,body.vgrp #donebtn,body.vgrp #donelist,body.vgrp #save{display:none!important}
+body.vgrp textarea{min-height:44px}
+body.vgrp header{background:#2f5d3a}
+body.vgrp .rub button[aria-pressed=true]{color:#2f5d3a}
+body.vgrp #mic:not(.on){background:#2f5d3a;border-color:#2f5d3a}
 #gview[hidden]{display:none}
 .gtop{display:flex;flex-wrap:wrap;align-items:center;gap:2px 12px;margin:14px 0 4px}
 .gtop b{font-size:22px;flex:1 1 auto}
@@ -183,7 +184,7 @@ input[type=color]{width:42px;height:42px;padding:2px;border:2px solid var(--line
   <div class="selbar" id="selbar"><button id="selcancel">Abbrechen</button><button id="seldel" disabled>Löschen</button></div>
   <button id="donebtn" class="link" aria-expanded="false">Erledigt anzeigen</button>
   <div id="donelist" hidden></div>
-  <p class="small">Notiz antippen zum Ändern oder Löschen. Erledigte Notizen werden nach 7 Tagen gelöscht. <span id="st"></span> <span class="ver" id="ver">Version 17</span></p>
+  <p class="small">Notiz antippen zum Ändern oder Löschen. Erledigte Notizen werden nach 7 Tagen gelöscht. <span id="st"></span> <span class="ver" id="ver">Version 18</span></p>
   <pre id="log" hidden></pre>
 </main>
 <dialog id="adlg"><form id="aform">
@@ -314,7 +315,7 @@ function noteHtml(list,picking){
   return html;
 }
 function render(){
-  document.body.classList.toggle('beh',rub==='beh');document.body.classList.toggle('grp',rub==='grp');
+  document.body.classList.toggle('beh',rub==='beh');document.body.classList.toggle('vgrp',rub==='grp');
   $('r-grp').setAttribute('aria-pressed',rub==='grp');$('r-grp').textContent='Gruppen ('+GD.animals.length+')';$('gview').hidden=rub!=='grp';
   const openOf=r=>notes.filter(n=>!n.done&&(n.cat||'stall')===r).length;
   $('r-stall').setAttribute('aria-pressed',rub==='stall');$('r-beh').setAttribute('aria-pressed',rub==='beh');
