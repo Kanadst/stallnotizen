@@ -165,7 +165,7 @@ input[type=color]{width:42px;height:42px;padding:2px;border:2px solid var(--line
   <div class="selbar" id="selbar"><button id="selcancel">Abbrechen</button><button id="seldel" disabled>Löschen</button></div>
   <button id="donebtn" class="link" aria-expanded="false">Erledigt anzeigen</button>
   <div id="donelist" hidden></div>
-  <p class="small">Notiz antippen zum Ändern oder Löschen. Erledigte Notizen werden nach 7 Tagen gelöscht. <span id="st"></span> <span class="ver" id="ver">Version 13</span></p>
+  <p class="small">Notiz antippen zum Ändern oder Löschen. Erledigte Notizen werden nach 7 Tagen gelöscht. <span id="st"></span> <span class="ver" id="ver">Version 14</span></p>
   <pre id="log" hidden></pre>
 </main>
 <dialog id="adlg"><form id="aform">
@@ -545,7 +545,7 @@ function importCSV(text,defG){
   const lines=text.replace(/^\uFEFF/,'').split(/\r?\n/).filter(l=>l.trim());if(!lines.length)return'Die Datei ist leer.';
   const first=lines[0],d=[';','\t',','].sort((a,b)=>first.split(b).length-first.split(a).length)[0];
   const head=splitLine(first,d).map(h=>norm(h));
-  const KEYS=[['om',/ohrmarke|^om$|lom|ohr|lebensn|life/],['name',/^name|tiername/],['born',/geb|datum/],['sex',/geschl|^sex/],['hb',/halsb|hals|^hb$|transp|resp/],['tr',/traenk|trank|^km|automat/],['g',/grupp|^stall/],['note',/notiz|bemerk/]];
+  const KEYS=[['om',/ohrmarke|^om$|lom|ohr|lebensn|life/],['name',/^name|tiername/],['born',/geb|datum/],['sex',/geschl|^sex/],['hb',/halsb|hals|^hb$|transp|resp|kuhnum|kuhnr|tiernummer|tiernr/],['tr',/traenk|trank|^km|automat/],['g',/grupp|^stall/],['note',/notiz|bemerk/]];
   let map=head.map(h=>{const k=KEYS.find(([,r])=>r.test(h));return k?k[0]:null});let rows=lines.slice(1);
   if(!map.some(Boolean)){map=['om','name','born','sex'];rows=lines}
   let neu=0,upd=0,skip=0;
