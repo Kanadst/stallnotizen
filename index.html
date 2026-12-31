@@ -15,33 +15,34 @@
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
-body{background:var(--bg);color:var(--ink);font:500 19px/1.4 Barlow,system-ui,sans-serif;overflow-x:clip}
-header{background:var(--red);color:#fff;padding:14px 16px 46px}
-h1{font:700 34px/1.05 "Barlow Condensed",sans-serif;margin:0}
+body{background:var(--bg);color:var(--ink);font:500 17px/1.4 Barlow,system-ui,sans-serif;overflow-x:clip}
+header{background:var(--red);color:#fff;padding:10px 14px 34px}
+h1{font:700 26px/1.05 "Barlow Condensed",sans-serif;margin:0}
 main{max-width:720px;margin:0 auto;padding:0 14px 60px}
-.compose{background:var(--card);border-radius:16px;padding:12px;margin-top:-36px;box-shadow:0 2px 10px rgb(0 0 0/.1)}
-textarea{display:block;width:100%;min-height:120px;font:500 21px/1.35 Barlow,sans-serif;padding:14px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);resize:none}
+.compose{background:var(--card);border-radius:14px;padding:10px;margin-top:-26px;box-shadow:0 2px 10px rgb(0 0 0/.1)}
+textarea{display:block;width:100%;min-height:72px;font:500 18px/1.35 Barlow,sans-serif;padding:10px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);resize:none}
 textarea::placeholder{color:var(--mute)}
 textarea:focus,button:focus-visible{outline:4px solid var(--tag);outline-offset:1px}
-button{font:600 19px Barlow,sans-serif;min-height:50px;padding:0 18px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
-#mic{display:flex;width:100%;min-height:80px;align-items:center;justify-content:center;gap:12px;font-size:26px;background:var(--red);border-color:var(--red);color:#fff;border-radius:16px}
+button{font:600 17px Barlow,sans-serif;min-height:44px;padding:0 14px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+#mic{display:flex;width:100%;min-height:60px;align-items:center;justify-content:center;gap:10px;font-size:22px;background:var(--red);border-color:var(--red);color:#fff;border-radius:16px}
 #mic[hidden]{display:none}
 #mic.on{background:#151413;border-color:var(--tag);color:var(--tag)}
-.rub{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
-.rub button{background:transparent;border-color:rgb(255 255 255/.6);color:#fff;font-size:18px;padding:0 6px;white-space:nowrap}
+.rub{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.rub button{background:transparent;border-color:rgb(255 255 255/.6);color:#fff;font-size:16px;min-height:38px;padding:0 6px;white-space:nowrap}
 .rub button[aria-pressed=true]{background:#fff;border-color:#fff;color:var(--red)}
 body.beh header{background:var(--blue)}
 body.beh .rub button[aria-pressed=true]{color:var(--blue)}
 body.beh #mic:not(.on){background:var(--blue);border-color:var(--blue)}
 body.beh #save{border-color:var(--blue)}
 @media(prefers-reduced-motion:no-preference){#mic.on svg{animation:p 1s ease-in-out infinite alternate}@keyframes p{to{opacity:.35}}}
-.mh{font-size:16px;color:var(--mute);margin:8px 2px 12px;text-align:center}
+.mh{font-size:14px;color:var(--mute);margin:5px 2px 8px;text-align:center}
 #mic[hidden]+.mh{display:none}
-#save{display:block;width:100%;margin-top:12px;min-height:56px;font-size:22px;background:var(--bg);border-color:var(--red);color:var(--ink)}
-.tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:26px 0 4px}
-.tabs button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.selrow{display:flex;justify-content:flex-end;gap:8px;margin-top:8px}
-.selrow button{min-height:44px;font-size:17px;border-width:1px}
+#save{display:block;width:100%;margin-top:8px;min-height:44px;font-size:18px;background:var(--bg);border-color:var(--red);color:var(--ink)}
+.lhead{display:flex;align-items:center;gap:8px;margin:16px 0 0;border-bottom:2px solid var(--line);padding-bottom:2px}
+.lhead b{flex:1;font-size:17px}
+.link{border:0;background:none;min-height:38px;padding:0 4px;font-size:15px;color:var(--mute);text-decoration:underline}
+#donebtn{display:block;width:100%;margin-top:18px;text-align:start;text-decoration:none}
+#donebtn[hidden],#donelist[hidden]{display:none}
 .picking .note{cursor:pointer}
 .picking .chk{border-radius:10px}
 .note.sel{background:light-dark(#fbe9e6,#3a1f1b);margin:0 -8px;padding-inline:8px;border-radius:10px}
@@ -51,25 +52,25 @@ body.beh #save{border-color:var(--blue)}
 .selbar button{flex:1}
 #seldel{background:var(--red);border-color:var(--red);color:#fff}
 #seldel:disabled{opacity:.45}
-.day{font-size:17px;font-weight:600;color:var(--mute);margin:20px 0 4px;border-bottom:2px solid var(--line);padding-bottom:4px}
-.note{display:grid;grid-template-columns:48px minmax(0,1fr);gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
-.chk{width:48px;height:48px;border-radius:50%;padding:0;font-size:24px;display:grid;place-items:center;border-width:3px}
+.day{font-size:14px;font-weight:600;color:var(--mute);margin:10px 0 0}
+.note{display:grid;grid-template-columns:36px minmax(0,1fr);gap:10px;padding:7px 0;border-bottom:1px solid var(--line)}
+.chk{width:36px;height:36px;min-height:36px;border-radius:50%;padding:0;font-size:18px;display:grid;place-items:center;border-width:2.5px}
 .done .chk{background:var(--ok);border-color:var(--ok);color:var(--bg)}
-.txt{font-size:21px;line-height:1.3;overflow-wrap:anywhere;cursor:pointer}
+.txt{font-size:18px;line-height:1.3;padding-top:5px;overflow-wrap:anywhere;cursor:pointer}
 .done .txt{text-decoration:line-through;color:var(--mute)}
-.tm{display:block;text-align:center;font-size:14px;color:var(--mute);margin-top:4px}
+.tm{display:block;text-align:center;font-size:12px;color:var(--mute);margin-top:2px}
 .ani{background:var(--tag);color:#151413;font:700 22px/1 "Barlow Condensed",sans-serif;padding:6px 10px 5px;border-radius:6px 6px 12px 12px}
 .info{margin-top:6px;font-size:20px;color:var(--ink)}
-.acts{display:none;gap:8px;margin-top:10px}
+.acts{display:none;gap:8px;margin-top:6px}
 .open .acts{display:flex}
 .acts button{flex:1}
 .acts .del{color:light-dark(#a3271b,#ff8a7a)}
-.empty{color:var(--mute);padding:30px 0;text-align:center}
+.empty{color:var(--mute);padding:16px 0;text-align:center}
 .toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 8px 8px 18px;border-radius:14px;display:none;gap:12px;align-items:center;z-index:5;max-width:calc(100% - 28px)}
 .toast button{background:var(--tag);border:0;color:#151413}
 .ver{white-space:nowrap}
 #log{font-size:13px;white-space:pre-wrap;background:var(--card);padding:10px;border-radius:8px;overflow-x:auto}
-.small{font-size:15px;color:var(--mute);margin-top:30px}
+.small{font-size:13px;color:var(--mute);margin-top:24px}
 </style>
 </head>
 <body>
@@ -79,19 +80,17 @@ body.beh #save{border-color:var(--blue)}
 <main>
   <section class="compose">
     <label for="t" class="sr" style="position:absolute;left:-9999px">Notiz</label>
-    <button id="mic" hidden aria-label="Sprechen"><svg viewBox="0 0 24 24" width="40" height="40" aria-hidden="true"><path fill="currentColor" d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.9V21h2v-3.1A7 7 0 0 0 19 11z"/></svg><span id="ml">Sprechen</span></button>
+    <button id="mic" hidden aria-label="Sprechen"><svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path fill="currentColor" d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.9V21h2v-3.1A7 7 0 0 0 19 11z"/></svg><span id="ml">Sprechen</span></button>
     <p id="mh" class="mh">Nach einer kurzen Sprechpause wird automatisch gespeichert.</p>
     <textarea id="t" placeholder="Oder hier schreiben …"></textarea>
     <button id="save">Speichern</button>
   </section>
-  <div class="tabs">
-    <button id="f-open" aria-pressed="true">Offen</button>
-    <button id="f-done" aria-pressed="false">Erledigt</button>
-  </div>
-  <div class="selrow"><button id="selall" hidden>Alle auswählen</button><button id="selbtn">Mehrere löschen</button></div>
+  <div class="lhead"><b id="ocount">Offen</b><button id="selall" class="link" hidden>Alle auswählen</button><button id="selbtn" class="link">Mehrere löschen</button></div>
   <div id="list"></div>
   <div class="selbar" id="selbar"><button id="selcancel">Abbrechen</button><button id="seldel" disabled>Löschen</button></div>
-  <p class="small">Notiz antippen zum Ändern oder Löschen. Zum Löschen mehrerer Notizen: „Mehrere löschen“. <span id="st"></span> <span class="ver" id="ver">Version 9</span></p>
+  <button id="donebtn" class="link" aria-expanded="false">Erledigt anzeigen</button>
+  <div id="donelist" hidden></div>
+  <p class="small">Notiz antippen zum Ändern oder Löschen. Erledigte Notizen werden nach 7 Tagen gelöscht. <span id="st"></span> <span class="ver" id="ver">Version 10</span></p>
   <pre id="log" hidden></pre>
 </main>
 <div class="toast" id="toast"><span id="tm"></span><button id="undo">Rückgängig</button></div>
@@ -150,7 +149,7 @@ function brunstInfo(t,at){
   return '';
 }
 
-let notes=[],filter='open',last=null,openId=null,editing=null,sel=null;
+let notes=[],filter='open',last=null,openId=null,editing=null,sel=null,showDone=false;
 // Rubriken: Stall (Standard) und Behandlungen
 let rub='stall';try{rub=localStorage.getItem('stallnotizen.rubrik')==='beh'?'beh':'stall'}catch(e){}
 const inRub=n=>(n.cat||'stall')===rub;
@@ -161,37 +160,44 @@ const saveLocal=()=>{try{localStorage.setItem(KEY,JSON.stringify(notes))}catch(e
 const put=()=>saveLocal(),del=()=>saveLocal();
 const status=m=>{$('st').textContent=m};
 try{const l=JSON.parse(localStorage.getItem(KEY));if(Array.isArray(l))notes=l}catch(e){}
+// Erledigte Notizen nach 7 Tagen automatisch löschen
+{const lim=Date.now()-7*864e5,before=notes.length;notes=notes.filter(n=>!n.done||(n.doneAt||n.at)>=lim);if(notes.length!==before)saveLocal()}
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
 status('Notizen werden auf diesem Handy gespeichert.');
 
-function render(){
-  ['open','done'].forEach(f=>$('f-'+f).setAttribute('aria-pressed',filter===f));
-  document.body.classList.toggle('beh',rub==='beh');
-  const openOf=r=>notes.filter(n=>!n.done&&(n.cat||'stall')===r).length;
-  $('r-stall').setAttribute('aria-pressed',rub==='stall');$('r-beh').setAttribute('aria-pressed',rub==='beh');
-  $('r-stall').textContent='Stall ('+openOf('stall')+')';$('r-beh').textContent='Behandlungen ('+openOf('beh')+')';
-  $('mh').textContent=rub==='beh'?'Neue Notiz kommt zu: Behandlungen':'Neue Notiz kommt zu: Stall';
-  T.placeholder=rub==='beh'?'Oder Behandlung hier schreiben …':'Oder hier schreiben …';
-  $('f-open').textContent='Offen ('+openOf(rub)+')';
-  const list=notes.filter(n=>inRub(n)&&(filter==='open')===!n.done).sort((a,b)=>b.at-a.at);
-  if(sel)for(const id of [...sel])if(!list.some(n=>n.id===id))sel.delete(id);
-  $('list').classList.toggle('picking',!!sel);$('selbar').classList.toggle('on',!!sel);
-  $('selbtn').hidden=!!sel||!list.length;$('selall').hidden=!sel;
-  if(sel){const all=list.length&&sel.size===list.length;$('selall').textContent=all?'Keine auswählen':'Alle auswählen';$('seldel').disabled=!sel.size;$('seldel').textContent='Löschen ('+sel.size+')'}
-  if(mode==='wait'&&!list.length){$('list').innerHTML='<p class="empty">Lade Notizen …</p>';return}
-  if(!list.length){$('list').innerHTML=`<p class="empty">${filter==='open'?'Keine offenen Notizen.':'Noch nichts erledigt.'}</p>`;return}
+function noteHtml(list,picking){
   let html='',day='',today=dkey(Date.now());
   for(const n of list){
     const dk=dkey(n.at);
     if(dk!==day){day=dk;html+=`<div class="day">${dk===today?'Heute':fmtD(n.at)}</div>`}
-    const tx=fixT(n.t);
-    const on=sel&&sel.has(n.id);
-    html+=`<div class="note${n.done?' done':''}${!sel&&openId===n.id?' open':''}${on?' sel':''}" data-id="${n.id}">
-      <div><button class="chk" data-x="toggle" aria-label="${sel?(on?'Abwählen':'Auswählen'):n.done?'Wieder offen':'Als erledigt abhaken'}">${sel?(on?'✓':''):n.done?'✓':''}</button><span class="tm">${fmtT(n.at)}</span></div>
+    const tx=fixT(n.t),on=picking&&sel.has(n.id);
+    html+=`<div class="note${n.done?' done':''}${!picking&&openId===n.id?' open':''}${on?' sel':''}" data-id="${n.id}">
+      <div><button class="chk" data-x="toggle" aria-label="${picking?(on?'Abwählen':'Auswählen'):n.done?'Wieder offen':'Als erledigt abhaken'}">${picking?(on?'✓':''):n.done?'✓':''}</button><span class="tm">${fmtT(n.at)}</span></div>
       <div><div class="txt" data-x="open">${esc(tx)}</div>
       <div class="acts"><button data-x="edit">Ändern</button><button class="del" data-x="del">Löschen</button></div></div></div>`;
   }
-  $('list').innerHTML=html;
+  return html;
+}
+function render(){
+  document.body.classList.toggle('beh',rub==='beh');
+  const openOf=r=>notes.filter(n=>!n.done&&(n.cat||'stall')===r).length;
+  $('r-stall').setAttribute('aria-pressed',rub==='stall');$('r-beh').setAttribute('aria-pressed',rub==='beh');
+  $('r-stall').textContent='Stall ('+openOf('stall')+')';$('r-beh').textContent='Behandlungen ('+openOf('beh')+')';
+  if(!listening)$('mh').textContent=rub==='beh'?'Neue Notiz kommt zu: Behandlungen':'Neue Notiz kommt zu: Stall';
+  T.placeholder=rub==='beh'?'Oder Behandlung hier schreiben …':'Oder hier schreiben …';
+  const list=notes.filter(n=>inRub(n)&&!n.done).sort((a,b)=>b.at-a.at);
+  const dl=notes.filter(n=>inRub(n)&&n.done).sort((a,b)=>(b.doneAt||b.at)-(a.doneAt||a.at));
+  $('ocount').textContent='Offen ('+list.length+')';
+  if(sel)for(const id of [...sel])if(!list.some(n=>n.id===id))sel.delete(id);
+  $('list').classList.toggle('picking',!!sel);$('selbar').classList.toggle('on',!!sel);
+  $('selbtn').hidden=!!sel||!list.length;$('selall').hidden=!sel;
+  if(sel){const all=list.length&&sel.size===list.length;$('selall').textContent=all?'Keine auswählen':'Alle auswählen';$('seldel').disabled=!sel.size;$('seldel').textContent='Löschen ('+sel.size+')'}
+  $('list').innerHTML=list.length?noteHtml(list,!!sel):'<p class="empty">Keine offenen Notizen.</p>';
+  $('donebtn').hidden=!!sel||!dl.length;
+  $('donebtn').textContent=(showDone?'▾ Erledigt ausblenden':'▸ Erledigt anzeigen')+' ('+dl.length+')';
+  $('donebtn').setAttribute('aria-expanded',showDone);
+  $('donelist').hidden=!showDone||!!sel||!dl.length;
+  $('donelist').innerHTML=showDone&&dl.length?noteHtml(dl,false):'';
 }
 function toast(msg,undo){last=undo;$('tm').textContent=msg;$('toast').style.display='flex';clearTimeout(toast.h);toast.h=setTimeout(()=>{$('toast').style.display='none';last=null},6000)}
 function doSave(){
@@ -204,27 +210,28 @@ function doSave(){
   T.value='';filter='open';openId=null;render();return true;
 }
 $('save').addEventListener('click',()=>{if(listening){finish('Speichern-Knopf');return}if(!doSave())T.focus();else T.blur()});
-['open','done'].forEach(f=>$('f-'+f).addEventListener('click',()=>{filter=f;openId=null;sel=null;render()}));
+$('donebtn').addEventListener('click',()=>{showDone=!showDone;openId=null;render()});
 ['stall','beh'].forEach(r=>$('r-'+r).addEventListener('click',()=>{if(listening||rub===r)return;rub=r;try{localStorage.setItem('stallnotizen.rubrik',r)}catch(e){}
   filter='open';openId=null;sel=null;if(editing){editing=null;T.value='';$('save').textContent='Speichern'}render()}));
 $('selbtn').addEventListener('click',()=>{sel=new Set();openId=null;render()});
 $('selcancel').addEventListener('click',()=>{sel=null;render()});
-$('selall').addEventListener('click',()=>{const ids=notes.filter(n=>inRub(n)&&(filter==='open')===!n.done).map(n=>n.id);sel=sel.size===ids.length?new Set():new Set(ids);render()});
+$('selall').addEventListener('click',()=>{const ids=notes.filter(n=>inRub(n)&&!n.done).map(n=>n.id);sel=sel.size===ids.length?new Set():new Set(ids);render()});
 $('seldel').addEventListener('click',()=>{
   const gone=notes.filter(n=>sel.has(n.id));if(!gone.length)return;
   notes=notes.filter(n=>!sel.has(n.id));gone.forEach(del);sel=null;
   toast(gone.length===1?'1 Notiz gelöscht':gone.length+' Notizen gelöscht',()=>{gone.forEach(n=>{notes.push(n);put(n)})});render();
 });
-$('list').addEventListener('click',e=>{
+function listClick(e){
   if(sel){const nt=e.target.closest('.note');if(!nt)return;const id=+nt.dataset.id;sel.has(id)?sel.delete(id):sel.add(id);render();return}
   const b=e.target.closest('[data-x]');if(!b)return;
   const id=+b.closest('.note').dataset.id,n=notes.find(x=>x.id===id),x=b.dataset.x;if(!n)return;
   if(x==='open'){openId=openId===id?null:id;render();return}
-  if(x==='toggle'){n.done=!n.done;put(n);toast(n.done?'Abgehakt':'Wieder offen',()=>{n.done=!n.done;put(n)})}
+  if(x==='toggle'){n.done=!n.done;n.doneAt=n.done?Date.now():undefined;put(n);toast(n.done?'Abgehakt':'Wieder offen',()=>{n.done=!n.done;n.doneAt=n.done?Date.now():undefined;put(n)})}
   if(x==='del'){notes=notes.filter(y=>y!==n);del(n);toast('Gelöscht',()=>{notes.push(n);put(n)})}
   if(x==='edit'){editing=id;T.value=fixT(n.t);$('save').textContent='Änderung speichern';window.scrollTo({top:0});T.focus()}
   openId=null;render();
-});
+}
+$('list').addEventListener('click',listClick);$('donelist').addEventListener('click',listClick);
 $('undo').addEventListener('click',()=>{if(last){last();last=null;render()}$('toast').style.display='none'});
 
 // ---- Spracheingabe (Chrome) mit automatischem Speichern ----
