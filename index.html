@@ -81,9 +81,10 @@ body.vgrp #mic:not(.on){background:#2f5d3a;border-color:#2f5d3a}
 #gview[hidden]{display:none}
 .gtop{display:flex;flex-wrap:wrap;align-items:center;gap:2px 12px;margin:14px 0 4px}
 .gtop b{font-size:22px;flex:1 1 auto}
-.gsortrow{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--mute);margin-bottom:6px}
+.shead{display:flex;flex-wrap:wrap;gap:5px;padding:4px 0 6px;border-bottom:2px solid var(--line)}
+.sbtn{min-height:34px;padding:0 10px;font-size:14px;border-width:1px;border-radius:17px;background:var(--bg)}
+.sbtn.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 select{font:500 16px Barlow,sans-serif;min-height:40px;padding:4px 8px;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
-#gsort{flex:1}
 .grp{border-left:8px solid var(--gc);border-radius:8px;background:var(--card);margin:6px 0;overflow:hidden}
 .grow{display:flex;width:100%;align-items:center;justify-content:space-between;gap:8px;border:0;border-radius:0;background:none;min-height:46px;padding:0 12px;text-align:start;font-size:18px}
 .gname{font-weight:700}
@@ -175,7 +176,6 @@ input[type=color]{width:42px;height:42px;padding:2px;border:2px solid var(--line
   <div id="bkhint" hidden><span id="bktext">Sicherung empfohlen</span><button id="bknow" class="pri">Jetzt sichern</button><button id="bklater" class="link">Später</button></div>
   <section id="gview" hidden>
     <div class="gtop"><b id="gtot">0 Tiere</b><button id="gplan" class="link">Umstellplan</button><button id="gadd" class="link">+ Tier</button><button id="gset" class="link">Gruppen &amp; Daten</button></div>
-    <div class="gsortrow"><label for="gsort">Sortieren:</label><select id="gsort"><option value="born">Alter (älteste zuerst)</option><option value="young">Alter (jüngste zuerst)</option><option value="hb">Halsband-/Gurt-Nummer</option><option value="om">Ohrmarke</option><option value="sex">weiblich / männlich</option><option value="name">Name</option></select></div>
     <div id="glist"></div>
     <div id="gbar" class="gbar" hidden><span id="gbarn"></span><select id="gto" aria-label="Zielgruppe"></select><button id="gmove" class="pri">Umstellen</button><button id="gmark">Vormerken</button><select id="gart" aria-label="Tierart setzen"></select><button id="gcancel" class="link">Abbrechen</button></div>
   </section>
@@ -184,7 +184,7 @@ input[type=color]{width:42px;height:42px;padding:2px;border:2px solid var(--line
   <div class="selbar" id="selbar"><button id="selcancel">Abbrechen</button><button id="seldel" disabled>Löschen</button></div>
   <button id="donebtn" class="link" aria-expanded="false">Erledigt anzeigen</button>
   <div id="donelist" hidden></div>
-  <p class="small">Notiz antippen zum Ändern oder Löschen. Erledigte Notizen werden nach 7 Tagen gelöscht. <span id="st"></span> <span class="ver" id="ver">Version 21</span></p>
+  <p class="small">Notiz antippen zum Ändern oder Löschen. Erledigte Notizen werden nach 7 Tagen gelöscht. <span id="st"></span> <span class="ver" id="ver">Version 22</span></p>
   <pre id="log" hidden></pre>
 </main>
 <dialog id="adlg"><form id="aform">
@@ -455,8 +455,9 @@ try{if(!localStorage.getItem('stallnotizen.gruppen3')){const NM='Milchkühe und 
   localStorage.setItem(GKEY,JSON.stringify(GD));localStorage.setItem('stallnotizen.gruppen3','1')}}catch(e){}
 const misfit=a=>{const g=grpOf(a.g);return !!(a.art&&g&&g.art&&a.art!==g.art)};
 const gsave=()=>{try{localStorage.setItem(GKEY,JSON.stringify(GD))}catch(e){status('Speichern fehlgeschlagen!')}markChange();$('r-grp').textContent='Gruppen ('+GD.animals.length+')'};
-let gopen=new Set(),gsort='born',gsel=null,gselG=null,acur=null,anew=null;
-try{gsort=localStorage.getItem('stallnotizen.sort')||'born'}catch(e){}
+let gopen=new Set(),gsort='age',gdir=-1,gsel=null,gselG=null,acur=null,anew=null;
+try{const v=localStorage.getItem('stallnotizen.sort')||'';const m=/^(hb|om|name|sex|age):(-?1)$/.exec(v);
+  if(m){gsort=m[1];gdir=+m[2]}else if(v==='young'){gsort='age';gdir=1}else if(['hb','om','name','sex'].includes(v)){gsort=v;gdir=1}}catch(e){}
 const digits=s=>String(s??'').replace(/\D/g,'');
 // Ohrmarke: 9 Ziffern, wichtig sind die 3. bis 6. Ziffer
 const om4=a=>{const d=digits(a.om);return d.length>=9?d.slice(d.length-7,d.length-3):d.length>=6?d.slice(2,6):d};
@@ -480,8 +481,15 @@ function age(b){if(!b)return'';const [y,m,d]=b.split('-').map(Number);const now=
   return (days/365.25).toFixed(1).replace('.',',')+' J.'}     // dann Jahre mit Komma
 const fmtBorn=b=>b?b.slice(8,10)+'.'+b.slice(5,7)+'.'+b.slice(2,4):'';
 const numv=x=>{const n=parseInt(digits(x),10);return isNaN(n)?1e12:n};
-const SORTS={born:(a,b)=>(a.born||'9999').localeCompare(b.born||'9999'),young:(a,b)=>(b.born||'0').localeCompare(a.born||'0'),hb:(a,b)=>numv(a.hb||a.tr)-numv(b.hb||b.tr),
-  om:(a,b)=>numv(om4(a))-numv(om4(b)),sex:(a,b)=>((a.sex==='m')-(b.sex==='m'))||SORTS.born(a,b),name:(a,b)=>(a.name||'').localeCompare(b.name||'','de')};
+// Sortieren: Schlüssel je Spalte; leere Werte immer ans Ende
+const SKEY={hb:a=>{const n=parseInt(digits(a.hb||a.tr),10);return isNaN(n)?null:n},om:a=>{const n=parseInt(om4(a),10);return isNaN(n)?null:n},
+  name:a=>a.name?norm(a.name):null,sex:a=>a.sex==='m'?1:0,age:a=>a.born?-Date.parse(a.born):null};
+function sorter(k,dir){const f=SKEY[k]||SKEY.age;return (a,b)=>{const x=f(a),y=f(b);
+  if(x===null||y===null){if(x!==y)return x===null?1:-1}else if(x!==y)return (typeof x==='string'?x.localeCompare(y,'de'):x-y)*dir;
+  return (SKEY.age(b)??0)-(SKEY.age(a)??0)||(SKEY.hb(a)??1e9)-(SKEY.hb(b)??1e9)}}
+const SORTS={hb:sorter('hb',1)};
+const SCOLS=[['hb','Nr.'],['om','Ohrmarke'],['name','Name'],['sex','♀/♂'],['age','Alter']];
+const shead=()=>'<div class="shead">'+SCOLS.map(([k,l])=>`<button type="button" class="sbtn${gsort===k?' on':''}" data-sort="${k}">${l}${gsort===k?(gdir>0?' ▲':' ▼'):''}</button>`).join('')+'</div>';
 const gopts=(none)=>(none?`<option value="">${none}</option>`:'')+GD.groups.map(g=>`<option value="${esc(g.id)}">${esc(g.name)}</option>`).join('');
 function arow(a,showG){const g=grpOf(a.g),p=a.plan&&grpOf(a.plan),on=gsel&&gsel.has(a.id);
   return `<div class="an${on?' sel':''}" data-a="${esc(a.id)}">${gsel?`<span class="ack">${on?'✓':''}</span>`:''}<b class="aid">${mainHtml(a)}</b>`+
@@ -492,24 +500,24 @@ function grender(){
   const q=T.value.trim().toLowerCase(),tot=GD.animals.length,np=GD.animals.filter(a=>a.plan).length;
   $('gtot').textContent=tot+(tot===1?' Tier':' Tiere');
   $('gplan').textContent='Umstellplan'+(np?' ('+np+')':'');
-  $('gsort').value=gsort;
   let h='';
-  if(q){const qd=digits(q),r=GD.animals.filter(a=>qd?[a.hb,a.tr,digits(a.om)].some(v=>v&&String(v).includes(qd)):[a.name,a.note].some(v=>v&&norm(v).includes(norm(q)))).sort(SORTS[gsort]||SORTS.born);
-    h=`<div class="gtools" style="justify-content:flex-start"><b>${r.length} gefunden</b></div>`+(r.map(a=>arow(a,true)).join('')||'<p class="empty">Kein Tier gefunden.</p>')}
+  if(q){const qd=digits(q),r=GD.animals.filter(a=>qd?[a.hb,a.tr,digits(a.om)].some(v=>v&&String(v).includes(qd)):[a.name,a.note].some(v=>v&&norm(v).includes(norm(q)))).sort(sorter(gsort,gdir));
+    h=`<div class="gtools" style="justify-content:flex-start"><b>${r.length} gefunden</b></div>`+(r.length>1?shead():'')+(r.map(a=>arow(a,true)).join('')||'<p class="empty">Kein Tier gefunden.</p>')}
   else{
     if(!tot)h='<p class="empty">Noch keine Tiere eingetragen. Über „+ Tier“ einzeln anlegen oder unter „Gruppen &amp; Daten“ eine Tabelle vom PC einlesen.</p>';
-    for(const g of GD.groups){const as=GD.animals.filter(a=>a.g===g.id).sort(SORTS[gsort]||SORTS.born),n=as.length,open=gopen.has(g.id),m=as.filter(a=>a.sex==='m').length,mf={};as.filter(misfit).forEach(a=>mf[a.art]=(mf[a.art]||0)+1);
+    for(const g of GD.groups){const as=GD.animals.filter(a=>a.g===g.id).sort(sorter(gsort,gdir)),n=as.length,open=gopen.has(g.id),m=as.filter(a=>a.sex==='m').length,mf={};as.filter(misfit).forEach(a=>mf[a.art]=(mf[a.art]||0)+1);
       const extra=[...Object.entries(mf).map(([k,c])=>c+' '+(c===1?artName(k):artPl(k))),m?m+' ♂':''].filter(Boolean).join(', ');
       h+=`<div class="grp" style="--gc:${esc(g.color)}"><button class="grow" data-g="${esc(g.id)}" aria-expanded="${open}"><span class="gname">${open?'▾':'▸'} ${esc(g.name)}</span>`+
         `<span class="gcnt${g.cap&&n>g.cap?' full':''}">${n}${g.cap?' / '+g.cap:''}${extra?` <small>(${extra})</small>`:''}</span></button>`;
-      if(open)h+=`<div class="glist"><div class="gtools"><button class="link" data-gsel="${esc(g.id)}">${gsel&&gselG===g.id?'Auswahl beenden':'Mehrere auswählen'}</button><button class="link" data-gadd="${esc(g.id)}">+ Tier</button></div>`+
+      if(open)h+=`<div class="glist"><div class="gtools"><button class="link" data-gsel="${esc(g.id)}">${gsel&&gselG===g.id?'Auswahl beenden':'Mehrere auswählen'}</button><button class="link" data-gadd="${esc(g.id)}">+ Tier</button></div>`+(n>1?shead():'')+
         (as.map(a=>arow(a,false)).join('')||'<p class="empty">Keine Tiere in dieser Gruppe.</p>')+'</div>';
       h+='</div>'}}
   $('glist').innerHTML=h;
   $('gbar').hidden=!gsel;if(gsel)$('gbarn').textContent=gsel.size+(gsel.size===1?' Tier':' Tiere')+' ausgewählt – nach:';
 }
-$('gsort').addEventListener('change',e=>{gsort=e.target.value;try{localStorage.setItem('stallnotizen.sort',gsort)}catch(x){}grender()});
 $('glist').addEventListener('click',e=>{
+  const sb=e.target.closest('[data-sort]');if(sb){const k=sb.dataset.sort;if(gsort===k)gdir=-gdir;else{gsort=k;gdir=k==='age'?-1:1}
+    try{localStorage.setItem('stallnotizen.sort',gsort+':'+gdir)}catch(x){}grender();return}
   const gr=e.target.closest('.grow');if(gr){const id=gr.dataset.g;if(gopen.has(id)){gopen.delete(id);if(gselG===id)gsel=null}else gopen.add(id);grender();return}
   const gs=e.target.closest('[data-gsel]');if(gs){if(gsel&&gselG===gs.dataset.gsel)gsel=null;else{gsel=new Set();gselG=gs.dataset.gsel;$('gto').innerHTML=gopts();$('gart').innerHTML=artOpts('Tierart setzen …')}grender();return}
   const ga=e.target.closest('[data-gadd]');if(ga){openAnimal(null,ga.dataset.gadd);return}
