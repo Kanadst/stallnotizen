@@ -91,11 +91,12 @@ select{font:500 16px Barlow,sans-serif;min-height:40px;padding:4px 8px;border:2p
 .gcnt small{color:var(--mute);font-weight:500;font-size:14px}
 .glist{background:var(--bg);padding:0 8px 6px;margin-left:0}
 .gtools{display:flex;justify-content:flex-end;gap:14px}
-.an{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px;padding:8px 4px;border-bottom:1px solid var(--line);cursor:pointer}
+.an{display:flex;flex-wrap:wrap;align-items:center;gap:2px 10px;padding:8px 4px;border-bottom:1px solid var(--line);cursor:pointer}
 .aid{font-size:19px;min-width:58px}
 .asub{font-size:15px}
-.aborn{margin-left:auto;font-size:13px;color:var(--mute);white-space:nowrap}
-.aage{min-width:76px;text-align:end;font-size:15px;font-weight:600;white-space:nowrap}
+.awhen{margin-left:auto;display:flex;flex-direction:column;align-items:flex-end;line-height:1.15}
+.aborn{font-size:12px;color:var(--mute);white-space:nowrap}
+.aage{text-align:end;font-size:15px;font-weight:600;white-space:nowrap}
 .male{color:#2a6cb8;font-weight:700}
 .plan,.gtag{font-size:13px;border-radius:10px;padding:0 8px;white-space:nowrap}
 .plan{background:var(--tag);color:#151413}
@@ -140,6 +141,15 @@ input[type=color]{width:42px;height:42px;padding:2px;border:2px solid var(--line
   #printarea .pl span{font-weight:500;font-size:18pt}
 }
 #undo{white-space:nowrap;flex:none}
+.om{font-weight:500;color:var(--mute);letter-spacing:.02em}
+.om .om4{font-size:1.3em;font-weight:800;color:var(--ink);letter-spacing:.04em;margin:0 1px}
+.aid .om{color:var(--mute)}
+#printarea .om{color:#000;font-weight:500}#printarea .om .om4{font-size:1.35em;font-weight:900}
+#bkhint{display:flex;align-items:center;gap:8px;background:var(--tag);color:#151413;border-radius:10px;padding:6px 10px;margin:10px 0 0;font-size:15px}
+#bkhint[hidden]{display:none}
+#bkhint span{flex:1}
+#bkhint button{min-height:38px;font-size:15px;padding:0 10px;border-width:1px}
+#bkhint .link{color:#151413}
 </style>
 </head>
 <body>
@@ -154,6 +164,7 @@ input[type=color]{width:42px;height:42px;padding:2px;border:2px solid var(--line
     <textarea id="t" placeholder="Oder hier schreiben …"></textarea>
     <button id="save">Speichern</button>
   </section>
+  <div id="bkhint" hidden><span id="bktext">Sicherung empfohlen</span><button id="bknow" class="pri">Jetzt sichern</button><button id="bklater" class="link">Später</button></div>
   <section id="gview" hidden>
     <div class="gtop"><b id="gtot">0 Tiere</b><button id="gplan" class="link">Umstellplan</button><button id="gadd" class="link">+ Tier</button><button id="gset" class="link">Gruppen &amp; Daten</button></div>
     <div class="gsortrow"><label for="gsort">Sortieren:</label><select id="gsort"><option value="born">Alter (älteste zuerst)</option><option value="young">Alter (jüngste zuerst)</option><option value="hb">Halsband-/Gurt-Nummer</option><option value="om">Ohrmarke</option><option value="sex">weiblich / männlich</option><option value="name">Name</option></select></div>
@@ -165,7 +176,7 @@ input[type=color]{width:42px;height:42px;padding:2px;border:2px solid var(--line
   <div class="selbar" id="selbar"><button id="selcancel">Abbrechen</button><button id="seldel" disabled>Löschen</button></div>
   <button id="donebtn" class="link" aria-expanded="false">Erledigt anzeigen</button>
   <div id="donelist" hidden></div>
-  <p class="small">Notiz antippen zum Ändern oder Löschen. Erledigte Notizen werden nach 7 Tagen gelöscht. <span id="st"></span> <span class="ver" id="ver">Version 14</span></p>
+  <p class="small">Notiz antippen zum Ändern oder Löschen. Erledigte Notizen werden nach 7 Tagen gelöscht. <span id="st"></span> <span class="ver" id="ver">Version 15</span></p>
   <pre id="log" hidden></pre>
 </main>
 <dialog id="adlg"><form id="aform">
@@ -270,7 +281,8 @@ const inRub=n=>(n.cat||'stall')===rub;
 const $=id=>document.getElementById(id),T=$('t');
 // ---- Speicherung direkt auf dem Handy ----
 const mode='local';
-const saveLocal=()=>{try{localStorage.setItem(KEY,JSON.stringify(notes))}catch(e){status('Speichern fehlgeschlagen!')}};
+const markChange=()=>{try{localStorage.setItem('stallnotizen.geaendert',Date.now())}catch(e){}if(window.bkCheck)bkCheck()};
+const saveLocal=()=>{try{localStorage.setItem(KEY,JSON.stringify(notes))}catch(e){status('Speichern fehlgeschlagen!')}markChange()};
 const put=()=>saveLocal(),del=()=>saveLocal();
 const status=m=>{$('st').textContent=m};
 try{const l=JSON.parse(localStorage.getItem(KEY));if(Array.isArray(l))notes=l}catch(e){}
@@ -409,7 +421,7 @@ const GKEY='stallnotizen.tiere';
 const GDEF=[['Einzelkälberboxen','#e07a5f'],['Kälbermama (Stroh)','#e9b949'],['Strohbox','#b08968'],['Jungvieh','#81b29a'],['Kalbinnen','#2f8f5b'],['Trockensteher','#7b5ea7'],['Abkalbebox','#d1495b'],['Laktierende','#3d5a80']];
 let GD={groups:GDEF.map(([name,color],i)=>({id:'g'+(i+1),name,color,cap:null})),animals:[]};
 try{const l=JSON.parse(localStorage.getItem(GKEY));if(l&&Array.isArray(l.groups)&&Array.isArray(l.animals)&&l.groups.length)GD=l}catch(e){}
-const gsave=()=>{try{localStorage.setItem(GKEY,JSON.stringify(GD))}catch(e){status('Speichern fehlgeschlagen!')}$('r-grp').textContent='Gruppen ('+GD.animals.length+')'};
+const gsave=()=>{try{localStorage.setItem(GKEY,JSON.stringify(GD))}catch(e){status('Speichern fehlgeschlagen!')}markChange();$('r-grp').textContent='Gruppen ('+GD.animals.length+')'};
 let gopen=new Set(),gsort='born',gsel=null,gselG=null,acur=null,anew=null;
 try{gsort=localStorage.getItem('stallnotizen.sort')||'born'}catch(e){}
 const digits=s=>String(s??'').replace(/\D/g,'');
@@ -417,6 +429,13 @@ const digits=s=>String(s??'').replace(/\D/g,'');
 const om4=a=>{const d=digits(a.om);return d.length>=9?d.slice(d.length-7,d.length-3):d.length>=6?d.slice(2,6):d};
 const grpOf=id=>GD.groups.find(g=>g.id===id);
 const mainId=a=>a.hb?'HB '+a.hb:a.tr?'KM '+a.tr:(om4(a)||a.name||'?');
+// Lebensnummer anzeigen, die 4 wichtigen Ziffern (3.–6. der 9 Ziffern) groß und fett
+function omHtml(a){const t=String(a.om||'').replace(/\s+/g,''),nd=digits(t).length;if(!t)return'';
+  const from=nd>=9?nd-7:nd>=6?2:0,to=nd>=9?nd-3:nd>=6?6:nd;let h='',k=0,inb=false;
+  for(const ch of t){const isd=/\d/.test(ch),key=isd&&k>=from&&k<to;if(key&&!inb){h+='<b class="om4">';inb=true}if(!key&&inb){h+='</b>';inb=false}h+=esc(ch);if(isd)k++}
+  return '<span class="om">'+h+(inb?'</b>':'')+'</span>'}
+const mainHtml=a=>(a.hb||a.tr)?esc(mainId(a)):a.om?omHtml(a):esc(a.name||'?');
+const subHtml=a=>[(a.hb||a.tr)&&a.om?omHtml(a):'',(a.hb||a.tr||a.om)&&a.name?esc(a.name):''].filter(Boolean).join(' · ');
 const subId=a=>[(a.hb||a.tr)?om4(a):'',(a.hb||a.tr||om4(a))?a.name:''].filter(Boolean).join(' · ');
 const noteLabel=a=>a.hb?'Halsband '+a.hb+(om4(a)?' ('+om4(a)+')':''):a.tr?'Kalb '+a.tr+(om4(a)?' (Ohrmarke '+om4(a)+')':''):om4(a)?'Ohrmarke '+om4(a):(a.name||'');
 function age(b){if(!b)return'';const [y,m,d]=b.split('-').map(Number);const now=new Date(),born=new Date(y,m-1,d);
@@ -432,9 +451,9 @@ const SORTS={born:(a,b)=>(a.born||'9999').localeCompare(b.born||'9999'),young:(a
   om:(a,b)=>numv(om4(a))-numv(om4(b)),sex:(a,b)=>((a.sex==='m')-(b.sex==='m'))||SORTS.born(a,b),name:(a,b)=>(a.name||'').localeCompare(b.name||'','de')};
 const gopts=(none)=>(none?`<option value="">${none}</option>`:'')+GD.groups.map(g=>`<option value="${esc(g.id)}">${esc(g.name)}</option>`).join('');
 function arow(a,showG){const g=grpOf(a.g),p=a.plan&&grpOf(a.plan),on=gsel&&gsel.has(a.id);
-  return `<div class="an${on?' sel':''}" data-a="${esc(a.id)}">${gsel?`<span class="ack">${on?'✓':''}</span>`:''}<b class="aid">${esc(mainId(a))}</b>`+
-  `<span class="asub">${esc(subId(a))}${a.sex==='m'?' <span class="male" title="männlich">♂</span>':''}${a.note?' <span title="Notiz">✎</span>':''}</span>`+
-  (a.born?`<span class="aborn">geb. ${esc(fmtBorn(a.born))}</span><span class="aage">${esc(age(a.born))}</span>`:'')+
+  return `<div class="an${on?' sel':''}" data-a="${esc(a.id)}">${gsel?`<span class="ack">${on?'✓':''}</span>`:''}<b class="aid">${mainHtml(a)}</b>`+
+  `<span class="asub">${subHtml(a)}${a.sex==='m'?' <span class="male" title="männlich">♂</span>':''}${a.note?' <span title="Notiz">✎</span>':''}</span>`+
+  (a.born?`<span class="awhen"><span class="aage">${esc(age(a.born))}</span><span class="aborn">geb. ${esc(fmtBorn(a.born))}</span></span>`:'')+
   (showG&&g?`<span class="gtag" style="--gc:${esc(g.color)}">${esc(g.name)}</span>`:'')+(p?`<span class="plan">→ ${esc(p.name)}</span>`:'')+'</div>'}
 function grender(){
   const q=T.value.trim().toLowerCase(),tot=GD.animals.length,np=GD.animals.filter(a=>a.plan).length;
@@ -507,7 +526,7 @@ function planMap(){const map=new Map();for(const a of GD.animals.filter(a=>a.pla
 function prender(){let h='';
   for(const [k,as] of planMap()){const [f,t]=k.split('>'),gf=grpOf(f)||{name:'?',color:'#999'},gt=grpOf(t);
     h+=`<div class="pgrp"><div class="ph"><span class="pc" style="--gc:${esc(gf.color)}">${esc(gf.name)}</span> → <span class="pc" style="--gc:${esc(gt.color)}">${esc(gt.name)}</span> (${as.length})</div>`+
-      as.map(a=>`<button type="button" class="prow" data-p="${esc(a.id)}"><span class="pbox"></span><b>${esc(mainId(a))}</b><span>${esc(subId(a))}</span></button>`).join('')+'</div>'}
+      as.map(a=>`<button type="button" class="prow" data-p="${esc(a.id)}"><span class="pbox"></span><b>${mainHtml(a)}</b><span>${subHtml(a)}</span></button>`).join('')+'</div>'}
   $('plist').innerHTML=h||'<p class="empty">Noch keine Tiere vorgemerkt. In einer Gruppe „Mehrere auswählen“, Tiere antippen und „Vormerken“ wählen – oder beim Tier „Umstellplan: vormerken nach“.</p>'}
 $('gplan').addEventListener('click',()=>{prender();$('pdlg').showModal()});
 $('pclose').addEventListener('click',()=>$('pdlg').close());
@@ -519,7 +538,7 @@ $('pclear').addEventListener('click',()=>{const ps=GD.animals.filter(a=>a.plan).
 $('pprint').addEventListener('click',()=>{const map=planMap();if(!map.size)return;const d=new Date();
   let h=`<h1>Umstellplan</h1><div class="pd">${d.toLocaleDateString('de-AT',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}</div>`;
   for(const [k,as] of map){const [f,t]=k.split('>'),gf=grpOf(f)||{name:'?'},gt=grpOf(t);
-    h+=`<h2 style="--gc:${esc(gt.color)}">${esc(gf.name)} → ${esc(gt.name)}</h2>`+as.map(a=>`<div class="pl"><span class="bx"></span><b>${esc(mainId(a))}</b><span>${esc(subId(a))}</span></div>`).join('')}
+    h+=`<h2 style="--gc:${esc(gt.color)}">${esc(gf.name)} → ${esc(gt.name)}</h2>`+as.map(a=>`<div class="pl"><span class="bx"></span><b>${mainHtml(a)}</b><span>${subHtml(a)}</span></div>`).join('')}
   $('printarea').innerHTML=h;try{window.print()}catch(e){toast('Drucken ist hier nicht möglich',null)}});
 // --- Gruppen bearbeiten ---
 function srender(){$('sgroups').innerHTML=GD.groups.map((g,i)=>{const n=GD.animals.filter(a=>a.g===g.id).length;
@@ -562,10 +581,11 @@ $('ibtn').addEventListener('click',()=>{const f=$('ifile').files[0];if(!f){$('im
   const r=new FileReader();r.onload=()=>{let t=String(r.result);if(t.includes('\uFFFD')){const r2=new FileReader();r2.onload=()=>{$('imsg').textContent=importCSV(String(r2.result),$('igroup').value)};r2.readAsText(f,'windows-1252');return}
     $('imsg').textContent=importCSV(t,$('igroup').value)};r.readAsText(f,'utf-8')});
 // --- Sicherung ---
-$('bsave').addEventListener('click',()=>{const data={app:'stallnotizen',v:1,saved:new Date().toISOString(),notes,tiere:GD};
+function doBackup(){const data={app:'stallnotizen',v:1,saved:new Date().toISOString(),notes,tiere:GD};
   const url=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'}));const d=new Date();
   const a=document.createElement('a');a.href=url;a.download='stallnotizen-sicherung-'+d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+'.json';document.body.appendChild(a);a.click();a.remove();
-  setTimeout(()=>URL.revokeObjectURL(url),5000);$('bmsg').textContent='Sicherung wurde gespeichert (Ordner „Downloads“).'});
+  setTimeout(()=>URL.revokeObjectURL(url),5000);$('bmsg').textContent='Sicherung wurde gespeichert (Ordner „Downloads“).';try{localStorage.setItem('stallnotizen.gesichert',Date.now())}catch(e){}bkCheck()}
+$('bsave').addEventListener('click',doBackup);
 $('bload').addEventListener('click',()=>{if($('bload').dataset.sure!=='1'){$('bload').dataset.sure='1';$('bload').textContent='Ersetzt alles! Nochmal tippen';setTimeout(()=>{$('bload').dataset.sure='';$('bload').textContent='Sicherung laden'},4000);return}
   $('bload').dataset.sure='';$('bload').textContent='Sicherung laden';$('bfile').click()});
 $('bfile').addEventListener('change',()=>{const f=$('bfile').files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);
@@ -598,6 +618,16 @@ function gvoice(text){const t=fixT(text);
 function noteFor(r,prefix){rub=r;try{localStorage.setItem('stallnotizen.rubrik',r)}catch(e){}sel=null;openId=null;render();
   T.value=prefix;window.scrollTo({top:0});$('mh').textContent='Jetzt „Sprechen“ tippen oder weiterschreiben – das Tier ist schon eingetragen.'}
 T.addEventListener('input',()=>{if(rub==='grp')grender()});
+// Erinnerung: geändert seit der letzten Sicherung und diese älter als 7 Tage
+const lsNum=k=>{try{return +localStorage.getItem(k)||0}catch(e){return 0}};
+window.bkCheck=function(){const last=lsNum('stallnotizen.gesichert'),ch=lsNum('stallnotizen.geaendert'),snooze=lsNum('stallnotizen.spaeter');
+  const any=GD.animals.length||notes.length,now=Date.now();
+  const show=any&&ch>last&&now-last>7*864e5&&now>snooze;
+  $('bkhint').hidden=!show;
+  if(show)$('bktext').textContent=last?'Letzte Sicherung vor '+Math.floor((now-last)/864e5)+' Tagen':'Noch keine Sicherung gemacht'};
+$('bknow').addEventListener('click',()=>{doBackup();toast('Sicherung gespeichert (Ordner „Downloads“)',null)});
+$('bklater').addEventListener('click',()=>{try{localStorage.setItem('stallnotizen.spaeter',Date.now()+864e5)}catch(e){}bkCheck()});
+bkCheck();
 // Protokoll für die Fehlersuche: 3x auf die Versionsnummer tippen
 {let n=0,t=null;$('ver').addEventListener('click',()=>{n++;clearTimeout(t);t=setTimeout(()=>n=0,800);if(n>=3){n=0;const el=$('log');el.hidden=!el.hidden;el.textContent=LOG.join('\n')||'(noch leer)'}})}
 render();
