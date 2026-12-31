@@ -95,6 +95,7 @@ select{font:500 16px Barlow,sans-serif;min-height:40px;padding:4px 8px;border:2p
 .aid{font-size:19px;min-width:58px}
 .asub{font-size:15px}
 .aborn{margin-left:auto;font-size:13px;color:var(--mute);white-space:nowrap}
+.aage{min-width:76px;text-align:end;font-size:15px;font-weight:600;white-space:nowrap}
 .male{color:#2a6cb8;font-weight:700}
 .plan,.gtag{font-size:13px;border-radius:10px;padding:0 8px;white-space:nowrap}
 .plan{background:var(--tag);color:#151413}
@@ -155,7 +156,7 @@ input[type=color]{width:42px;height:42px;padding:2px;border:2px solid var(--line
   </section>
   <section id="gview" hidden>
     <div class="gtop"><b id="gtot">0 Tiere</b><button id="gplan" class="link">Umstellplan</button><button id="gadd" class="link">+ Tier</button><button id="gset" class="link">Gruppen &amp; Daten</button></div>
-    <div class="gsortrow"><label for="gsort">Sortieren:</label><select id="gsort"><option value="born">Geburtsdatum (älteste zuerst)</option><option value="hb">Halsband-/Gurt-Nummer</option><option value="om">Ohrmarke</option><option value="sex">weiblich / männlich</option><option value="name">Name</option></select></div>
+    <div class="gsortrow"><label for="gsort">Sortieren:</label><select id="gsort"><option value="born">Alter (älteste zuerst)</option><option value="young">Alter (jüngste zuerst)</option><option value="hb">Halsband-/Gurt-Nummer</option><option value="om">Ohrmarke</option><option value="sex">weiblich / männlich</option><option value="name">Name</option></select></div>
     <div id="glist"></div>
     <div id="gbar" class="gbar" hidden><span id="gbarn"></span><select id="gto" aria-label="Zielgruppe"></select><button id="gmove" class="pri">Umstellen</button><button id="gmark">Vormerken</button><button id="gcancel" class="link">Abbrechen</button></div>
   </section>
@@ -164,7 +165,7 @@ input[type=color]{width:42px;height:42px;padding:2px;border:2px solid var(--line
   <div class="selbar" id="selbar"><button id="selcancel">Abbrechen</button><button id="seldel" disabled>Löschen</button></div>
   <button id="donebtn" class="link" aria-expanded="false">Erledigt anzeigen</button>
   <div id="donelist" hidden></div>
-  <p class="small">Notiz antippen zum Ändern oder Löschen. Erledigte Notizen werden nach 7 Tagen gelöscht. <span id="st"></span> <span class="ver" id="ver">Version 11</span></p>
+  <p class="small">Notiz antippen zum Ändern oder Löschen. Erledigte Notizen werden nach 7 Tagen gelöscht. <span id="st"></span> <span class="ver" id="ver">Version 12</span></p>
   <pre id="log" hidden></pre>
 </main>
 <dialog id="adlg"><form id="aform">
@@ -420,16 +421,16 @@ const subId=a=>[(a.hb||a.tr)?om4(a):'',a.name].filter(Boolean).join(' · ');
 const noteLabel=a=>a.hb?'Halsband '+a.hb+(om4(a)?' ('+om4(a)+')':''):a.tr?'Kalb '+a.tr+(om4(a)?' (Ohrmarke '+om4(a)+')':''):om4(a)?'Ohrmarke '+om4(a):(a.name||'');
 function age(b){if(!b)return'';const [y,m,d]=b.split('-').map(Number);const now=new Date();
   let mo=(now.getFullYear()-y)*12+(now.getMonth()+1-m)-(now.getDate()<d?1:0);
-  if(mo<2)return Math.max(0,Math.floor((now-new Date(y,m-1,d))/6048e5))+' Wo.';return mo<36?mo+' Mon.':Math.floor(mo/12)+' J.'}
+  if(mo<2)return Math.max(0,Math.floor((now-new Date(y,m-1,d))/6048e5))+' Wo.';return mo<24?mo+' Mon.':Math.floor(mo/12)+' J.'+(mo%12?' '+mo%12+' M.':'')}
 const fmtBorn=b=>b?b.slice(8,10)+'.'+b.slice(5,7)+'.'+b.slice(2,4):'';
 const numv=x=>{const n=parseInt(digits(x),10);return isNaN(n)?1e12:n};
-const SORTS={born:(a,b)=>(a.born||'9999').localeCompare(b.born||'9999'),hb:(a,b)=>numv(a.hb||a.tr)-numv(b.hb||b.tr),
+const SORTS={born:(a,b)=>(a.born||'9999').localeCompare(b.born||'9999'),young:(a,b)=>(b.born||'0').localeCompare(a.born||'0'),hb:(a,b)=>numv(a.hb||a.tr)-numv(b.hb||b.tr),
   om:(a,b)=>numv(om4(a))-numv(om4(b)),sex:(a,b)=>((a.sex==='m')-(b.sex==='m'))||SORTS.born(a,b),name:(a,b)=>(a.name||'').localeCompare(b.name||'','de')};
 const gopts=(none)=>(none?`<option value="">${none}</option>`:'')+GD.groups.map(g=>`<option value="${esc(g.id)}">${esc(g.name)}</option>`).join('');
 function arow(a,showG){const g=grpOf(a.g),p=a.plan&&grpOf(a.plan),on=gsel&&gsel.has(a.id);
   return `<div class="an${on?' sel':''}" data-a="${esc(a.id)}">${gsel?`<span class="ack">${on?'✓':''}</span>`:''}<b class="aid">${esc(mainId(a))}</b>`+
   `<span class="asub">${esc(subId(a))}${a.sex==='m'?' <span class="male" title="männlich">♂</span>':''}${a.note?' <span title="Notiz">✎</span>':''}</span>`+
-  `<span class="aborn">${esc(fmtBorn(a.born))}${a.born?' · '+age(a.born):''}</span>`+
+  (a.born?`<span class="aborn">geb. ${esc(fmtBorn(a.born))}</span><span class="aage">${esc(age(a.born))}</span>`:'')+
   (showG&&g?`<span class="gtag" style="--gc:${esc(g.color)}">${esc(g.name)}</span>`:'')+(p?`<span class="plan">→ ${esc(p.name)}</span>`:'')+'</div>'}
 function grender(){
   const q=T.value.trim().toLowerCase(),tot=GD.animals.length,np=GD.animals.filter(a=>a.plan).length;
