@@ -27,8 +27,8 @@ button{font:600 17px Barlow,sans-serif;min-height:44px;padding:0 14px;border-rad
 #mic{display:flex;width:100%;min-height:60px;align-items:center;justify-content:center;gap:10px;font-size:22px;background:var(--red);border-color:var(--red);color:#fff;border-radius:16px}
 #mic[hidden]{display:none}
 #mic.on{background:#151413;border-color:var(--tag);color:var(--tag)}
-.rub{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
-.rub button{background:transparent;border-color:rgb(255 255 255/.6);color:#fff;font-size:16px;min-height:38px;padding:0 6px;white-space:nowrap}
+.rub{display:grid;grid-template-columns:1fr 1.3fr 1fr;gap:6px;margin-top:8px}
+.rub button{background:transparent;border-color:rgb(255 255 255/.6);color:#fff;font-size:15px;min-height:38px;padding:0 4px;white-space:nowrap}
 .rub button[aria-pressed=true]{background:#fff;border-color:#fff;color:var(--red)}
 body.beh header{background:var(--blue)}
 body.beh .rub button[aria-pressed=true]{color:var(--blue)}
@@ -71,11 +71,79 @@ body.beh #save{border-color:var(--blue)}
 .ver{white-space:nowrap}
 #log{font-size:13px;white-space:pre-wrap;background:var(--card);padding:10px;border-radius:8px;overflow-x:auto}
 .small{font-size:13px;color:var(--mute);margin-top:24px}
+/* ---- Gruppen ---- */
+body.grp .lhead,body.grp #list,body.grp #selbar,body.grp #donebtn,body.grp #donelist,body.grp #save{display:none!important}
+body.grp textarea{min-height:44px}
+body.grp header{background:#2f5d3a}
+body.grp .rub button[aria-pressed=true]{color:#2f5d3a}
+body.grp #mic:not(.on){background:#2f5d3a;border-color:#2f5d3a}
+#gview[hidden]{display:none}
+.gtop{display:flex;flex-wrap:wrap;align-items:center;gap:2px 12px;margin:14px 0 4px}
+.gtop b{font-size:22px;flex:1 1 auto}
+.gsortrow{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--mute);margin-bottom:6px}
+select{font:500 16px Barlow,sans-serif;min-height:40px;padding:4px 8px;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+#gsort{flex:1}
+.grp{border-left:8px solid var(--gc);border-radius:8px;background:var(--card);margin:6px 0;overflow:hidden}
+.grow{display:flex;width:100%;align-items:center;justify-content:space-between;gap:8px;border:0;border-radius:0;background:none;min-height:46px;padding:0 12px;text-align:start;font-size:18px}
+.gname{font-weight:700}
+.gcnt{font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap}
+.gcnt.full{color:#d1342b}
+.gcnt small{color:var(--mute);font-weight:500;font-size:14px}
+.glist{background:var(--bg);padding:0 8px 6px;margin-left:0}
+.gtools{display:flex;justify-content:flex-end;gap:14px}
+.an{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px;padding:8px 4px;border-bottom:1px solid var(--line);cursor:pointer}
+.aid{font-size:19px;min-width:58px}
+.asub{font-size:15px}
+.aborn{margin-left:auto;font-size:13px;color:var(--mute);white-space:nowrap}
+.male{color:#2a6cb8;font-weight:700}
+.plan,.gtag{font-size:13px;border-radius:10px;padding:0 8px;white-space:nowrap}
+.plan{background:var(--tag);color:#151413}
+.gtag{border:2px solid var(--gc)}
+.an.sel{background:light-dark(#fff4c2,#3a3416)}
+.ack{width:24px;height:24px;border:2px solid var(--mute);border-radius:6px;display:inline-grid;place-items:center;font-size:15px;align-self:center}
+.an.sel .ack{background:#2f5d3a;border-color:#2f5d3a;color:#fff}
+.gbar{position:sticky;bottom:0;display:flex;flex-wrap:wrap;gap:6px;align-items:center;background:var(--bg);border-top:2px solid var(--line);padding:8px 0 12px;z-index:2}
+.gbar[hidden]{display:none}
+.gbar span{flex:1 0 100%;font-weight:600}
+#gto{flex:1 1 150px}
+dialog{border:0;border-radius:14px;padding:14px;width:min(560px,calc(100vw - 16px));max-height:calc(100vh - 24px);background:var(--bg);color:var(--ink)}
+dialog::backdrop{background:rgb(0 0 0/.5)}
+dialog h2{font:700 22px/1.1 "Barlow Condensed",sans-serif;margin:6px 0 6px}
+dialog label{display:block;font-size:14px;color:var(--mute);margin:6px 0 0}
+dialog input:not([type=color]):not([type=file]),dialog select,dialog textarea{display:block;width:100%;font:500 17px Barlow,sans-serif;min-height:42px;padding:6px 8px;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);margin-top:2px}
+dialog textarea{min-height:60px}
+input[type=color]{width:42px;height:42px;padding:2px;border:2px solid var(--line);border-radius:10px;background:var(--bg)}
+.frow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-top:8px}
+.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.wide{display:block;width:100%;margin-top:12px}
+.danger{color:light-dark(#a3271b,#ff8a7a)}
+.hint{font-size:14px;color:var(--mute);margin:2px 0 6px}
+.sg{display:grid;grid-template-columns:42px minmax(0,1fr) 74px 30px 30px;gap:6px;align-items:center;margin:6px 0}
+.sg input{margin:0!important}
+.sg .link{min-height:42px;font-size:18px;text-decoration:none}
+.pgrp{margin:12px 0}
+.ph{font-weight:700;font-size:17px;margin-bottom:4px}
+.pc{border-left:6px solid var(--gc);padding-left:6px}
+.prow{display:flex;width:100%;gap:10px;align-items:center;text-align:start;border-width:1px;margin:4px 0;font-weight:500}
+.prow b{font-size:18px}
+.pbox{width:22px;height:22px;border:2px solid var(--ink);border-radius:5px;flex:none}
+#printarea{display:none}
+@media print{
+  body>*:not(#printarea){display:none!important}
+  #printarea{display:block;color:#000;background:#fff;font:600 22pt/1.3 Barlow,Arial,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  #printarea h1{font-size:28pt;margin:0 0 4pt}
+  #printarea .pd{font-size:14pt;font-weight:500;margin-bottom:10pt}
+  #printarea h2{font-size:24pt;margin:16pt 0 6pt;padding:2pt 8pt;border-left:16pt solid var(--gc);break-after:avoid}
+  #printarea .pl{display:flex;gap:14pt;align-items:center;margin:6pt 0;break-inside:avoid}
+  #printarea .bx{width:22pt;height:22pt;border:2.5pt solid #000;flex:none}
+  #printarea .pl span{font-weight:500;font-size:18pt}
+}
+#undo{white-space:nowrap;flex:none}
 </style>
 </head>
 <body>
 <header><h1>Stallnotizen</h1>
-  <div class="rub" role="group" aria-label="Rubrik"><button id="r-stall" aria-pressed="true">Stall</button><button id="r-beh" aria-pressed="false">Behandlungen</button></div>
+  <div class="rub" role="group" aria-label="Rubrik"><button id="r-stall" aria-pressed="true">Stall</button><button id="r-beh" aria-pressed="false">Behandlungen</button><button id="r-grp" aria-pressed="false">Gruppen</button></div>
 </header>
 <main>
   <section class="compose">
@@ -85,14 +153,59 @@ body.beh #save{border-color:var(--blue)}
     <textarea id="t" placeholder="Oder hier schreiben …"></textarea>
     <button id="save">Speichern</button>
   </section>
+  <section id="gview" hidden>
+    <div class="gtop"><b id="gtot">0 Tiere</b><button id="gplan" class="link">Umstellplan</button><button id="gadd" class="link">+ Tier</button><button id="gset" class="link">Gruppen &amp; Daten</button></div>
+    <div class="gsortrow"><label for="gsort">Sortieren:</label><select id="gsort"><option value="born">Geburtsdatum (älteste zuerst)</option><option value="hb">Halsband-/Gurt-Nummer</option><option value="om">Ohrmarke</option><option value="sex">weiblich / männlich</option><option value="name">Name</option></select></div>
+    <div id="glist"></div>
+    <div id="gbar" class="gbar" hidden><span id="gbarn"></span><select id="gto" aria-label="Zielgruppe"></select><button id="gmove" class="pri">Umstellen</button><button id="gmark">Vormerken</button><button id="gcancel" class="link">Abbrechen</button></div>
+  </section>
   <div class="lhead"><b id="ocount">Offen</b><button id="selall" class="link" hidden>Alle auswählen</button><button id="selbtn" class="link">Mehrere löschen</button></div>
   <div id="list"></div>
   <div class="selbar" id="selbar"><button id="selcancel">Abbrechen</button><button id="seldel" disabled>Löschen</button></div>
   <button id="donebtn" class="link" aria-expanded="false">Erledigt anzeigen</button>
   <div id="donelist" hidden></div>
-  <p class="small">Notiz antippen zum Ändern oder Löschen. Erledigte Notizen werden nach 7 Tagen gelöscht. <span id="st"></span> <span class="ver" id="ver">Version 10</span></p>
+  <p class="small">Notiz antippen zum Ändern oder Löschen. Erledigte Notizen werden nach 7 Tagen gelöscht. <span id="st"></span> <span class="ver" id="ver">Version 11</span></p>
   <pre id="log" hidden></pre>
 </main>
+<dialog id="adlg"><form id="aform">
+  <h2 id="atitle">Tier</h2>
+  <div class="frow"><label>Halsband-Nr.<input id="f-hb" inputmode="numeric" autocomplete="off"></label><label>Tränke-Gurt-Nr.<input id="f-tr" inputmode="numeric" autocomplete="off"></label></div>
+  <label>Ohrmarke (ganze Nummer)<input id="f-om" inputmode="numeric" autocomplete="off"></label>
+  <div class="frow"><label>Name<input id="f-name" autocomplete="off"></label><label>Geschlecht<select id="f-sex"><option value="w">weiblich</option><option value="m">männlich</option></select></label></div>
+  <div class="frow"><label>Geburtsdatum<input id="f-born" type="date"></label><label>Gruppe<select id="f-g"></select></label></div>
+  <label>Umstellplan: vormerken nach<select id="f-plan"></select></label>
+  <label>Notiz zum Tier<textarea id="f-note" rows="2"></textarea></label>
+  <p id="f-msg" class="hint danger"></p>
+  <div class="frow" id="f-notes"><button type="button" id="f-nstall">+ Stallnotiz</button><button type="button" id="f-nbeh">+ Behandlung</button></div>
+  <div class="frow"><button type="button" id="f-cancel">Abbrechen</button><button type="button" id="f-save" class="pri">Speichern</button></div>
+  <button type="button" id="f-del" class="link danger wide">Tier entfernen (z. B. verkauft)</button>
+</form></dialog>
+<dialog id="pdlg">
+  <h2>Umstellplan</h2>
+  <p class="hint">Tier antippen, sobald es umgestellt ist – dann wechselt es die Gruppe.</p>
+  <div id="plist"></div>
+  <div class="frow"><button type="button" id="pprint">Drucken</button><button type="button" id="pclear">Plan leeren</button></div>
+  <button type="button" id="pclose" class="pri wide">Schließen</button>
+</dialog>
+<dialog id="sdlg">
+  <h2>Gruppen</h2>
+  <p class="hint">Farbe, Name und Liegeplätze (bei Strohflächen leer lassen). Gruppen mit Tieren können nicht entfernt werden.</p>
+  <div id="sgroups"></div>
+  <button type="button" id="sadd" class="link">+ Gruppe hinzufügen</button>
+  <h2>Tabelle vom PC einlesen</h2>
+  <p class="hint">CSV-Datei (z. B. in Excel „Speichern unter → CSV“). Spalten werden an der Überschrift erkannt: Ohrmarke, Name, Geburtsdatum, Geschlecht, Halsband, Tränke, Gruppe. Bereits vorhandene Ohrmarken werden aktualisiert.</p>
+  <input type="file" id="ifile" accept=".csv,.txt,text/csv,text/plain">
+  <label>Gruppe für Tiere ohne Gruppenangabe<select id="igroup"></select></label>
+  <button type="button" id="ibtn" class="wide">Einlesen</button>
+  <p id="imsg" class="hint"></p>
+  <h2>Sicherung</h2>
+  <p class="hint">Alle Tiere und Notizen als Datei sichern – z. B. vor einem Handywechsel. Die Daten bleiben sonst nur auf diesem Handy.</p>
+  <div class="frow"><button type="button" id="bsave">Sicherung speichern</button><button type="button" id="bload">Sicherung laden</button></div>
+  <input type="file" id="bfile" accept=".json,application/json" hidden>
+  <p id="bmsg" class="hint"></p>
+  <button type="button" id="sclose" class="pri wide">Fertig</button>
+</dialog>
+<div id="printarea"></div>
 <div class="toast" id="toast"><span id="tm"></span><button id="undo">Rückgängig</button></div>
 <script>
 {
@@ -151,7 +264,7 @@ function brunstInfo(t,at){
 
 let notes=[],filter='open',last=null,openId=null,editing=null,sel=null,showDone=false;
 // Rubriken: Stall (Standard) und Behandlungen
-let rub='stall';try{rub=localStorage.getItem('stallnotizen.rubrik')==='beh'?'beh':'stall'}catch(e){}
+let rub='stall';try{{const v=localStorage.getItem('stallnotizen.rubrik');rub=v==='beh'||v==='grp'?v:'stall'}}catch(e){}
 const inRub=n=>(n.cat||'stall')===rub;
 const $=id=>document.getElementById(id),T=$('t');
 // ---- Speicherung direkt auf dem Handy ----
@@ -179,12 +292,14 @@ function noteHtml(list,picking){
   return html;
 }
 function render(){
-  document.body.classList.toggle('beh',rub==='beh');
+  document.body.classList.toggle('beh',rub==='beh');document.body.classList.toggle('grp',rub==='grp');
+  $('r-grp').setAttribute('aria-pressed',rub==='grp');$('r-grp').textContent='Gruppen ('+GD.animals.length+')';$('gview').hidden=rub!=='grp';
   const openOf=r=>notes.filter(n=>!n.done&&(n.cat||'stall')===r).length;
   $('r-stall').setAttribute('aria-pressed',rub==='stall');$('r-beh').setAttribute('aria-pressed',rub==='beh');
   $('r-stall').textContent='Stall ('+openOf('stall')+')';$('r-beh').textContent='Behandlungen ('+openOf('beh')+')';
-  if(!listening)$('mh').textContent=rub==='beh'?'Neue Notiz kommt zu: Behandlungen':'Neue Notiz kommt zu: Stall';
-  T.placeholder=rub==='beh'?'Oder Behandlung hier schreiben …':'Oder hier schreiben …';
+  if(!listening)$('mh').textContent=rub==='grp'?'Suchen – oder sagen: „Halsband 24 zu Trockensteher“':rub==='beh'?'Neue Notiz kommt zu: Behandlungen':'Neue Notiz kommt zu: Stall';
+  T.placeholder=rub==='grp'?'Tier suchen (Nummer oder Name) …':rub==='beh'?'Oder Behandlung hier schreiben …':'Oder hier schreiben …';
+  if(rub==='grp'){$('r-stall').textContent='Stall ('+openOf('stall')+')';$('r-beh').textContent='Behandlungen ('+openOf('beh')+')';grender();return}
   const list=notes.filter(n=>inRub(n)&&!n.done).sort((a,b)=>b.at-a.at);
   const dl=notes.filter(n=>inRub(n)&&n.done).sort((a,b)=>(b.doneAt||b.at)-(a.doneAt||a.at));
   $('ocount').textContent='Offen ('+list.length+')';
@@ -201,6 +316,7 @@ function render(){
 }
 function toast(msg,undo){last=undo;$('tm').textContent=msg;$('toast').style.display='flex';clearTimeout(toast.h);toast.h=setTimeout(()=>{$('toast').style.display='none';last=null},6000)}
 function doSave(){
+  if(rub==='grp')return false;
   const t=fixT(T.value.trim());if(!t)return false;
   // Schutz vor Doppelten: gleicher Text in den letzten 15 Sekunden schon gespeichert
   if(!editing&&notes.some(n=>inRub(n)&&n.t===t&&Date.now()-n.at<15000)){T.value='';toast('Schon gespeichert',null);render();return true}
@@ -211,7 +327,7 @@ function doSave(){
 }
 $('save').addEventListener('click',()=>{if(listening){finish('Speichern-Knopf');return}if(!doSave())T.focus();else T.blur()});
 $('donebtn').addEventListener('click',()=>{showDone=!showDone;openId=null;render()});
-['stall','beh'].forEach(r=>$('r-'+r).addEventListener('click',()=>{if(listening||rub===r)return;rub=r;try{localStorage.setItem('stallnotizen.rubrik',r)}catch(e){}
+['stall','beh','grp'].forEach(r=>$('r-'+r).addEventListener('click',()=>{if(listening||rub===r)return;if((rub==='grp')!==(r==='grp')&&!editing)T.value='';gsel=null;rub=r;try{localStorage.setItem('stallnotizen.rubrik',r)}catch(e){}
   filter='open';openId=null;sel=null;if(editing){editing=null;T.value='';$('save').textContent='Speichern'}render()}));
 $('selbtn').addEventListener('click',()=>{sel=new Set();openId=null;render()});
 $('selcancel').addEventListener('click',()=>{sel=null;render()});
@@ -251,7 +367,7 @@ function finish(why){
   if(!listening)return;log('SPEICHERN: '+why);
   clearInterval(tick);clearTimeout(retry);const text=heard();setMic(false);done=cur='';
   try{rec.abort()}catch(e){}
-  if(text){T.value=fixT(join(base,text));doSave()}
+  if(text){if(rub==='grp')gvoice(text);else{T.value=fixT(join(base,text));doSave()}}
 }
 function startRec(){
   if(!listening||running)return;
@@ -274,7 +390,7 @@ if(SR){
 $('mic').addEventListener('click',()=>{
   if(!rec)return;
   if(listening){finish('Knopf');return}
-  base=T.value;done=cur='';startAt=lastAct=Date.now();setMic(true);log('--- Knopf: zuhören');startRec();
+  base=rub==='grp'?'':T.value;done=cur='';startAt=lastAct=Date.now();setMic(true);log('--- Knopf: zuhören');startRec();
   clearInterval(tick);tick=setInterval(()=>{if(!listening)return clearInterval(tick);const now=Date.now();
     if(heard()&&now-lastAct>=STILLE)finish('3 s still');else if(!heard()&&now-startAt>=START_WARTEN)finish('nichts gesagt')},250);
 });
@@ -287,13 +403,203 @@ function pauseForEdit(){
   $('mh').textContent='Text ausbessern, dann auf „Speichern“ tippen.';
 }
 ['pointerdown','focus','keydown'].forEach(ev=>T.addEventListener(ev,pauseForEdit));
+// ---- Gruppen & Tiere (bleiben nur auf diesem Handy) ----
+const GKEY='stallnotizen.tiere';
+const GDEF=[['Einzelkälberboxen','#e07a5f'],['Kälbermama (Stroh)','#e9b949'],['Strohbox','#b08968'],['Jungvieh','#81b29a'],['Kalbinnen','#2f8f5b'],['Trockensteher','#7b5ea7'],['Abkalbebox','#d1495b'],['Laktierende','#3d5a80']];
+let GD={groups:GDEF.map(([name,color],i)=>({id:'g'+(i+1),name,color,cap:null})),animals:[]};
+try{const l=JSON.parse(localStorage.getItem(GKEY));if(l&&Array.isArray(l.groups)&&Array.isArray(l.animals)&&l.groups.length)GD=l}catch(e){}
+const gsave=()=>{try{localStorage.setItem(GKEY,JSON.stringify(GD))}catch(e){status('Speichern fehlgeschlagen!')}$('r-grp').textContent='Gruppen ('+GD.animals.length+')'};
+let gopen=new Set(),gsort='born',gsel=null,gselG=null,acur=null,anew=null;
+try{gsort=localStorage.getItem('stallnotizen.sort')||'born'}catch(e){}
+const digits=s=>String(s??'').replace(/\D/g,'');
+// Ohrmarke: 9 Ziffern, wichtig sind die 3. bis 6. Ziffer
+const om4=a=>{const d=digits(a.om);return d.length>=9?d.slice(d.length-7,d.length-3):d.length>=6?d.slice(2,6):d};
+const grpOf=id=>GD.groups.find(g=>g.id===id);
+const mainId=a=>a.hb?'HB '+a.hb:a.tr?'KM '+a.tr:(om4(a)||a.name||'?');
+const subId=a=>[(a.hb||a.tr)?om4(a):'',a.name].filter(Boolean).join(' · ');
+const noteLabel=a=>a.hb?'Halsband '+a.hb+(om4(a)?' ('+om4(a)+')':''):a.tr?'Kalb '+a.tr+(om4(a)?' (Ohrmarke '+om4(a)+')':''):om4(a)?'Ohrmarke '+om4(a):(a.name||'');
+function age(b){if(!b)return'';const [y,m,d]=b.split('-').map(Number);const now=new Date();
+  let mo=(now.getFullYear()-y)*12+(now.getMonth()+1-m)-(now.getDate()<d?1:0);
+  if(mo<2)return Math.max(0,Math.floor((now-new Date(y,m-1,d))/6048e5))+' Wo.';return mo<36?mo+' Mon.':Math.floor(mo/12)+' J.'}
+const fmtBorn=b=>b?b.slice(8,10)+'.'+b.slice(5,7)+'.'+b.slice(2,4):'';
+const numv=x=>{const n=parseInt(digits(x),10);return isNaN(n)?1e12:n};
+const SORTS={born:(a,b)=>(a.born||'9999').localeCompare(b.born||'9999'),hb:(a,b)=>numv(a.hb||a.tr)-numv(b.hb||b.tr),
+  om:(a,b)=>numv(om4(a))-numv(om4(b)),sex:(a,b)=>((a.sex==='m')-(b.sex==='m'))||SORTS.born(a,b),name:(a,b)=>(a.name||'').localeCompare(b.name||'','de')};
+const gopts=(none)=>(none?`<option value="">${none}</option>`:'')+GD.groups.map(g=>`<option value="${esc(g.id)}">${esc(g.name)}</option>`).join('');
+function arow(a,showG){const g=grpOf(a.g),p=a.plan&&grpOf(a.plan),on=gsel&&gsel.has(a.id);
+  return `<div class="an${on?' sel':''}" data-a="${esc(a.id)}">${gsel?`<span class="ack">${on?'✓':''}</span>`:''}<b class="aid">${esc(mainId(a))}</b>`+
+  `<span class="asub">${esc(subId(a))}${a.sex==='m'?' <span class="male" title="männlich">♂</span>':''}${a.note?' <span title="Notiz">✎</span>':''}</span>`+
+  `<span class="aborn">${esc(fmtBorn(a.born))}${a.born?' · '+age(a.born):''}</span>`+
+  (showG&&g?`<span class="gtag" style="--gc:${esc(g.color)}">${esc(g.name)}</span>`:'')+(p?`<span class="plan">→ ${esc(p.name)}</span>`:'')+'</div>'}
+function grender(){
+  const q=T.value.trim().toLowerCase(),tot=GD.animals.length,np=GD.animals.filter(a=>a.plan).length;
+  $('gtot').textContent=tot+(tot===1?' Tier':' Tiere');
+  $('gplan').textContent='Umstellplan'+(np?' ('+np+')':'');
+  $('gsort').value=gsort;
+  let h='';
+  if(q){const qd=digits(q),r=GD.animals.filter(a=>qd?[a.hb,a.tr,digits(a.om)].some(v=>v&&String(v).includes(qd)):[a.name,a.note].some(v=>v&&norm(v).includes(norm(q)))).sort(SORTS[gsort]||SORTS.born);
+    h=`<div class="gtools" style="justify-content:flex-start"><b>${r.length} gefunden</b></div>`+(r.map(a=>arow(a,true)).join('')||'<p class="empty">Kein Tier gefunden.</p>')}
+  else{
+    if(!tot)h='<p class="empty">Noch keine Tiere eingetragen. Über „+ Tier“ einzeln anlegen oder unter „Gruppen &amp; Daten“ eine Tabelle vom PC einlesen.</p>';
+    for(const g of GD.groups){const as=GD.animals.filter(a=>a.g===g.id).sort(SORTS[gsort]||SORTS.born),n=as.length,open=gopen.has(g.id),m=as.filter(a=>a.sex==='m').length;
+      h+=`<div class="grp" style="--gc:${esc(g.color)}"><button class="grow" data-g="${esc(g.id)}" aria-expanded="${open}"><span class="gname">${open?'▾':'▸'} ${esc(g.name)}</span>`+
+        `<span class="gcnt${g.cap&&n>g.cap?' full':''}">${n}${g.cap?' / '+g.cap:''}${m?` <small>(${m} ♂)</small>`:''}</span></button>`;
+      if(open)h+=`<div class="glist"><div class="gtools"><button class="link" data-gsel="${esc(g.id)}">${gsel&&gselG===g.id?'Auswahl beenden':'Mehrere auswählen'}</button><button class="link" data-gadd="${esc(g.id)}">+ Tier</button></div>`+
+        (as.map(a=>arow(a,false)).join('')||'<p class="empty">Keine Tiere in dieser Gruppe.</p>')+'</div>';
+      h+='</div>'}}
+  $('glist').innerHTML=h;
+  $('gbar').hidden=!gsel;if(gsel)$('gbarn').textContent=gsel.size+(gsel.size===1?' Tier':' Tiere')+' ausgewählt – nach:';
+}
+$('gsort').addEventListener('change',e=>{gsort=e.target.value;try{localStorage.setItem('stallnotizen.sort',gsort)}catch(x){}grender()});
+$('glist').addEventListener('click',e=>{
+  const gr=e.target.closest('.grow');if(gr){const id=gr.dataset.g;if(gopen.has(id)){gopen.delete(id);if(gselG===id)gsel=null}else gopen.add(id);grender();return}
+  const gs=e.target.closest('[data-gsel]');if(gs){if(gsel&&gselG===gs.dataset.gsel)gsel=null;else{gsel=new Set();gselG=gs.dataset.gsel;$('gto').innerHTML=gopts()}grender();return}
+  const ga=e.target.closest('[data-gadd]');if(ga){openAnimal(null,ga.dataset.gadd);return}
+  const an=e.target.closest('.an');if(!an)return;const id=an.dataset.a;
+  if(gsel){gsel.has(id)?gsel.delete(id):gsel.add(id);grender();return}
+  openAnimal(id);
+});
+function moveSel(plan){const to=$('gto').value,g=grpOf(to);if(!gsel||!gsel.size||!g)return;
+  const as=GD.animals.filter(a=>gsel.has(a.id)),prev=as.map(a=>[a,a.g,a.plan]);
+  as.forEach(a=>{if(plan)a.plan=a.g===to?null:to;else{a.g=to;a.plan=null}});gsel=null;gsave();grender();
+  toast(as.length+(as.length===1?' Tier':' Tiere')+(plan?' vorgemerkt → ':' umgestellt → ')+g.name,()=>{prev.forEach(([a,og,op])=>{a.g=og;a.plan=op});gsave()})}
+$('gmove').addEventListener('click',()=>moveSel(false));
+$('gmark').addEventListener('click',()=>moveSel(true));
+$('gcancel').addEventListener('click',()=>{gsel=null;grender()});
+// --- Tier anlegen / bearbeiten ---
+const F=k=>$('f-'+k);
+function openAnimal(id,g){
+  const a=id?GD.animals.find(x=>x.id===id):null;acur=a;anew=!a;
+  F('g').innerHTML=gopts();F('plan').innerHTML=gopts('– nicht vorgemerkt –');
+  $('atitle').textContent=a?mainId(a)+(a.name?' · '+a.name:''):'Neues Tier';
+  for(const k of ['hb','tr','om','name','born','note'])F(k).value=a?(a[k]||''):'';
+  F('sex').value=a?(a.sex||'w'):'w';F('g').value=a?a.g:(g||[...gopen][0]||GD.groups[0].id);F('plan').value=a?(a.plan||''):'';
+  F('msg').textContent='';F('del').hidden=!a;F('del').textContent='Tier entfernen (z. B. verkauft)';F('notes').hidden=false;
+  $('adlg').showModal();
+}
+function readAnimal(){
+  const v={hb:digits(F('hb').value),tr:digits(F('tr').value),om:F('om').value.replace(/\s+/g,' ').trim(),name:F('name').value.trim(),
+    born:F('born').value,sex:F('sex').value,g:F('g').value,plan:F('plan').value||null,note:F('note').value.trim()};
+  if(!v.hb&&!v.tr&&!digits(v.om)&&!v.name){F('msg').textContent='Bitte mindestens Ohrmarke, Halsband-Nr. oder Name eingeben.';return null}
+  const d=digits(v.om);const dup=d&&GD.animals.find(x=>x!==acur&&digits(x.om)===d);
+  if(dup){F('msg').textContent='Diese Ohrmarke gibt es schon: '+mainId(dup)+' in '+(grpOf(dup.g)||{}).name+'.';return null}
+  if(v.plan===v.g)v.plan=null;return v}
+function saveAnimal(){const v=readAnimal();if(!v)return null;
+  let a=acur;if(!a){a={id:'a'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)};GD.animals.push(a)}
+  Object.assign(a,v);for(const k of Object.keys(a))if(a[k]===''||a[k]===null)delete a[k];
+  gsave();acur=a;return a}
+F('save').addEventListener('click',()=>{const n=anew,a=saveAnimal();if(!a)return;$('adlg').close();gopen.add(a.g);grender();toast(n?'Tier angelegt':'Gespeichert',null)});
+F('cancel').addEventListener('click',()=>$('adlg').close());
+$('aform').addEventListener('submit',e=>e.preventDefault());
+F('del').addEventListener('click',()=>{const a=acur;if(!a)return;
+  if(F('del').dataset.sure!=='1'){F('del').dataset.sure='1';F('del').textContent='Wirklich entfernen? Nochmal tippen';setTimeout(()=>{F('del').dataset.sure='';F('del').textContent='Tier entfernen (z. B. verkauft)'},4000);return}
+  F('del').dataset.sure='';const i=GD.animals.indexOf(a);GD.animals.splice(i,1);gsave();$('adlg').close();grender();
+  toast(mainId(a)+' entfernt',()=>{GD.animals.splice(i,0,a);gsave()})});
+['stall','beh'].forEach(r=>F(r==='stall'?'nstall':'nbeh').addEventListener('click',()=>{const a=saveAnimal();if(!a)return;$('adlg').close();noteFor(r,noteLabel(a)+': ')}));
+$('gadd').addEventListener('click',()=>openAnimal(null));
+// --- Umstellplan ---
+function planMap(){const map=new Map();for(const a of GD.animals.filter(a=>a.plan&&grpOf(a.plan)).sort(SORTS.hb)){const k=a.g+'>'+a.plan;if(!map.has(k))map.set(k,[]);map.get(k).push(a)}return map}
+function prender(){let h='';
+  for(const [k,as] of planMap()){const [f,t]=k.split('>'),gf=grpOf(f)||{name:'?',color:'#999'},gt=grpOf(t);
+    h+=`<div class="pgrp"><div class="ph"><span class="pc" style="--gc:${esc(gf.color)}">${esc(gf.name)}</span> → <span class="pc" style="--gc:${esc(gt.color)}">${esc(gt.name)}</span> (${as.length})</div>`+
+      as.map(a=>`<button type="button" class="prow" data-p="${esc(a.id)}"><span class="pbox"></span><b>${esc(mainId(a))}</b><span>${esc(subId(a))}</span></button>`).join('')+'</div>'}
+  $('plist').innerHTML=h||'<p class="empty">Noch keine Tiere vorgemerkt. In einer Gruppe „Mehrere auswählen“, Tiere antippen und „Vormerken“ wählen – oder beim Tier „Umstellplan: vormerken nach“.</p>'}
+$('gplan').addEventListener('click',()=>{prender();$('pdlg').showModal()});
+$('pclose').addEventListener('click',()=>$('pdlg').close());
+$('plist').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(!b)return;const a=GD.animals.find(x=>x.id===b.dataset.p);if(!a)return;
+  const og=a.g,op=a.plan;a.g=a.plan;delete a.plan;gsave();prender();grender();
+  toast(mainId(a)+' umgestellt → '+grpOf(a.g).name,()=>{a.g=og;a.plan=op;gsave();prender()})});
+$('pclear').addEventListener('click',()=>{const ps=GD.animals.filter(a=>a.plan).map(a=>[a,a.plan]);if(!ps.length)return;
+  ps.forEach(([a])=>delete a.plan);gsave();prender();grender();toast('Umstellplan geleert',()=>{ps.forEach(([a,p])=>a.plan=p);gsave();prender()})});
+$('pprint').addEventListener('click',()=>{const map=planMap();if(!map.size)return;const d=new Date();
+  let h=`<h1>Umstellplan</h1><div class="pd">${d.toLocaleDateString('de-AT',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}</div>`;
+  for(const [k,as] of map){const [f,t]=k.split('>'),gf=grpOf(f)||{name:'?'},gt=grpOf(t);
+    h+=`<h2 style="--gc:${esc(gt.color)}">${esc(gf.name)} → ${esc(gt.name)}</h2>`+as.map(a=>`<div class="pl"><span class="bx"></span><b>${esc(mainId(a))}</b><span>${esc(subId(a))}</span></div>`).join('')}
+  $('printarea').innerHTML=h;try{window.print()}catch(e){toast('Drucken ist hier nicht möglich',null)}});
+// --- Gruppen bearbeiten ---
+function srender(){$('sgroups').innerHTML=GD.groups.map((g,i)=>{const n=GD.animals.filter(a=>a.g===g.id).length;
+  return `<div class="sg" data-g="${esc(g.id)}"><input type="color" value="${esc(g.color)}" data-k="color" aria-label="Farbe"><input value="${esc(g.name)}" data-k="name" aria-label="Name der Gruppe"><input type="number" min="0" inputmode="numeric" value="${g.cap??''}" data-k="cap" placeholder="Plätze" aria-label="Liegeplätze">`+
+  `<button type="button" class="link" data-up="${i}" ${i?'':'disabled'} aria-label="nach oben">↑</button><button type="button" class="link danger" data-rm="${esc(g.id)}" ${n?'disabled':''} aria-label="Gruppe entfernen">✕</button></div>`}).join('');
+  $('igroup').innerHTML=gopts()}
+$('sgroups').addEventListener('change',e=>{const r=e.target.closest('.sg'),k=e.target.dataset.k;if(!r||!k)return;const g=grpOf(r.dataset.g);
+  if(k==='cap'){const n=parseInt(e.target.value,10);g.cap=n>0?n:null}else if(k==='name'){g.name=e.target.value.trim()||g.name;e.target.value=g.name}else g.color=e.target.value;gsave();grender();$('igroup').innerHTML=gopts()});
+$('sgroups').addEventListener('click',e=>{const up=e.target.closest('[data-up]'),rm=e.target.closest('[data-rm]');
+  if(up){const i=+up.dataset.up;if(i>0){[GD.groups[i-1],GD.groups[i]]=[GD.groups[i],GD.groups[i-1]];gsave();srender();grender()}}
+  if(rm&&!rm.disabled){GD.groups=GD.groups.filter(g=>g.id!==rm.dataset.rm);gsave();srender();grender()}});
+$('sadd').addEventListener('click',()=>{GD.groups.push({id:'g'+Date.now().toString(36),name:'Neue Gruppe',color:'#888888',cap:null});gsave();srender();grender();
+  const ins=$('sgroups').querySelectorAll('input[data-k=name]');const last=ins[ins.length-1];if(last){last.focus();last.select()}});
+$('gset').addEventListener('click',()=>{srender();$('imsg').textContent='';$('bmsg').textContent='';$('sdlg').showModal()});
+$('sclose').addEventListener('click',()=>$('sdlg').close());
+// --- Tabelle (CSV) einlesen ---
+function parseDate(s){s=String(s||'').trim();let m;
+  if(m=/^(\d{4})-(\d{1,2})-(\d{1,2})/.exec(s))return m[1]+'-'+pad(+m[2])+'-'+pad(+m[3]);
+  if(m=/^(\d{1,2})[.\/](\d{1,2})[.\/](\d{2,4})/.exec(s)){let y=+m[3];if(y<100)y+=y>50?1900:2000;return y+'-'+pad(+m[2])+'-'+pad(+m[1])}return''}
+function splitLine(line,d){const out=[];let cur='',q=false;for(let i=0;i<line.length;i++){const c=line[i];
+  if(c==='"'){if(q&&line[i+1]==='"'){cur+='"';i++}else q=!q}else if(c===d&&!q){out.push(cur);cur=''}else cur+=c}out.push(cur);return out.map(x=>x.trim())}
+function importCSV(text,defG){
+  const lines=text.replace(/^\uFEFF/,'').split(/\r?\n/).filter(l=>l.trim());if(!lines.length)return'Die Datei ist leer.';
+  const first=lines[0],d=[';','\t',','].sort((a,b)=>first.split(b).length-first.split(a).length)[0];
+  const head=splitLine(first,d).map(h=>norm(h));
+  const KEYS=[['om',/ohrmarke|^om$|lom|ohr/],['name',/^name|tiername/],['born',/geb|datum/],['sex',/geschl|^sex/],['hb',/halsb|hals|^hb$|transp|resp/],['tr',/traenk|trank|^km|automat/],['g',/grupp|^stall/],['note',/notiz|bemerk/]];
+  let map=head.map(h=>{const k=KEYS.find(([,r])=>r.test(h));return k?k[0]:null});let rows=lines.slice(1);
+  if(!map.some(Boolean)){map=['om','name','born','sex'];rows=lines}
+  let neu=0,upd=0,skip=0;
+  for(const l of rows){const c=splitLine(l,d),v={};map.forEach((k,i)=>{if(k&&c[i]!==undefined&&c[i]!=='')v[k]=c[i]});
+    if(v.born)v.born=parseDate(v.born);if(v.hb)v.hb=digits(v.hb);if(v.tr)v.tr=digits(v.tr);
+    if(v.sex)v.sex=/^(m|männl|maennl|male|stier)/i.test(v.sex)?'m':'w';
+    if(v.g){const g=GD.groups.find(x=>norm(x.name)===norm(v.g))||findGroup(v.g);v.g=g?g.id:defG}else v.g=defG;
+    if(!digits(v.om)&&!v.hb&&!v.name){skip++;continue}
+    const ex=digits(v.om)&&GD.animals.find(a=>digits(a.om)===digits(v.om));
+    if(ex){Object.assign(ex,v);upd++}else{GD.animals.push(Object.assign({id:'a'+Date.now().toString(36)+Math.random().toString(36).slice(2,7),sex:'w'},v));neu++}}
+  gsave();grender();return neu+' Tiere neu, '+upd+' aktualisiert'+(skip?', '+skip+' Zeilen übersprungen':'')+'. Gesamt jetzt: '+GD.animals.length+' Tiere.'}
+$('ibtn').addEventListener('click',()=>{const f=$('ifile').files[0];if(!f){$('imsg').textContent='Bitte zuerst eine Datei auswählen.';return}
+  if(/\.xlsx?$/i.test(f.name)){$('imsg').textContent='Excel-Dateien bitte zuerst als CSV speichern (Excel: Datei → Speichern unter → CSV).';return}
+  const r=new FileReader();r.onload=()=>{let t=String(r.result);if(t.includes('\uFFFD')){const r2=new FileReader();r2.onload=()=>{$('imsg').textContent=importCSV(String(r2.result),$('igroup').value)};r2.readAsText(f,'windows-1252');return}
+    $('imsg').textContent=importCSV(t,$('igroup').value)};r.readAsText(f,'utf-8')});
+// --- Sicherung ---
+$('bsave').addEventListener('click',()=>{const data={app:'stallnotizen',v:1,saved:new Date().toISOString(),notes,tiere:GD};
+  const url=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'}));const d=new Date();
+  const a=document.createElement('a');a.href=url;a.download='stallnotizen-sicherung-'+d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+'.json';document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),5000);$('bmsg').textContent='Sicherung wurde gespeichert (Ordner „Downloads“).'});
+$('bload').addEventListener('click',()=>{if($('bload').dataset.sure!=='1'){$('bload').dataset.sure='1';$('bload').textContent='Ersetzt alles! Nochmal tippen';setTimeout(()=>{$('bload').dataset.sure='';$('bload').textContent='Sicherung laden'},4000);return}
+  $('bload').dataset.sure='';$('bload').textContent='Sicherung laden';$('bfile').click()});
+$('bfile').addEventListener('change',()=>{const f=$('bfile').files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);
+  if(d.app!=='stallnotizen'||!d.tiere||!Array.isArray(d.notes))throw 0;notes=d.notes;GD=d.tiere;saveLocal();gsave();render();$('bmsg').textContent='Sicherung geladen: '+GD.animals.length+' Tiere, '+notes.length+' Notizen.';srender()}
+  catch(e){$('bmsg').textContent='Diese Datei ist keine Stallnotizen-Sicherung.'}$('bfile').value=''};r.readAsText(f)});
+// --- Sprache: "Halsband 24 zu den Trockenstehern" ---
+const norm=s=>String(s||'').toLowerCase().replace(/ä/g,'ae').replace(/ö/g,'oe').replace(/ü/g,'ue').replace(/ß/g,'ss').trim();
+function findGroup(ph){const w=norm(ph).split(/[^a-z0-9]+/).filter(x=>x.length>=3);let best=null,bs=0;
+  for(const g of GD.groups){const gw=norm(g.name).split(/[^a-z0-9]+/).filter(x=>x.length>=3);let sc=0;
+    for(const a of w)for(const b of gw){const k=Math.min(5,a.length,b.length);if(a.slice(0,k)===b.slice(0,k))sc+=k}
+    if(sc>bs){bs=sc;best=g}}return bs>=4?best:null}
+function findAnimals(t){const found=[],miss=[];const re=/(halsband|kuh|kalbin|kalb|ohrmarke|om|tränke|traenke|nummer)?\s*(?:nr\.?)?\s*(\d{1,9})\b/gi;let m;
+  const M={hb:n=>a=>digits(a.hb)===n,tr:n=>a=>digits(a.tr)===n,om:n=>a=>om4(a)===n||(n.length>=5&&digits(a.om).includes(n))};
+  while(m=re.exec(t)){const kw=norm(m[1]||''),n=String(+m[2]);
+    const order=/ohrmarke|^om$/.test(kw)?['om']:/^kalb$|traenke/.test(kw)?['tr','om','hb']:/halsband|kuh|kalbin/.test(kw)?['hb','om']:n.length===4?['om','hb','tr']:['hb','tr','om'];
+    let hit=null;for(const k of order){const c=GD.animals.filter(M[k](n));if(c.length===1){hit=c[0];break}if(c.length>1){hit='multi';break}}
+    if(hit&&hit!=='multi'){if(!found.includes(hit))found.push(hit)}else miss.push(m[2])}
+  if(!found.length&&!miss.length){const w=norm(t).split(/[^a-z0-9]+/);for(const a of GD.animals)if(a.name&&w.includes(norm(a.name)))found.push(a)}
+  return {found,miss}}
+function gvoice(text){const t=fixT(text);
+  const m=/^(.*?)\b(?:zu|nach|in|ins|zur|zum)\b\s+(?:den|die|der|das|dem)?\s*(.+)$/i.exec(t);
+  if(!m){T.value=t;grender();return}
+  const g=findGroup(m[2]),{found,miss}=findAnimals(m[1]);
+  if(!g||!found.length){T.value=t;grender();toast(!g?'Gruppe nicht erkannt – bitte nochmal':'Tier nicht gefunden: '+(miss.join(', ')||m[1]),null);return}
+  const plan=/vormerk|umstellplan/i.test(t),prev=found.map(a=>[a,a.g,a.plan]);
+  found.forEach(a=>{if(plan)a.plan=a.g===g.id?null:g.id;else{a.g=g.id;delete a.plan}});
+  gsave();T.value='';gopen.add(g.id);grender();
+  toast(found.map(mainId).join(', ')+(plan?' vorgemerkt → ':' → ')+g.name+(miss.length?' (nicht gefunden: '+miss.join(', ')+')':''),()=>{prev.forEach(([a,og,op])=>{a.g=og;if(op)a.plan=op;else delete a.plan});gsave()})}
+// Notiz zu einem Tier: in Stall oder Behandlungen wechseln, Tier-Nummer schon eingetragen
+function noteFor(r,prefix){rub=r;try{localStorage.setItem('stallnotizen.rubrik',r)}catch(e){}sel=null;openId=null;render();
+  T.value=prefix;window.scrollTo({top:0});$('mh').textContent='Jetzt „Sprechen“ tippen oder weiterschreiben – das Tier ist schon eingetragen.'}
+T.addEventListener('input',()=>{if(rub==='grp')grender()});
 // Protokoll für die Fehlersuche: 3x auf die Versionsnummer tippen
 {let n=0,t=null;$('ver').addEventListener('click',()=>{n++;clearTimeout(t);t=setTimeout(()=>n=0,800);if(n>=3){n=0;const el=$('log');el.hidden=!el.hidden;el.textContent=LOG.join('\n')||'(noch leer)'}})}
 render();
 if('serviceWorker' in navigator){
   navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{});
   // Neue Version aktiv geworden: einmal neu laden (nur wenn gerade nichts eingegeben wird)
-  let reloaded=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!reloaded&&!listening&&!T.value.trim()&&!sel){reloaded=true;location.reload()}});
+  let reloaded=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!reloaded&&!listening&&!T.value.trim()&&!sel&&!gsel&&!document.querySelector('dialog[open]')){reloaded=true;location.reload()}});
 }
 }
 </script>
