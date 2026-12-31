@@ -184,7 +184,7 @@ input[type=color]{width:42px;height:42px;padding:2px;border:2px solid var(--line
   <div class="selbar" id="selbar"><button id="selcancel">Abbrechen</button><button id="seldel" disabled>Löschen</button></div>
   <button id="donebtn" class="link" aria-expanded="false">Erledigt anzeigen</button>
   <div id="donelist" hidden></div>
-  <p class="small">Notiz antippen zum Ändern oder Löschen. Erledigte Notizen werden nach 7 Tagen gelöscht. <span id="st"></span> <span class="ver" id="ver">Version 22</span></p>
+  <p class="small">Notiz antippen zum Ändern oder Löschen. Erledigte Notizen werden nach 7 Tagen gelöscht. <span id="st"></span> <span class="ver" id="ver">Version 23</span></p>
   <pre id="log" hidden></pre>
 </main>
 <dialog id="adlg"><form id="aform">
@@ -519,12 +519,14 @@ $('glist').addEventListener('click',e=>{
   const sb=e.target.closest('[data-sort]');if(sb){const k=sb.dataset.sort;if(gsort===k)gdir=-gdir;else{gsort=k;gdir=k==='age'?-1:1}
     try{localStorage.setItem('stallnotizen.sort',gsort+':'+gdir)}catch(x){}grender();return}
   const gr=e.target.closest('.grow');if(gr){const id=gr.dataset.g;if(gopen.has(id)){gopen.delete(id);if(gselG===id)gsel=null}else gopen.add(id);grender();return}
-  const gs=e.target.closest('[data-gsel]');if(gs){if(gsel&&gselG===gs.dataset.gsel)gsel=null;else{gsel=new Set();gselG=gs.dataset.gsel;$('gto').innerHTML=gopts();$('gart').innerHTML=artOpts('Tierart setzen …')}grender();return}
+  const gs=e.target.closest('[data-gsel]');if(gs){if(gsel&&gselG===gs.dataset.gsel)gsel=null;else{gsel=new Set();gselG=gs.dataset.gsel;$('gto').innerHTML=gopts();$('gto').value=nextGroup(gselG);$('gart').innerHTML=artOpts('Tierart setzen …')}grender();return}
   const ga=e.target.closest('[data-gadd]');if(ga){openAnimal(null,ga.dataset.gadd);return}
   const an=e.target.closest('.an');if(!an)return;const id=an.dataset.a;
   if(gsel){gsel.has(id)?gsel.delete(id):gsel.add(id);grender();return}
   openAnimal(id);
 });
+// Vorausgewähltes Ziel: die nächste Gruppe in der Liste; bei der letzten (Milchkühe) die vorletzte (Trockensteher)
+function nextGroup(id){const i=GD.groups.findIndex(g=>g.id===id),G=GD.groups;if(i<0||G.length<2)return id;return (i<G.length-1?G[i+1]:G[i-1]).id}
 function moveSel(plan){const to=$('gto').value,g=grpOf(to);if(!gsel||!gsel.size||!g)return;
   const as=GD.animals.filter(a=>gsel.has(a.id)),prev=as.map(a=>[a,a.g,a.plan]);
   const prevArt=as.map(a=>a.art);as.forEach(a=>{if(plan)a.plan=a.g===to?null:to;else{a.g=to;a.plan=null;if(!a.art&&g.art)a.art=g.art}});gsel=null;gsave();grender();
