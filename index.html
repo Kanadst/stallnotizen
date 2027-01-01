@@ -109,8 +109,17 @@ select{font:500 16px Barlow,sans-serif;min-height:40px;padding:4px 8px;border:2p
 .an.sel .ack{background:#2f5d3a;border-color:#2f5d3a;color:#fff}
 .gbar{position:sticky;bottom:0;display:flex;flex-wrap:wrap;gap:6px;align-items:center;background:var(--bg);border-top:2px solid var(--line);padding:8px 0 12px;z-index:2}
 .gbar[hidden]{display:none}
-.gbar span{flex:1 0 100%;font-weight:600}
-#gto{flex:1 1 150px}
+.gbar>span{flex:1 0 100%;font-weight:600}
+.gbrow{display:flex;flex:1 0 100%;gap:12px;align-items:center;flex-wrap:wrap}
+.gmk{display:flex;gap:6px;align-items:center;font-size:16px;font-weight:600}.gmk input{width:24px;height:24px;margin:0;accent-color:var(--ink)}
+.mvbig{flex:1 0 100%;min-height:58px;font-size:19px}
+.mvother{display:flex;flex-direction:column;gap:6px;flex:1 0 100%}.mvother[hidden]{display:none}
+.mvg{display:flex;align-items:center;text-align:start;min-height:46px;padding:6px 12px;border-left:12px solid var(--gc);font-size:16px;line-height:1.2}
+.mvg:disabled{opacity:.35}
+.aq[hidden]{display:none}
+.aq{display:flex;flex-direction:column;gap:6px;margin:4px 0 10px}
+.an{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+
 dialog{border:0;border-radius:14px;padding:14px;width:min(560px,calc(100vw - 16px));max-height:calc(100vh - 24px);background:var(--bg);color:var(--ink)}
 dialog::backdrop{background:rgb(0 0 0/.5)}
 dialog h2{font:700 22px/1.1 "Barlow Condensed",sans-serif;margin:6px 0 6px}
@@ -132,6 +141,13 @@ input[type=color]{width:42px;height:42px;padding:2px;border:2px solid var(--line
 .pc{border-left:6px solid var(--gc);padding-left:6px}
 .prow{display:flex;width:100%;gap:10px;align-items:center;text-align:start;border-width:1px;margin:4px 0;font-weight:500}
 .prow b{font-size:18px}
+.prw{display:flex;gap:6px;align-items:stretch}.prw .prow{flex:1}
+.px{flex:none;width:48px;margin:4px 0;padding:0;border-width:1px;font-size:18px;color:var(--mute)}
+.prow.pdone{background:light-dark(#e6f4ea,#1f3326);border-color:#2f8f5b}.prow.pdone b,.prow.pdone span:not(.pbox){text-decoration:line-through;opacity:.7}
+.prow.pdone .pbox{background:#2f8f5b;border-color:#2f8f5b;color:#fff;display:grid;place-items:center;font-weight:900}
+.pacts{display:flex;gap:16px;justify-content:flex-end;flex-wrap:wrap;margin:2px 0}
+.ppick{border:2px dashed var(--line);border-radius:12px;padding:4px 10px;margin:6px 0}
+.pstat{font-weight:700;font-size:18px;margin:4px 0}.pstat:empty{display:none}
 .pbox{width:22px;height:22px;border:2px solid var(--ink);border-radius:5px;flex:none}
 #printarea{display:none}
 @media print{
@@ -184,6 +200,8 @@ details>summary h2{display:flex;align-items:center;gap:8px}
 details>summary h2::before{content:'▸';font-size:18px}
 details[open]>summary h2::before{content:'▾'}
 details>summary small{font:500 15px Barlow,sans-serif;color:var(--mute)}
+.prevbtn{width:100%;min-height:44px;font-size:16px;font-weight:500;text-align:start;padding:6px 12px;margin:2px 0 8px}
+.prevbtn .linkish{float:right;text-decoration:underline;font-weight:700}
 </style>
 </head>
 <body>
@@ -202,18 +220,19 @@ details>summary small{font:500 15px Barlow,sans-serif;color:var(--mute)}
   <section id="gview" hidden>
     <div class="gtop"><b id="gtot">0 Tiere</b><button id="gplan" class="link">Umstellplan</button><button id="gadd" class="link">+ Tier</button><button id="gset" class="link">Gruppen &amp; Daten</button></div>
     <div id="glist"></div>
-    <div id="gbar" class="gbar" hidden><span id="gbarn"></span><select id="gto" aria-label="Zielgruppe"></select><button id="gmove" class="pri">Umstellen</button><button id="gmark">Vormerken</button><select id="gart" aria-label="Tierart setzen"></select><button id="gcancel" class="link">Abbrechen</button></div>
+    <div id="gbar" class="gbar" hidden><span id="gbarn"></span><button id="gmove" class="pri mvbig"></button><div id="gother" class="mvother" hidden></div><div class="gbrow"><button id="gmore" class="link">▸ andere Gruppe …</button><label class="gmk"><input type="checkbox" id="gplanck"> nur vormerken</label></div><div class="gbrow"><select id="gart" aria-label="Tierart setzen"></select><button id="gcancel" class="link">Abbrechen</button></div></div>
   </section>
   <div class="lhead"><b id="ocount">Offen</b><button id="selall" class="link" hidden>Alle auswählen</button><button id="selbtn" class="link">Mehrere löschen</button></div>
   <div id="list"></div>
   <div class="selbar" id="selbar"><button id="selcancel">Abbrechen</button><button id="seldel" disabled>Löschen</button></div>
   <button id="donebtn" class="link" aria-expanded="false">Erledigt anzeigen</button>
   <div id="donelist" hidden></div>
-  <p class="small">Notiz antippen zum Ändern oder Löschen. Erledigte Notizen werden nach 7 Tagen gelöscht. <span id="st"></span> <span class="ver" id="ver">Version 38</span></p>
+  <p class="small">Notiz antippen zum Ändern oder Löschen. Erledigte Notizen werden nach 7 Tagen gelöscht. <span id="st"></span> <span class="ver" id="ver">Version 39</span></p>
   <pre id="log" hidden></pre>
 </main>
 <dialog id="adlg"><form id="aform">
   <h2 id="atitle" tabindex="-1" autofocus>Tier</h2>
+  <div id="aq" class="aq"><button type="button" id="aqgo" class="pri mvbig"></button><button type="button" id="aqmore" class="link" style="align-self:flex-start">▸ andere Gruppe …</button><div id="aqother" class="mvother" hidden></div></div>
   <div class="frow"><label>Halsband-Nr.<input id="f-hb" inputmode="numeric" autocomplete="off"></label><label>Tränke-Gurt-Nr.<input id="f-tr" inputmode="numeric" autocomplete="off"></label></div>
   <label>Ohrmarke (ganze Nummer)<input id="f-om" inputmode="numeric" autocomplete="off" autocapitalize="characters"></label>
   <div class="frow"><label>Name<input id="f-name" autocomplete="off"></label><label>Geschlecht<select id="f-sex"><option value="w">weiblich</option><option value="m">männlich</option></select></label></div>
@@ -230,7 +249,9 @@ details>summary small{font:500 15px Barlow,sans-serif;color:var(--mute)}
 </form></dialog>
 <dialog id="pdlg">
   <h2>Umstellplan</h2>
-  <p class="hint">Tier antippen, sobald es umgestellt ist – dann wechselt es die Gruppe.</p>
+  <p class="hint">Tier antippen, sobald es umgestellt ist. Nochmal antippen macht es rückgängig. ✕ = bleibt doch hier.</p>
+  <p id="pstat" class="pstat"></p>
+  <button type="button" id="prev" class="prevbtn"></button>
   <div id="plist"></div>
   <div class="frow"><button type="button" id="pprint">Drucken</button><button type="button" id="pclear">Plan leeren</button></div>
   <button type="button" id="pclose" class="pri wide">Schließen</button>
@@ -559,17 +580,27 @@ function grender(){$('glist').style.paddingBottom='';
       const extra=[...Object.entries(mf).map(([k,c])=>c+' '+(c===1?artName(k):artPl(k))),m?m+' ♂':'',(z=>z?z+' Zwitter':'')(as.filter(a=>a.zw).length),(k=>k?k+' neu':'')(as.filter(isNew).length)].filter(Boolean).join(', ');
       h+=`<div class="grp" style="--gc:${esc(g.color)}"><button class="grow" data-g="${esc(g.id)}" aria-expanded="${open}"><span class="gname">${open?'▾':'▸'} ${esc(g.name)}</span>`+
         `<span class="gcnt${g.cap&&n>g.cap?' full':''}">${n}${g.cap?' / '+g.cap:''}${extra?` <small>(${extra})</small>`:''}</span></button>`;
-      if(open)h+=`<div class="glist"><div class="gtools"><button class="link" data-gsel="${esc(g.id)}">${gsel&&gselG===g.id?'Auswahl beenden':'Mehrere auswählen'}</button><button class="link" data-gadd="${esc(g.id)}">+ Tier</button></div>`+(n>1?shead():'')+
+      if(open)h+=`<div class="glist"><div class="gtools"><button class="link" data-gsel="${esc(g.id)}">${gsel?'Auswahl beenden':'Mehrere auswählen'}</button><button class="link" data-gadd="${esc(g.id)}">+ Tier</button></div>`+(n>1?shead():'')+
         (as.map(a=>arow(a,false)).join('')||'<p class="empty">Keine Tiere in dieser Gruppe.</p>')+'</div>';
       h+='</div>'}}
   $('glist').innerHTML=h;
-  $('gbar').hidden=!gsel;if(gsel)$('gbarn').textContent=gsel.size+(gsel.size===1?' Tier':' Tiere')+' ausgewählt – nach:';
+  $('gbar').hidden=!gsel;if(gsel){const n=gsel.size,t=grpOf(gTo)||{},pl=$('gplanck').checked;$('gbarn').textContent=n+(n===1?' Tier':' Tiere')+' ausgewählt';
+    $('gmove').textContent=(pl?'Vormerken → ':'→ ')+(t.name||'?')+(pl?'':' umstellen');$('gmove').disabled=!n;$('gmove').style.setProperty('--gc',t.color||'#888');
+    $('gmore').textContent=(gMore?'▾':'▸')+' andere Gruppe …';$('gother').hidden=!gMore;if(gMore){const gs=new Set(GD.animals.filter(a=>gsel.has(a.id)).map(a=>a.g));$('gother').innerHTML=mvBtns(gs.size===1?[...gs][0]:null)}
+    const ng=new Set(GD.animals.filter(a=>gsel.has(a.id)).map(a=>a.g)).size;if(ng>1)$('gbarn').textContent+=' (aus '+ng+' Gruppen)'}
 }
-$('glist').addEventListener('click',e=>{
+{let lpT=null,lpX=0,lpY=0;
+  $('glist').addEventListener('pointerdown',e=>{lpDone=0;const an=e.target.closest('.an');if(!an||gsel)return;lpX=e.clientX;lpY=e.clientY;clearTimeout(lpT);
+    lpT=setTimeout(()=>{const a=GD.animals.find(x=>x.id===an.dataset.a);if(!a)return;startSel(a.g,a.id);lpDone=1;try{navigator.vibrate&&navigator.vibrate(30)}catch(x){}grender()},500)});
+  const stop=()=>clearTimeout(lpT);$('glist').addEventListener('pointerup',stop);$('glist').addEventListener('pointercancel',stop);
+  $('glist').addEventListener('pointermove',e=>{if(Math.abs(e.clientX-lpX)+Math.abs(e.clientY-lpY)>12)stop()});
+  $('glist').addEventListener('contextmenu',e=>{if(e.target.closest('.an'))e.preventDefault()})}
+let lpDone=0;
+$('glist').addEventListener('click',e=>{if(lpDone){lpDone=0;return}
   const sb=e.target.closest('[data-sort]');if(sb){const k=sb.dataset.sort;if(gsort===k)gdir=-gdir;else{gsort=k;gdir=k==='age'?-1:1}
     try{localStorage.setItem('stallnotizen.sort',gsort+':'+gdir)}catch(x){}grender();return}
-  const gr=e.target.closest('.grow');if(gr){const id=gr.dataset.g;if(gopen.has(id)){gopen.delete(id);if(gselG===id)gsel=null}else{gopen.add(id);grender();const h=document.querySelector('.grow[data-g="'+CSS.escape(id)+'"]');if(h)requestAnimationFrame(()=>{const gl=$('glist'),top=h.getBoundingClientRect().top+scrollY-6,need=top+innerHeight-document.documentElement.scrollHeight;gl.style.paddingBottom=need>0?need+'px':'';window.scrollTo({top,behavior:'smooth'})});return}grender();return}
-  const gs=e.target.closest('[data-gsel]');if(gs){if(gsel&&gselG===gs.dataset.gsel)gsel=null;else{gsel=new Set();gselG=gs.dataset.gsel;$('gto').innerHTML=gopts();$('gto').value=nextGroup(gselG);$('gart').innerHTML=artOpts('Tierart setzen …')}grender();return}
+  const gr=e.target.closest('.grow');if(gr){const id=gr.dataset.g;if(gopen.has(id)){gopen.delete(id)}else{gopen.add(id);grender();const h=document.querySelector('.grow[data-g="'+CSS.escape(id)+'"]');if(h)requestAnimationFrame(()=>{const gl=$('glist'),top=h.getBoundingClientRect().top+scrollY-6,need=top+innerHeight-document.documentElement.scrollHeight;gl.style.paddingBottom=need>0?need+'px':'';window.scrollTo({top,behavior:'smooth'})});return}grender();return}
+  const gs=e.target.closest('[data-gsel]');if(gs){if(gsel)gsel=null;else startSel(gs.dataset.gsel);grender();return}
   const ga=e.target.closest('[data-gadd]');if(ga){openAnimal(null,ga.dataset.gadd);return}
   const an=e.target.closest('.an');if(!an)return;const id=an.dataset.a;
   if(gsel){gsel.has(id)?gsel.delete(id):gsel.add(id);grender();return}
@@ -586,13 +617,18 @@ function markMoved(a,from){if(from&&from!==a.g){a.mvAt=Date.now();a.mvFrom=from}
 const mvSnap=a=>[a.mvAt,a.mvFrom],mvBack=(a,s)=>{if(s[0]){a.mvAt=s[0];a.mvFrom=s[1]}else{delete a.mvAt;delete a.mvFrom}};
 const agoTxt=t=>{const d=Math.floor((new Date().setHours(0,0,0,0)-new Date(t).setHours(0,0,0,0))/864e5);return d<=0?'heute':d===1?'gestern':'vor '+d+' Tagen'};
 const isNew=a=>!!(a.mvAt&&neuTage>0&&Date.now()-a.mvAt<neuTage*864e5);
+let gTo=null,gMore=false;
+const mvBtns=(cur,to)=>GD.groups.map(g=>`<button type="button" class="mvg" data-to="${esc(g.id)}" style="--gc:${esc(g.color)}"${g.id===cur?' disabled':''}>${esc(g.name)}${g.id===cur?' (hier)':''}</button>`).join('');
+function startSel(gid,first){gsel=new Set(first?[first]:[]);gselG=gid;gTo=nextGroup(gid);gMore=false;$('gplanck').checked=false;$('gart').innerHTML=artOpts('Tierart setzen …')}
 function nextGroup(id){const i=GD.groups.findIndex(g=>g.id===id),G=GD.groups;if(i<0||G.length<2)return id;return (i<G.length-1?G[i+1]:G[i-1]).id}
-function moveSel(plan){const to=$('gto').value,g=grpOf(to);if(!gsel||!gsel.size||!g)return;
+function moveSel(to){const plan=$('gplanck').checked,g=grpOf(to);if(!gsel||!gsel.size||!g)return;
   const as=GD.animals.filter(a=>gsel.has(a.id)),prev=as.map(a=>[a,a.g,a.plan]);
   const prevArt=as.map(a=>a.art),prevMv=as.map(mvSnap);as.forEach(a=>{if(plan)a.plan=a.g===to?null:to;else{const f=a.g;a.g=to;a.plan=null;promote(a,g);markMoved(a,f)}});gsel=null;if(rub==='grp')T.value='';gsave();grender();
   toast(as.length+(as.length===1?' Tier':' Tiere')+(plan?' vorgemerkt → ':' umgestellt → ')+g.name,()=>{prev.forEach(([a,og,op],i)=>{a.g=og;a.plan=op;if(prevArt[i])a.art=prevArt[i];else delete a.art;mvBack(a,prevMv[i])});gsave()})}
-$('gmove').addEventListener('click',()=>moveSel(false));
-$('gmark').addEventListener('click',()=>moveSel(true));
+$('gmove').addEventListener('click',()=>moveSel(gTo));
+$('gother').addEventListener('click',e=>{const b=e.target.closest('[data-to]');if(b&&!b.disabled)moveSel(b.dataset.to)});
+$('gmore').addEventListener('click',()=>{gMore=!gMore;grender()});
+$('gplanck').addEventListener('change',()=>grender());
 $('gcancel').addEventListener('click',()=>{gsel=null;grender()});
 $('gart').addEventListener('change',e=>{const k=e.target.value;e.target.value='';if(!k||!gsel||!gsel.size)return;
   const as=GD.animals.filter(a=>gsel.has(a.id)),prev=as.map(a=>[a,a.art]);as.forEach(a=>a.art=k);gsel=null;gsave();grender();
@@ -608,8 +644,15 @@ function openAnimal(id,g){
   if(!a)F('om').value='AT';
   F('sex').value=a?(a.sex||'w'):'w';F('g').value=a?a.g:g;F('plan').value=a?(a.plan||''):'';
   F('msg').textContent='';F('del').hidden=!a;F('del').textContent='Tier entfernen (z. B. verkauft)';F('notes').hidden=false;
+  $('aq').hidden=!a;if(a){const t=grpOf(nextGroup(a.g))||{};$('aqgo').dataset.to=t.id||'';$('aqgo').textContent='→ '+(t.name||'?')+' umstellen';$('aqother').hidden=true;$('aqmore').textContent='▸ andere Gruppe …';$('aqother').innerHTML=mvBtns(a.g)}
   $('adlg').showModal();
 }
+function quickMove(to){const a=acur,g=grpOf(to);if(!a||!g||to===a.g)return;const before=JSON.parse(JSON.stringify(a));
+  F('g').value=to;if(F('plan').value===to)F('plan').value='';const r=saveAnimal();if(!r)return;promote(r,g);gsave();$('adlg').close();clearSearch();grender();
+  toast(mainId(r)+' umgestellt → '+g.name,()=>{for(const k of Object.keys(r))delete r[k];Object.assign(r,before);gsave()})}
+$('aqgo').addEventListener('click',()=>quickMove($('aqgo').dataset.to));
+$('aqmore').addEventListener('click',()=>{const h=$('aqother').hidden;$('aqother').hidden=!h;$('aqmore').textContent=(h?'▾':'▸')+' andere Gruppe …'});
+$('aqother').addEventListener('click',e=>{const b=e.target.closest('[data-to]');if(b&&!b.disabled)quickMove(b.dataset.to)});
 function readAnimal(){
   const v={hb:digits(F('hb').value),tr:digits(F('tr').value),om:(v=>/^AT$/i.test(v)?'':/^\d{9}$/.test(v)?'AT'+v:v.toUpperCase())(F('om').value.replace(/\s+/g,'').trim()),name:F('name').value.trim(),
     born:F('born').value,sex:F('sex').value,art:F('art').value||null,g:F('g').value,plan:F('plan').value||null,note:F('note').value.trim(),zw:F('zw').checked||null};
@@ -635,20 +678,41 @@ F('del').addEventListener('click',()=>{const a=acur;if(!a)return;
 $('gadd').addEventListener('click',()=>openAnimal(null));
 // --- Umstellplan ---
 function planTag(a){const t=grpOf(a.plan);return a.art&&t&&t.art&&a.art!==t.art?`<span class="atag art-${a.art}">${artName(a.art)}</span>`:''}
-function planMap(){const map=new Map();for(const a of GD.animals.filter(a=>a.plan&&grpOf(a.plan)).sort(SORTS.hb)){const k=a.g+'>'+a.plan;if(!map.has(k))map.set(k,[]);map.get(k).push(a)}return map}
-function prender(){let h='';
-  for(const [k,as] of planMap()){const [f,t]=k.split('>'),gf=grpOf(f)||{name:'?',color:'#999'},gt=grpOf(t);
-    h+=`<div class="pgrp"><div class="ph"><span class="pc" style="--gc:${esc(gf.color)}">${esc(gf.name)}</span> → <span class="pc" style="--gc:${esc(gt.color)}">${esc(gt.name)}</span> (${as.length})</div>`+
-      as.map(a=>`<button type="button" class="prow" data-p="${esc(a.id)}"><span class="pbox"></span><b class="${a.zw?'zw':''}">${mainHtml(a)}</b><span>${subHtml(a)}</span>${a.zw?'<span class="atag art-zw">Zwitter</span>':''}${planTag(a)}</button>`).join('')+'</div>'}
-  $('plist').innerHTML=h||'<p class="empty">Noch keine Tiere vorgemerkt. In einer Gruppe „Mehrere auswählen“, Tiere antippen und „Vormerken“ wählen – oder beim Tier „Umstellplan: vormerken nach“.</p>'}
-$('gplan').addEventListener('click',()=>{prender();$('pdlg').showModal()});
+let pRev=false;try{pRev=localStorage.getItem('stallnotizen.planrev')==='1'}catch(e){}
+let pDone=new Map(),pAddK=null;
+function planMap(){const map=new Map(),gi=id=>{const i=GD.groups.findIndex(g=>g.id===id);return i<0?99:i},d=pRev?-1:1,items=[];
+  for(const a of GD.animals)if(a.plan&&grpOf(a.plan)&&!pDone.has(a.id))items.push({a,k:a.g+'>'+a.plan,done:false});
+  for(const [id,r] of pDone){const a=GD.animals.find(x=>x.id===id);if(a)items.push({a,k:r.k,done:true})}
+  const kf=k=>k.split('>').map(gi);items.sort((x,y)=>{const [xf,xt]=kf(x.k),[yf,yt]=kf(y.k);return d*(xf-yf)||d*(xt-yt)||SORTS.hb(x.a,y.a)});
+  for(const it of items){if(!map.has(it.k))map.set(it.k,[]);map.get(it.k).push(it)}return map}
+function prender(){let h='';const G=GD.groups,map=planMap();let tot=0,dn=0;
+  $('prev').innerHTML=G.length?`Reihenfolge: <b>${esc((pRev?G[G.length-1]:G[0]).name)}</b> zuerst <span class="linkish">⇅ umdrehen</span>`:'';
+  for(const [k,its] of map){const [f,t]=k.split('>'),gf=grpOf(f)||{name:'?',color:'#999'},gt=grpOf(t)||{name:'?',color:'#999'},open=its.filter(x=>!x.done).length;tot+=its.length;dn+=its.length-open;
+    h+=`<div class="pgrp"><div class="ph"><span class="pc" style="--gc:${esc(gf.color)}">${esc(gf.name)}</span> → <span class="pc" style="--gc:${esc(gt.color)}">${esc(gt.name)}</span> (${its.length-open}/${its.length})</div>`+
+      its.map(({a,done})=>`<div class="prw"><button type="button" class="prow${done?' pdone':''}" data-p="${esc(a.id)}" data-k="${esc(k)}"><span class="pbox">${done?'✓':''}</span><b class="${a.zw?'zw':''}">${mainHtml(a)}</b><span>${subHtml(a)}</span>${a.zw?'<span class="atag art-zw">Zwitter</span>':''}${done?'':planTag(a)}</button>`+
+        (done?'':`<button type="button" class="px" data-px="${esc(a.id)}" aria-label="nicht umstellen" title="nicht umstellen">✕</button>`)+'</div>').join('')+
+      `<div class="pacts">${open>1?`<button type="button" class="link" data-pall="${esc(k)}">alle erledigt</button>`:''}<button type="button" class="link" data-padd="${esc(k)}">+ anderes Tier aus ${esc(gf.name)}</button></div>`;
+    if(pAddK===k){const cand=GD.animals.filter(a=>a.g===f&&!a.plan&&!pDone.has(a.id)).sort(SORTS.hb);
+      h+=`<div class="ppick">${cand.length?'<p class="hint">Tier antippen, das stattdessen mitkommt:</p>'+cand.map(a=>`<button type="button" class="prow" data-pa="${esc(a.id)}"><span>+</span><b class="${a.zw?'zw':''}">${mainHtml(a)}</b><span>${subHtml(a)}</span></button>`).join(''):'<p class="hint">Keine weiteren Tiere in dieser Gruppe.</p>'}</div>`}
+    h+='</div>'}
+  $('pstat').textContent=tot?dn+' von '+tot+' erledigt':'';
+  $('plist').innerHTML=h||'<p class="empty">Noch keine Tiere vorgemerkt. In einer Gruppe Tiere auswählen (lange drücken), „nur vormerken“ anhaken und die Gruppe antippen – oder beim Tier „Umstellplan: vormerken nach“.</p>'}
+function pTick(a,k){const og=a.g,op=a.plan,oa=a.art,om=mvSnap(a);pDone.set(a.id,{k,og,op,oa,om});a.g=a.plan;delete a.plan;promote(a,grpOf(a.g));markMoved(a,og)}
+$('gplan').addEventListener('click',()=>{pDone.clear();pAddK=null;prender();$('pdlg').showModal()});
 $('pclose').addEventListener('click',()=>$('pdlg').close());
-$('plist').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(!b)return;const a=GD.animals.find(x=>x.id===b.dataset.p);if(!a)return;
-  const og=a.g,op=a.plan,oa=a.art,om=mvSnap(a);a.g=a.plan;delete a.plan;promote(a,grpOf(a.g));markMoved(a,og);gsave();prender();grender();
-  toast(mainId(a)+' umgestellt → '+grpOf(a.g).name,()=>{a.g=og;a.plan=op;if(oa)a.art=oa;else delete a.art;mvBack(a,om);gsave();prender()})});
+$('pdlg').addEventListener('close',()=>{pDone.clear();pAddK=null});
+$('prev').addEventListener('click',()=>{pRev=!pRev;try{localStorage.setItem('stallnotizen.planrev',pRev?'1':'0')}catch(e){}prender()});
+$('plist').addEventListener('click',e=>{const find=id=>GD.animals.find(x=>x.id===id);
+  const px=e.target.closest('[data-px]');if(px){const a=find(px.dataset.px);if(!a)return;const op=a.plan;delete a.plan;gsave();prender();grender();toast(mainId(a)+' bleibt in '+grpOf(a.g).name,()=>{a.plan=op;gsave();prender()});return}
+  const pl=e.target.closest('[data-pall]');if(pl){for(const it of planMap().get(pl.dataset.pall)||[])if(!it.done)pTick(it.a,pl.dataset.pall);gsave();prender();grender();return}
+  const pd=e.target.closest('[data-padd]');if(pd){pAddK=pAddK===pd.dataset.padd?null:pd.dataset.padd;prender();return}
+  const pa=e.target.closest('[data-pa]');if(pa&&pAddK){const a=find(pa.dataset.pa);if(!a)return;a.plan=pAddK.split('>')[1];gsave();prender();grender();return}
+  const b=e.target.closest('[data-p]');if(!b)return;const a=find(b.dataset.p);if(!a)return;
+  const r=pDone.get(a.id);if(r){a.g=r.og;a.plan=r.op;if(r.oa)a.art=r.oa;else delete a.art;mvBack(a,r.om);pDone.delete(a.id)}else if(a.plan)pTick(a,b.dataset.k);
+  gsave();prender();grender()});
 $('pclear').addEventListener('click',()=>{const ps=GD.animals.filter(a=>a.plan).map(a=>[a,a.plan]);if(!ps.length)return;
   ps.forEach(([a])=>delete a.plan);gsave();prender();grender();toast('Umstellplan geleert',()=>{ps.forEach(([a,p])=>a.plan=p);gsave();prender()})});
-$('pprint').addEventListener('click',()=>{const map=planMap();if(!map.size)return;const d=new Date();
+$('pprint').addEventListener('click',()=>{const map=new Map([...planMap()].map(([k,v])=>[k,v.filter(x=>!x.done).map(x=>x.a)]).filter(([k,v])=>v.length));if(!map.size)return;const d=new Date();
   let h=`<h1>Umstellplan</h1><div class="pd">${d.toLocaleDateString('de-AT',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}</div>`;
   for(const [k,as] of map){const [f,t]=k.split('>'),gf=grpOf(f)||{name:'?'},gt=grpOf(t);
     h+=`<h2 style="--gc:${esc(gt.color)}">${esc(gf.name)} → ${esc(gt.name)}</h2>`+as.map(a=>`<div class="pl"><span class="bx"></span><b class="${a.zw?'zw':''}">${mainHtml(a)}</b><span>${subHtml(a)}</span>${a.zw?'<span class="atag art-zw">Zwitter</span>':''}${planTag(a)}</div>`).join('')}
