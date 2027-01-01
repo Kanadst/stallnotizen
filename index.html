@@ -159,6 +159,10 @@ input[type=color]{width:42px;height:42px;padding:2px;border:2px solid var(--line
 #f-calved{background:#7b3fb0;color:#fff;border-color:#7b3fb0}
 #f-calved[hidden]{display:none}
 #printarea .atag{font-size:16pt;border:2pt solid #000;color:#000;background:none!important}
+.tr{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--line);font-size:15px}
+.tr span{flex:1;min-width:0;overflow-wrap:anywhere}
+.tr small{color:var(--mute)}
+.tr button{min-height:38px;font-size:14px;padding:0 10px;border-width:1px;flex:none}
 </style>
 </head>
 <body>
@@ -184,7 +188,7 @@ input[type=color]{width:42px;height:42px;padding:2px;border:2px solid var(--line
   <div class="selbar" id="selbar"><button id="selcancel">Abbrechen</button><button id="seldel" disabled>Löschen</button></div>
   <button id="donebtn" class="link" aria-expanded="false">Erledigt anzeigen</button>
   <div id="donelist" hidden></div>
-  <p class="small">Notiz antippen zum Ändern oder Löschen. Erledigte Notizen werden nach 7 Tagen gelöscht. <span id="st"></span> <span class="ver" id="ver">Version 28</span></p>
+  <p class="small">Notiz antippen zum Ändern oder Löschen. Erledigte Notizen werden nach 7 Tagen gelöscht. <span id="st"></span> <span class="ver" id="ver">Version 29</span></p>
   <pre id="log" hidden></pre>
 </main>
 <dialog id="adlg"><form id="aform">
@@ -220,6 +224,12 @@ input[type=color]{width:42px;height:42px;padding:2px;border:2px solid var(--line
   <label>Gruppe für Tiere ohne Gruppenangabe<select id="igroup"></select></label>
   <button type="button" id="ibtn" class="wide">Einlesen</button>
   <p id="imsg" class="hint"></p>
+  <h2>Papierkorb</h2>
+  <p class="hint">Gelöschte Tiere und Notizen bleiben 30 Tage hier und lassen sich wiederherstellen.</p>
+  <div id="trlist"></div>
+  <h2>Wiederherstellungspunkte</h2>
+  <p class="hint">Die App merkt sich jeden Tag automatisch den Stand aller Tiere, Gruppen und Notizen (die letzten 7 Tage). Zurücksetzen holt diesen Stand zurück – der jetzige Stand wird vorher selbst als Punkt gemerkt.</p>
+  <div id="rplist"></div>
   <h2>Sicherung</h2>
   <p class="hint">Alle Tiere und Notizen als Datei sichern – z. B. vor einem Handywechsel. Die Daten bleiben sonst nur auf diesem Handy.</p>
   <div class="frow"><button type="button" id="bsave">Sicherung speichern</button><button type="button" id="bload">Sicherung laden</button></div>
@@ -291,6 +301,13 @@ const inRub=n=>(n.cat||'stall')===rub;
 const $=id=>document.getElementById(id),T=$('t');
 // ---- Speicherung direkt auf dem Handy ----
 const mode='local';
+// Papierkorb: Gelöschtes bleibt 30 Tage
+const TKEY='stallnotizen.papierkorb';let trash=[];
+try{trash=JSON.parse(localStorage.getItem(TKEY))||[]}catch(e){}
+trash=trash.filter(x=>x&&Date.now()-x.at<30*864e5);
+const tsave=()=>{try{localStorage.setItem(TKEY,JSON.stringify(trash))}catch(e){}};tsave();
+function trashAdd(kind,data){const e={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),kind,at:Date.now(),data};trash.unshift(e);tsave();return e}
+function trashDrop(e){trash=trash.filter(x=>x!==e&&x.id!==e.id);tsave()}
 const markChange=()=>{try{localStorage.setItem('stallnotizen.geaendert',Date.now())}catch(e){}if(window.bkCheck)bkCheck()};
 const saveLocal=()=>{try{localStorage.setItem(KEY,JSON.stringify(notes))}catch(e){status('Speichern fehlgeschlagen!')}markChange()};
 const put=()=>saveLocal(),del=()=>saveLocal();
@@ -357,8 +374,8 @@ $('selcancel').addEventListener('click',()=>{sel=null;render()});
 $('selall').addEventListener('click',()=>{const ids=notes.filter(n=>inRub(n)&&!n.done).map(n=>n.id);sel=sel.size===ids.length?new Set():new Set(ids);render()});
 $('seldel').addEventListener('click',()=>{
   const gone=notes.filter(n=>sel.has(n.id));if(!gone.length)return;
-  notes=notes.filter(n=>!sel.has(n.id));gone.forEach(del);sel=null;
-  toast(gone.length===1?'1 Notiz gelöscht':gone.length+' Notizen gelöscht',()=>{gone.forEach(n=>{notes.push(n);put(n)})});render();
+  notes=notes.filter(n=>!sel.has(n.id));gone.forEach(del);sel=null;const te=gone.map(n=>trashAdd('notiz',n));
+  toast(gone.length===1?'1 Notiz gelöscht':gone.length+' Notizen gelöscht',()=>{gone.forEach(n=>{notes.push(n);put(n)});te.forEach(trashDrop)});render();
 });
 function listClick(e){
   if(sel){const nt=e.target.closest('.note');if(!nt)return;const id=+nt.dataset.id;sel.has(id)?sel.delete(id):sel.add(id);render();return}
@@ -366,7 +383,7 @@ function listClick(e){
   const id=+b.closest('.note').dataset.id,n=notes.find(x=>x.id===id),x=b.dataset.x;if(!n)return;
   if(x==='open'){openId=openId===id?null:id;render();return}
   if(x==='toggle'){n.done=!n.done;n.doneAt=n.done?Date.now():undefined;put(n);toast(n.done?'Abgehakt':'Wieder offen',()=>{n.done=!n.done;n.doneAt=n.done?Date.now():undefined;put(n)})}
-  if(x==='del'){notes=notes.filter(y=>y!==n);del(n);toast('Gelöscht',()=>{notes.push(n);put(n)})}
+  if(x==='del'){notes=notes.filter(y=>y!==n);del(n);const te=trashAdd('notiz',n);toast('Gelöscht',()=>{notes.push(n);put(n);trashDrop(te)})}
   if(x==='edit'){editing=id;T.value=fixT(n.t);$('save').textContent='Änderung speichern';window.scrollTo({top:0});T.focus()}
   openId=null;render();
 }
@@ -577,8 +594,8 @@ F('calved').addEventListener('click',()=>{F('art').value='kuh';const a=saveAnima
 $('aform').addEventListener('submit',e=>e.preventDefault());
 F('del').addEventListener('click',()=>{const a=acur;if(!a)return;
   if(F('del').dataset.sure!=='1'){F('del').dataset.sure='1';F('del').textContent='Wirklich entfernen? Nochmal tippen';setTimeout(()=>{F('del').dataset.sure='';F('del').textContent='Tier entfernen (z. B. verkauft)'},4000);return}
-  F('del').dataset.sure='';const i=GD.animals.indexOf(a);GD.animals.splice(i,1);gsave();$('adlg').close();grender();
-  toast(mainId(a)+' entfernt',()=>{GD.animals.splice(i,0,a);gsave()})});
+  F('del').dataset.sure='';const i=GD.animals.indexOf(a);GD.animals.splice(i,1);const te=trashAdd('tier',a);gsave();$('adlg').close();grender();
+  toast(mainId(a)+' entfernt – liegt 30 Tage im Papierkorb',()=>{GD.animals.splice(i,0,a);trashDrop(te);gsave()})});
 ['stall','beh'].forEach(r=>F(r==='stall'?'nstall':'nbeh').addEventListener('click',()=>{const a=saveAnimal();if(!a)return;$('adlg').close();noteFor(r,noteLabel(a)+': ')}));
 $('gadd').addEventListener('click',()=>openAnimal(null));
 // --- Umstellplan ---
@@ -615,7 +632,7 @@ $('sgroups').addEventListener('click',e=>{const up=e.target.closest('[data-up]')
   if(rm&&!rm.disabled){GD.groups=GD.groups.filter(g=>g.id!==rm.dataset.rm);gsave();srender();grender()}});
 $('sadd').addEventListener('click',()=>{GD.groups.push({id:'g'+Date.now().toString(36),name:'Neue Gruppe',color:'#888888',cap:null});gsave();srender();grender();
   const ins=$('sgroups').querySelectorAll('input[data-k=name]');const last=ins[ins.length-1];if(last){last.focus();last.select()}});
-$('gset').addEventListener('click',()=>{srender();$('imsg').textContent='';$('bmsg').textContent='';$('sdlg').showModal()});
+$('gset').addEventListener('click',()=>{srender();trRender();rpRender();$('imsg').textContent='';$('bmsg').textContent='';$('sdlg').showModal()});
 $('sclose').addEventListener('click',()=>$('sdlg').close());
 // --- Tabelle (CSV) einlesen ---
 function parseDate(s){s=String(s||'').trim();let m;
@@ -694,6 +711,30 @@ bkCheck();
 // App wieder geöffnet (war mindestens 2 Minuten im Hintergrund): Gruppen zuklappen
 {let hiddenAt=0;document.addEventListener('visibilitychange',()=>{if(document.hidden){hiddenAt=Date.now();return}
   if(hiddenAt&&Date.now()-hiddenAt>=12e4&&!gsel&&!document.querySelector('dialog[open]')){gopen.clear();if(rub==='grp')grender()}})}
+// ---- Papierkorb anzeigen ----
+const fmtWhen=t=>{const d=new Date(t);return d.toLocaleDateString('de-AT',{weekday:'short',day:'2-digit',month:'2-digit'})+' '+pad(d.getHours())+':'+pad(d.getMinutes())};
+function trRender(){$('trlist').innerHTML=trash.length?trash.map(e=>{const d=e.data;
+  const what=e.kind==='tier'?'🐄 '+esc(mainId(d))+(d.name?' · '+esc(d.name):'')+' <small>('+esc((grpOf(d.g)||{}).name||'Gruppe fehlt')+')</small>':'📝 '+esc(String(d.t||'').slice(0,70))+(String(d.t||'').length>70?'…':'');
+  return `<div class="tr"><span>${what}<br><small>gelöscht ${esc(fmtWhen(e.at))}</small></span><button type="button" data-tr="${esc(e.id)}">Wiederherstellen</button></div>`}).join(''):'<p class="hint">Der Papierkorb ist leer.</p>'}
+$('trlist').addEventListener('click',ev=>{const b=ev.target.closest('[data-tr]');if(!b)return;const e=trash.find(x=>x.id===b.dataset.tr);if(!e)return;
+  if(e.kind==='tier'){const a=e.data;if(!grpOf(a.g))a.g=GD.groups[0].id;if(!GD.animals.some(x=>x.id===a.id))GD.animals.push(a);gsave();grender()}
+  else{const n=e.data;if(!notes.some(x=>x.id===n.id)){notes.push(n);put(n)}render()}
+  trashDrop(e);trRender();toast((e.kind==='tier'?mainId(e.data):'Notiz')+' wiederhergestellt',null)});
+// ---- Wiederherstellungspunkte: 1x pro Tag automatisch, die letzten 7 behalten ----
+const PKEY='stallnotizen.punkte';
+const pLoad=()=>{try{return JSON.parse(localStorage.getItem(PKEY))||[]}catch(e){return[]}};
+function pSave(list){list=list.slice(0,8);for(;;){try{localStorage.setItem(PKEY,JSON.stringify(list));return}catch(e){if(list.length<=1)return;list.pop()}}}
+function pAdd(why){const l=pLoad();l.unshift({at:Date.now(),why:why||'',notes:JSON.parse(JSON.stringify(notes)),tiere:JSON.parse(JSON.stringify(GD))});pSave(l)}
+function pDaily(){const l=pLoad(),day=new Date().toDateString();if(!(GD.animals.length||notes.length))return;
+  if(!l.some(p=>!p.why&&new Date(p.at).toDateString()===day)){pAdd('');const keep=pLoad();const auto=keep.filter(p=>!p.why).slice(0,7),manual=keep.filter(p=>p.why).slice(0,1);pSave([...auto,...manual].sort((a,b)=>b.at-a.at))}}
+function rpRender(){const l=pLoad();$('rplist').innerHTML=l.length?l.map((p,i)=>`<div class="tr"><span><b>${esc(fmtWhen(p.at))}</b>${p.why?' <small>('+esc(p.why)+')</small>':''}<br><small>${(p.tiere&&p.tiere.animals||[]).length} Tiere, ${(p.notes||[]).length} Notizen</small></span><button type="button" data-rp="${i}">Zurücksetzen</button></div>`).join(''):'<p class="hint">Noch kein Punkt vorhanden – der erste wird heute automatisch angelegt.</p>'}
+$('rplist').addEventListener('click',ev=>{const b=ev.target.closest('[data-rp]');if(!b)return;
+  if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Wirklich? Nochmal tippen';setTimeout(()=>{b.dataset.sure='';b.textContent='Zurücksetzen'},4000);return}
+  const p=pLoad()[+b.dataset.rp];if(!p||!p.tiere)return;pAdd('vor dem Zurücksetzen');
+  notes=p.notes||[];GD=p.tiere;saveLocal();gsave();gopen.clear();gsel=null;render();srender();trRender();rpRender();
+  toast('Stand von '+fmtWhen(p.at)+' wiederhergestellt',null)});
+pDaily();
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)pDaily()});
 // Protokoll für die Fehlersuche: 3x auf die Versionsnummer tippen
 {let n=0,t=null;$('ver').addEventListener('click',()=>{n++;clearTimeout(t);t=setTimeout(()=>n=0,800);if(n>=3){n=0;const el=$('log');el.hidden=!el.hidden;el.textContent=LOG.join('\n')||'(noch leer)'}})}
 render();
