@@ -184,7 +184,7 @@ input[type=color]{width:42px;height:42px;padding:2px;border:2px solid var(--line
   <div class="selbar" id="selbar"><button id="selcancel">Abbrechen</button><button id="seldel" disabled>Löschen</button></div>
   <button id="donebtn" class="link" aria-expanded="false">Erledigt anzeigen</button>
   <div id="donelist" hidden></div>
-  <p class="small">Notiz antippen zum Ändern oder Löschen. Erledigte Notizen werden nach 7 Tagen gelöscht. <span id="st"></span> <span class="ver" id="ver">Version 24</span></p>
+  <p class="small">Notiz antippen zum Ändern oder Löschen. Erledigte Notizen werden nach 7 Tagen gelöscht. <span id="st"></span> <span class="ver" id="ver">Version 25</span></p>
   <pre id="log" hidden></pre>
 </main>
 <dialog id="adlg"><form id="aform">
@@ -526,10 +526,14 @@ $('glist').addEventListener('click',e=>{
   openAnimal(id);
 });
 // Vorausgewähltes Ziel: die nächste Gruppe in der Liste; bei der letzten (Milchkühe) die vorletzte (Trockensteher)
+// Tierart beim Umstellen: steigt mit der Zielgruppe (Kalb → Jungvieh → Kalbin), nie zurück.
+// Kuh nur über „Abgekalbt“ (oder wenn das Tier noch gar keine Tierart hat). Gemischte Gruppen ändern nichts.
+const ARANK={kalb:1,jv:2,kalbin:3,kuh:4};
+function promote(a,g){if(!g||!g.art)return;if(!a.art){a.art=g.art;return}if(g.art!=='kuh'&&ARANK[g.art]>ARANK[a.art])a.art=g.art}
 function nextGroup(id){const i=GD.groups.findIndex(g=>g.id===id),G=GD.groups;if(i<0||G.length<2)return id;return (i<G.length-1?G[i+1]:G[i-1]).id}
 function moveSel(plan){const to=$('gto').value,g=grpOf(to);if(!gsel||!gsel.size||!g)return;
   const as=GD.animals.filter(a=>gsel.has(a.id)),prev=as.map(a=>[a,a.g,a.plan]);
-  const prevArt=as.map(a=>a.art);as.forEach(a=>{if(plan)a.plan=a.g===to?null:to;else{a.g=to;a.plan=null;if(!a.art&&g.art)a.art=g.art}});gsel=null;gsave();grender();
+  const prevArt=as.map(a=>a.art);as.forEach(a=>{if(plan)a.plan=a.g===to?null:to;else{a.g=to;a.plan=null;promote(a,g)}});gsel=null;gsave();grender();
   toast(as.length+(as.length===1?' Tier':' Tiere')+(plan?' vorgemerkt → ':' umgestellt → ')+g.name,()=>{prev.forEach(([a,og,op],i)=>{a.g=og;a.plan=op;if(prevArt[i])a.art=prevArt[i];else delete a.art});gsave()})}
 $('gmove').addEventListener('click',()=>moveSel(false));
 $('gmark').addEventListener('click',()=>moveSel(true));
@@ -584,8 +588,8 @@ function prender(){let h='';
 $('gplan').addEventListener('click',()=>{prender();$('pdlg').showModal()});
 $('pclose').addEventListener('click',()=>$('pdlg').close());
 $('plist').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(!b)return;const a=GD.animals.find(x=>x.id===b.dataset.p);if(!a)return;
-  const og=a.g,op=a.plan;a.g=a.plan;delete a.plan;gsave();prender();grender();
-  toast(mainId(a)+' umgestellt → '+grpOf(a.g).name,()=>{a.g=og;a.plan=op;gsave();prender()})});
+  const og=a.g,op=a.plan,oa=a.art;a.g=a.plan;delete a.plan;promote(a,grpOf(a.g));gsave();prender();grender();
+  toast(mainId(a)+' umgestellt → '+grpOf(a.g).name,()=>{a.g=og;a.plan=op;if(oa)a.art=oa;else delete a.art;gsave();prender()})});
 $('pclear').addEventListener('click',()=>{const ps=GD.animals.filter(a=>a.plan).map(a=>[a,a.plan]);if(!ps.length)return;
   ps.forEach(([a])=>delete a.plan);gsave();prender();grender();toast('Umstellplan geleert',()=>{ps.forEach(([a,p])=>a.plan=p);gsave();prender()})});
 $('pprint').addEventListener('click',()=>{const map=planMap();if(!map.size)return;const d=new Date();
@@ -664,10 +668,10 @@ function gvoice(text){const t=fixT(text);
   if(!m){T.value=t;grender();return}
   const g=findGroup(m[2]),{found,miss}=findAnimals(m[1]);
   if(!g||!found.length){T.value=t;grender();toast(!g?'Gruppe nicht erkannt – bitte nochmal':'Tier nicht gefunden: '+(miss.join(', ')||m[1]),null);return}
-  const plan=/vormerk|umstellplan/i.test(t),prev=found.map(a=>[a,a.g,a.plan]);
-  found.forEach(a=>{if(plan)a.plan=a.g===g.id?null:g.id;else{a.g=g.id;delete a.plan}});
+  const plan=/vormerk|umstellplan/i.test(t),prev=found.map(a=>[a,a.g,a.plan,a.art]);
+  found.forEach(a=>{if(plan)a.plan=a.g===g.id?null:g.id;else{a.g=g.id;delete a.plan;promote(a,g)}});
   gsave();T.value='';gopen.add(g.id);grender();
-  toast(found.map(mainId).join(', ')+(plan?' vorgemerkt → ':' → ')+g.name+(miss.length?' (nicht gefunden: '+miss.join(', ')+')':''),()=>{prev.forEach(([a,og,op])=>{a.g=og;if(op)a.plan=op;else delete a.plan});gsave()})}
+  toast(found.map(mainId).join(', ')+(plan?' vorgemerkt → ':' → ')+g.name+(miss.length?' (nicht gefunden: '+miss.join(', ')+')':''),()=>{prev.forEach(([a,og,op,oa])=>{a.g=og;if(op)a.plan=op;else delete a.plan;if(oa)a.art=oa;else delete a.art});gsave()})}
 // Notiz zu einem Tier: in Stall oder Behandlungen wechseln, Tier-Nummer schon eingetragen
 function noteFor(r,prefix){rub=r;try{localStorage.setItem('stallnotizen.rubrik',r)}catch(e){}sel=null;openId=null;render();
   T.value=prefix;window.scrollTo({top:0});$('mh').textContent='Jetzt „Sprechen“ tippen oder weiterschreiben – das Tier ist schon eingetragen.'}
