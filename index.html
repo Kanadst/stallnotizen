@@ -260,7 +260,7 @@ details>summary small{font:500 15px Barlow,sans-serif;color:var(--mute)}
   <div class="selbar" id="selbar"><button id="selcancel">Abbrechen</button><button id="seldel" disabled>Löschen</button></div>
   <button id="donebtn" class="link" aria-expanded="false">Erledigt anzeigen</button>
   <div id="donelist" hidden></div>
-  <p class="small">Notiz antippen zum Ändern oder Löschen. Erledigte Notizen werden nach 7 Tagen gelöscht. <span id="st"></span> <span class="ver" id="ver">Version 44</span></p>
+  <p class="small">Notiz antippen zum Ändern oder Löschen. Erledigte Notizen werden nach 7 Tagen gelöscht. <span id="st"></span> <span class="ver" id="ver">Version 45</span></p>
   <pre id="log" hidden></pre>
 </main>
 <dialog id="adlg"><form id="aform">
@@ -577,9 +577,11 @@ function omHtml(a){const t=String(a.om||'').replace(/\s+/g,''),nd=digits(t).leng
   const from=nd>=9?nd-7:nd>=6?2:0,to=nd>=9?nd-3:nd>=6?6:nd;let h='',k=0,inb=false;
   for(const ch of t){const isd=/\d/.test(ch),key=isd&&k>=from&&k<to;if(key&&!inb){h+='<b class="om4">';inb=true}if(!key&&inb){h+='</b>';inb=false}h+=esc(ch);if(isd)k++}
   return '<span class="om">'+h+(inb?'</b>':'')+'</span>'}
+// Anzeige-Name ohne angehängte Nummer („Carla 59“ → „Carla“); gespeichert bleibt der volle Name
+const dname=a=>String(a.name||'').replace(/\s+\d+$/,'').trim()||String(a.name||'');
 const mainHtml=a=>(a.hb||a.tr)?esc(mainId(a)):a.om?omHtml(a):esc(a.name||'?');
-const subHtml=a=>[(a.hb||a.tr)&&a.om?omHtml(a):'',(a.hb||a.tr||a.om)&&a.name?esc(a.name):''].filter(Boolean).join(' · ');
-const subId=a=>[(a.hb||a.tr)?om4(a):'',(a.hb||a.tr||om4(a))?a.name:''].filter(Boolean).join(' · ');
+const subHtml=a=>[(a.hb||a.tr)&&a.om?omHtml(a):'',(a.hb||a.tr||a.om)&&a.name?esc(dname(a)):''].filter(Boolean).join(' · ');
+const subId=a=>[(a.hb||a.tr)?om4(a):'',(a.hb||a.tr||om4(a))?dname(a):''].filter(Boolean).join(' · ');
 const noteLabel=a=>a.hb?'Halsband '+a.hb+(om4(a)?' ('+om4(a)+')':''):a.tr?'Kalb '+a.tr+(om4(a)?' (Ohrmarke '+om4(a)+')':''):om4(a)?'Ohrmarke '+om4(a):(a.name||'');
 function ageDays(b){const [y,m,d]=b.split('-').map(Number),now=new Date();return Math.max(0,Math.round((new Date(now.getFullYear(),now.getMonth(),now.getDate())-new Date(y,m-1,d))/864e5))}
 const autoUnit=days=>days<60?'d':days<183?'w':days<730?'m':'y';
@@ -692,7 +694,7 @@ function openAnimal(id,g){
   const a=id?GD.animals.find(x=>x.id===id):null;acur=a;anew=!a;
   F('art').innerHTML=artOpts('– nicht festgelegt –');if(!a&&!g)g=(GD.groups.find(x=>norm(x.name).startsWith('kaelberbox'))||GD.groups[0]).id;
   F('art').value=a?(a.art||''):(grpOf(g)||{}).art||'';F('calved').hidden=!(a&&a.art==='kalbin');F('g').innerHTML=gopts();F('plan').innerHTML=gopts('– nicht vorgemerkt –');
-  $('atitle').textContent=a?mainId(a)+(a.name?' · '+a.name:''):'Neues Tier';
+  $('atitle').textContent=a?mainId(a)+(a.name?' · '+dname(a):''):'Neues Tier';
   for(const k of ['hb','tr','om','name','born','note'])F(k).value=a?(a[k]||''):'';F('zw').checked=!!(a&&a.zw);
   if(!a)F('om').value='AT';
   F('sex').value=a?(a.sex||'w'):'w';F('g').value=a?a.g:g;F('plan').value=a?(a.plan||''):'';
@@ -776,7 +778,7 @@ $('pprint').addEventListener('click',()=>{const map=new Map([...planMap()].map((
   for(const [k,as] of map){const [f,t]=k.split('>'),gf=grpOf(f)||{name:'?',color:'#999'},gt=grpOf(t)||{name:'?',color:'#999'};
     h+=`<div class="pb${as.length>(pQuer?6:10)?' long':''}"><table><thead><tr><th colspan="5" class="ph2"><div style="--gc:${esc(gf.color)}"><i>VON</i>${esc(gf.name)}</div><div style="--gc:${esc(gt.color)}"><i>NACH</i>${esc(gt.name)}<small>${as.length} ${as.length===1?'Tier':'Tiere'}</small></div></th></tr>`+
       `<tr><th>✓</th><th>Nr.</th><th>Ohrmarke</th><th>Name</th><th>Hinweis</th></tr></thead><tbody>`+
-      as.map(a=>`<tr><td class="c"><span class="bx"></span></td><td class="n${a.zw?' zw':''}">${a.hb?esc(a.hb):a.tr?'T '+esc(a.tr):'–'}</td><td class="o${a.zw?' zw':''}">${omHtml(a)||'–'}</td><td>${esc(a.name||'')}</td><td class="h">${hint(a)}</td></tr>`).join('')+'</tbody></table></div>'}
+      as.map(a=>`<tr><td class="c"><span class="bx"></span></td><td class="n${a.zw?' zw':''}">${a.hb?esc(a.hb):a.tr?'T '+esc(a.tr):'–'}</td><td class="o${a.zw?' zw':''}">${omHtml(a)||'–'}</td><td>${esc(a.name?dname(a):'')}</td><td class="h">${hint(a)}</td></tr>`).join('')+'</tbody></table></div>'}
   h+=`<div class="pf">Erledigt am: ____________________ &nbsp;&nbsp; von: ____________________</div>`;
   $('pagecss').textContent='@page{size:A4 '+(pQuer?'landscape':'portrait')+';margin:12mm 12mm 14mm}';const pa=$('printarea');pa.className=(pFarbe?'farbe':'')+(pQuer?' quer':'');pa.innerHTML=h;try{window.print()}catch(e){toast('Drucken ist hier nicht möglich',null)}});
 // --- Gruppenliste drucken ---
@@ -787,7 +789,7 @@ function printList(gs){const d=new Date(),all=gs.length>1;let tot=0;
   let b='';for(const g of gs){const as=GD.animals.filter(a=>a.g===g.id).sort(sorter(gsort,gdir));if(!as.length&&all)continue;tot+=as.length;
     b+=`<div class="pb${as.length>(pQuer?6:10)?' long':''}"><table><thead><tr><th colspan="7" class="ph2"><div style="--gc:${esc(g.color)}">${esc(g.name)}<small>${as.length} ${as.length===1?'Tier':'Tiere'}${g.cap?' · '+g.cap+' Liegeplätze':''}</small></div></th></tr>`+
     `<tr><th>✓</th><th>Nr.</th><th>Ohrmarke</th><th>Name</th><th>Alter</th><th>Geboren</th><th>Hinweis</th></tr></thead><tbody>`+
-    (as.map(a=>`<tr><td class="c"><span class="bx"></span></td><td class="n${a.zw?' zw':''}">${a.hb?esc(a.hb):a.tr?'T '+esc(a.tr):'–'}</td><td class="o${a.zw?' zw':''}">${omHtml(a)||'–'}</td><td>${esc(a.name||'')}</td><td class="o">${a.born?esc(age(a.born,groupUnit(g))):''}</td><td class="o">${a.born?esc(a.born.slice(8,10)+'.'+a.born.slice(5,7)+'.'+a.born.slice(0,4)):''}</td><td class="h">${hint(a)}</td></tr>`).join('')||'<tr><td colspan="7">Keine Tiere.</td></tr>')+'</tbody></table></div>'}
+    (as.map(a=>`<tr><td class="c"><span class="bx"></span></td><td class="n${a.zw?' zw':''}">${a.hb?esc(a.hb):a.tr?'T '+esc(a.tr):'–'}</td><td class="o${a.zw?' zw':''}">${omHtml(a)||'–'}</td><td>${esc(a.name?dname(a):'')}</td><td class="o">${a.born?esc(age(a.born,groupUnit(g))):''}</td><td class="o">${a.born?esc(a.born.slice(8,10)+'.'+a.born.slice(5,7)+'.'+a.born.slice(0,4)):''}</td><td class="h">${hint(a)}</td></tr>`).join('')||'<tr><td colspan="7">Keine Tiere.</td></tr>')+'</tbody></table></div>'}
   const h=`<h1>${all?'Herde – alle Gruppen':esc(gs[0].name)}</h1><div class="pd">${d.toLocaleDateString('de-AT',{weekday:'long',day:'numeric',month:'long',year:'numeric'})} · Gesamt: <b>${tot} ${tot===1?'Tier':'Tiere'}</b> · sortiert nach ${esc(SNAME[gsort]||'Alter')}</div>`+b;
   $('pagecss').textContent='@page{size:A4 '+(pQuer?'landscape':'portrait')+';margin:12mm 12mm 14mm}';const pa=$('printarea');pa.className=(pFarbe?'farbe':'')+(pQuer?' quer':'');pa.innerHTML=h;$('ldlg').close();
   try{window.print()}catch(e){toast('Drucken ist hier nicht möglich',null)}}
@@ -860,7 +862,7 @@ function findAnimals(t){const found=[],miss=[];const re=/(halsband|kuh|kalbin|ka
     const order=/ohrmarke|^om$/.test(kw)?['om']:/^kalb$|traenke/.test(kw)?['tr','om','hb']:/halsband|kuh|kalbin/.test(kw)?['hb','om']:n.length===4?['om','hb','tr']:['hb','tr','om'];
     let hit=null;for(const k of order){const c=GD.animals.filter(M[k](n));if(c.length===1){hit=c[0];break}if(c.length>1){hit='multi';break}}
     if(hit&&hit!=='multi'){if(!found.includes(hit))found.push(hit)}else miss.push(m[2])}
-  if(!found.length&&!miss.length){const w=norm(t).split(/[^a-z0-9]+/);for(const a of GD.animals)if(a.name&&w.includes(norm(a.name)))found.push(a)}
+  if(!found.length&&!miss.length){const w=norm(t).split(/[^a-z0-9]+/);for(const a of GD.animals)if(a.name&&(w.includes(norm(a.name))||w.includes(norm(dname(a)))))found.push(a)}
   return {found,miss}}
 function gvoice(text){const t=fixT(text);
   const m=/^(.*?)\b(?:zu|nach|in|ins|zur|zum)\b\s+(?:den|die|der|das|dem)?\s*(.+)$/i.exec(t);
@@ -879,7 +881,7 @@ T.addEventListener('input',()=>{if(rub==='grp')grender()});
 function clearSearch(){if(rub==='grp'&&T.value.trim()&&!listening){T.value='';grender()}}
 // Getippter Umstell-Befehl: „24 31 zu Kalbinnen“ + Enter
 T.addEventListener('keydown',e=>{if(rub!=='grp'||e.key!=='Enter'||e.shiftKey||listening)return;e.preventDefault();const v=T.value.trim();
-  if(/\b(zu|nach|zur|zum|ins)\b/i.test(v)&&/\d/.test(v))gvoice(v);T.blur()});
+  if(/\b(zu|nach|zur|zum|ins)\b/i.test(v))gvoice(v);T.blur()});
 $('tclear').addEventListener('click',()=>{T.value='';grender();T.blur()});
 // Erinnerung: geändert seit der letzten Sicherung und diese älter als 7 Tage
 const lsNum=k=>{try{return +localStorage.getItem(k)||0}catch(e){return 0}};
