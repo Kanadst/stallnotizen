@@ -163,6 +163,7 @@ input[type=color]{width:42px;height:42px;padding:2px;border:2px solid var(--line
 .tr span{flex:1;min-width:0;overflow-wrap:anywhere}
 .tr small{color:var(--mute)}
 .tr button{min-height:38px;font-size:14px;padding:0 10px;border-width:1px;flex:none}
+dialog h2:focus{outline:none}
 </style>
 </head>
 <body>
@@ -188,11 +189,11 @@ input[type=color]{width:42px;height:42px;padding:2px;border:2px solid var(--line
   <div class="selbar" id="selbar"><button id="selcancel">Abbrechen</button><button id="seldel" disabled>Löschen</button></div>
   <button id="donebtn" class="link" aria-expanded="false">Erledigt anzeigen</button>
   <div id="donelist" hidden></div>
-  <p class="small">Notiz antippen zum Ändern oder Löschen. Erledigte Notizen werden nach 7 Tagen gelöscht. <span id="st"></span> <span class="ver" id="ver">Version 29</span></p>
+  <p class="small">Notiz antippen zum Ändern oder Löschen. Erledigte Notizen werden nach 7 Tagen gelöscht. <span id="st"></span> <span class="ver" id="ver">Version 30</span></p>
   <pre id="log" hidden></pre>
 </main>
 <dialog id="adlg"><form id="aform">
-  <h2 id="atitle">Tier</h2>
+  <h2 id="atitle" tabindex="-1" autofocus>Tier</h2>
   <div class="frow"><label>Halsband-Nr.<input id="f-hb" inputmode="numeric" autocomplete="off"></label><label>Tränke-Gurt-Nr.<input id="f-tr" inputmode="numeric" autocomplete="off"></label></div>
   <label>Ohrmarke (ganze Nummer)<input id="f-om" inputmode="numeric" autocomplete="off" autocapitalize="characters"></label>
   <div class="frow"><label>Name<input id="f-name" autocomplete="off"></label><label>Geschlecht<select id="f-sex"><option value="w">weiblich</option><option value="m">männlich</option></select></label></div>
@@ -214,7 +215,7 @@ input[type=color]{width:42px;height:42px;padding:2px;border:2px solid var(--line
   <button type="button" id="pclose" class="pri wide">Schließen</button>
 </dialog>
 <dialog id="sdlg">
-  <h2>Gruppen</h2>
+  <h2 tabindex="-1" autofocus>Gruppen</h2>
   <p class="hint">Farbe, Name, Liegeplätze (bei Strohflächen leer lassen) und welche Tierart dort normal ist – Tiere einer anderen Tierart werden markiert. Gruppen mit Tieren können nicht entfernt werden.</p>
   <div id="sgroups"></div>
   <button type="button" id="sadd" class="link">+ Gruppe hinzufügen</button>
