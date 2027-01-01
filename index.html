@@ -173,6 +173,10 @@ dialog h2:focus{outline:none}
 .an.isnew{background:light-dark(#e6f4ea,#1f3326);box-shadow:inset 4px 0 0 #2f8f5b}
 .nmv{font-size:11px;font-weight:800;background:#2f8f5b;color:#fff;border-radius:6px;padding:1px 5px;letter-spacing:.05em}
 .mvinfo{flex-basis:100%;font-size:13px;color:#2f8f5b;font-weight:600;margin-top:-2px}
+.twrap{position:relative}
+#tclear{position:absolute;top:6px;right:6px;min-height:36px;width:36px;padding:0;border-radius:50%;border-width:1px;font-size:16px;color:var(--mute)}
+#tclear[hidden]{display:none}
+body.vgrp textarea{padding-right:46px}
 </style>
 </head>
 <body>
@@ -184,7 +188,7 @@ dialog h2:focus{outline:none}
     <label for="t" class="sr" style="position:absolute;left:-9999px">Notiz</label>
     <button id="mic" hidden aria-label="Sprechen"><svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path fill="currentColor" d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.9V21h2v-3.1A7 7 0 0 0 19 11z"/></svg><span id="ml">Sprechen</span></button>
     <p id="mh" class="mh">Nach einer kurzen Sprechpause wird automatisch gespeichert.</p>
-    <textarea id="t" placeholder="Oder hier schreiben …"></textarea>
+    <div class="twrap"><textarea id="t" placeholder="Oder hier schreiben …"></textarea><button type="button" id="tclear" aria-label="Suche löschen" hidden>✕</button></div>
     <button id="save">Speichern</button>
   </section>
   <div id="bkhint" hidden><span id="bktext">Sicherung empfohlen</span><button id="bknow" class="pri">Jetzt sichern</button><button id="bklater" class="link">Später</button></div>
@@ -198,7 +202,7 @@ dialog h2:focus{outline:none}
   <div class="selbar" id="selbar"><button id="selcancel">Abbrechen</button><button id="seldel" disabled>Löschen</button></div>
   <button id="donebtn" class="link" aria-expanded="false">Erledigt anzeigen</button>
   <div id="donelist" hidden></div>
-  <p class="small">Notiz antippen zum Ändern oder Löschen. Erledigte Notizen werden nach 7 Tagen gelöscht. <span id="st"></span> <span class="ver" id="ver">Version 34</span></p>
+  <p class="small">Notiz antippen zum Ändern oder Löschen. Erledigte Notizen werden nach 7 Tagen gelöscht. <span id="st"></span> <span class="ver" id="ver">Version 35</span></p>
   <pre id="log" hidden></pre>
 </main>
 <dialog id="adlg"><form id="aform">
@@ -345,6 +349,7 @@ function noteHtml(list,picking){
   return html;
 }
 function render(){
+  if(rub!=='grp')$('tclear').hidden=true;
   document.body.classList.toggle('beh',rub==='beh');document.body.classList.toggle('vgrp',rub==='grp');
   $('r-grp').setAttribute('aria-pressed',rub==='grp');$('r-grp').textContent='Gruppen ('+GD.animals.length+')';$('gview').hidden=rub!=='grp';
   const openOf=r=>notes.filter(n=>!n.done&&(n.cat||'stall')===r).length;
@@ -535,6 +540,7 @@ function arow(a,showG){const g=grpOf(a.g),p=a.plan&&grpOf(a.plan),on=gsel&&gsel.
   (a.art&&(misfit(a)||showG)?`<span class="atag art-${a.art}">${artName(a.art)}</span>`:'')+(isNew(a)?`<span class="mvinfo">von ${esc((grpOf(a.mvFrom)||{}).name||'?')} · ${esc(agoTxt(a.mvAt))}</span>`:'')+(showG&&g?`<span class="gtag" style="--gc:${esc(g.color)}">${esc(g.name)}</span>`:'')+(p?`<span class="plan">→ ${esc(p.name)}</span>`:'')+'</div>'}
 function grender(){
   const q=T.value.trim().toLowerCase(),tot=GD.animals.length,np=GD.animals.filter(a=>a.plan).length;
+  $('tclear').hidden=!T.value.trim();
   $('gtot').textContent=tot+(tot===1?' Tier':' Tiere');
   $('gplan').textContent='Umstellplan'+(np?' ('+np+')':'');
   let h='';
@@ -576,7 +582,7 @@ const isNew=a=>!!(a.mvAt&&neuTage>0&&Date.now()-a.mvAt<neuTage*864e5);
 function nextGroup(id){const i=GD.groups.findIndex(g=>g.id===id),G=GD.groups;if(i<0||G.length<2)return id;return (i<G.length-1?G[i+1]:G[i-1]).id}
 function moveSel(plan){const to=$('gto').value,g=grpOf(to);if(!gsel||!gsel.size||!g)return;
   const as=GD.animals.filter(a=>gsel.has(a.id)),prev=as.map(a=>[a,a.g,a.plan]);
-  const prevArt=as.map(a=>a.art),prevMv=as.map(mvSnap);as.forEach(a=>{if(plan)a.plan=a.g===to?null:to;else{const f=a.g;a.g=to;a.plan=null;promote(a,g);markMoved(a,f)}});gsel=null;gsave();grender();
+  const prevArt=as.map(a=>a.art),prevMv=as.map(mvSnap);as.forEach(a=>{if(plan)a.plan=a.g===to?null:to;else{const f=a.g;a.g=to;a.plan=null;promote(a,g);markMoved(a,f)}});gsel=null;if(rub==='grp')T.value='';gsave();grender();
   toast(as.length+(as.length===1?' Tier':' Tiere')+(plan?' vorgemerkt → ':' umgestellt → ')+g.name,()=>{prev.forEach(([a,og,op],i)=>{a.g=og;a.plan=op;if(prevArt[i])a.art=prevArt[i];else delete a.art;mvBack(a,prevMv[i])});gsave()})}
 $('gmove').addEventListener('click',()=>moveSel(false));
 $('gmark').addEventListener('click',()=>moveSel(true));
@@ -608,15 +614,15 @@ function saveAnimal(){const v=readAnimal();if(!v)return null;
   let a=acur;if(!a){a={id:'a'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)};GD.animals.push(a)}
   const fromG=acur&&acur.g;Object.assign(a,v);if(fromG)markMoved(a,fromG);for(const k of Object.keys(a))if(a[k]===''||a[k]===null)delete a[k];
   gsave();acur=a;return a}
-F('save').addEventListener('click',()=>{const n=anew,a=saveAnimal();if(!a)return;$('adlg').close();gopen.add(a.g);grender();toast(n?'Tier angelegt':'Gespeichert',null)});
+F('save').addEventListener('click',()=>{const n=anew,a=saveAnimal();if(!a)return;$('adlg').close();clearSearch();gopen.add(a.g);grender();toast(n?'Tier angelegt':'Gespeichert',null)});
 F('cancel').addEventListener('click',()=>$('adlg').close());
 F('g').addEventListener('change',()=>{if(anew){F('art').value=(grpOf(F('g').value)||{}).art||'';F('calved').hidden=F('art').value!=='kalbin'}});
 F('art').addEventListener('change',()=>F('calved').hidden=F('art').value!=='kalbin');
-F('calved').addEventListener('click',()=>{F('art').value='kuh';const a=saveAnimal();if(!a)return;$('adlg').close();grender();toast(mainId(a)+' ist jetzt Kuh',()=>{a.art='kalbin';gsave()})});
+F('calved').addEventListener('click',()=>{F('art').value='kuh';const a=saveAnimal();if(!a)return;$('adlg').close();clearSearch();grender();toast(mainId(a)+' ist jetzt Kuh',()=>{a.art='kalbin';gsave()})});
 $('aform').addEventListener('submit',e=>e.preventDefault());
 F('del').addEventListener('click',()=>{const a=acur;if(!a)return;
   if(F('del').dataset.sure!=='1'){F('del').dataset.sure='1';F('del').textContent='Wirklich entfernen? Nochmal tippen';setTimeout(()=>{F('del').dataset.sure='';F('del').textContent='Tier entfernen (z. B. verkauft)'},4000);return}
-  F('del').dataset.sure='';const i=GD.animals.indexOf(a);GD.animals.splice(i,1);const te=trashAdd('tier',a);gsave();$('adlg').close();grender();
+  F('del').dataset.sure='';const i=GD.animals.indexOf(a);GD.animals.splice(i,1);const te=trashAdd('tier',a);gsave();$('adlg').close();clearSearch();grender();
   toast(mainId(a)+' entfernt – liegt 30 Tage im Papierkorb',()=>{GD.animals.splice(i,0,a);trashDrop(te);gsave()})});
 ['stall','beh'].forEach(r=>F(r==='stall'?'nstall':'nbeh').addEventListener('click',()=>{const a=saveAnimal();if(!a)return;$('adlg').close();noteFor(r,noteLabel(a)+': ')}));
 $('gadd').addEventListener('click',()=>openAnimal(null));
@@ -721,6 +727,9 @@ function gvoice(text){const t=fixT(text);
 function noteFor(r,prefix){rub=r;try{localStorage.setItem('stallnotizen.rubrik',r)}catch(e){}sel=null;openId=null;render();
   T.value=prefix;window.scrollTo({top:0});$('mh').textContent='Jetzt „Sprechen“ tippen oder weiterschreiben – das Tier ist schon eingetragen.'}
 T.addEventListener('input',()=>{if(rub==='grp')grender()});
+// Suche leeren: mit dem Kreuz, und automatisch nach einer Aktion mit einem gefundenen Tier
+function clearSearch(){if(rub==='grp'&&T.value.trim()&&!listening){T.value='';grender()}}
+$('tclear').addEventListener('click',()=>{T.value='';grender();T.blur()});
 // Erinnerung: geändert seit der letzten Sicherung und diese älter als 7 Tage
 const lsNum=k=>{try{return +localStorage.getItem(k)||0}catch(e){return 0}};
 window.bkCheck=function(){const last=lsNum('stallnotizen.gesichert'),ch=lsNum('stallnotizen.geaendert'),snooze=lsNum('stallnotizen.spaeter');
