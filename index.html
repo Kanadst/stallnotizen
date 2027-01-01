@@ -184,7 +184,7 @@ input[type=color]{width:42px;height:42px;padding:2px;border:2px solid var(--line
   <div class="selbar" id="selbar"><button id="selcancel">Abbrechen</button><button id="seldel" disabled>Löschen</button></div>
   <button id="donebtn" class="link" aria-expanded="false">Erledigt anzeigen</button>
   <div id="donelist" hidden></div>
-  <p class="small">Notiz antippen zum Ändern oder Löschen. Erledigte Notizen werden nach 7 Tagen gelöscht. <span id="st"></span> <span class="ver" id="ver">Version 27</span></p>
+  <p class="small">Notiz antippen zum Ändern oder Löschen. Erledigte Notizen werden nach 7 Tagen gelöscht. <span id="st"></span> <span class="ver" id="ver">Version 28</span></p>
   <pre id="log" hidden></pre>
 </main>
 <dialog id="adlg"><form id="aform">
@@ -691,6 +691,9 @@ window.bkCheck=function(){const last=lsNum('stallnotizen.gesichert'),ch=lsNum('s
 $('bknow').addEventListener('click',()=>{doBackup();toast('Sicherung gespeichert (Ordner „Downloads“)',null)});
 $('bklater').addEventListener('click',()=>{try{localStorage.setItem('stallnotizen.spaeter',Date.now()+864e5)}catch(e){}bkCheck()});
 bkCheck();
+// App wieder geöffnet (war mindestens 2 Minuten im Hintergrund): Gruppen zuklappen
+{let hiddenAt=0;document.addEventListener('visibilitychange',()=>{if(document.hidden){hiddenAt=Date.now();return}
+  if(hiddenAt&&Date.now()-hiddenAt>=12e4&&!gsel&&!document.querySelector('dialog[open]')){gopen.clear();if(rub==='grp')grender()}})}
 // Protokoll für die Fehlersuche: 3x auf die Versionsnummer tippen
 {let n=0,t=null;$('ver').addEventListener('click',()=>{n++;clearTimeout(t);t=setTimeout(()=>n=0,800);if(n>=3){n=0;const el=$('log');el.hidden=!el.hidden;el.textContent=LOG.join('\n')||'(noch leer)'}})}
 render();
