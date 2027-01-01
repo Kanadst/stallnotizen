@@ -147,18 +147,36 @@ input[type=color]{width:42px;height:42px;padding:2px;border:2px solid var(--line
 .prow.pdone .pbox{background:#2f8f5b;border-color:#2f8f5b;color:#fff;display:grid;place-items:center;font-weight:900}
 .pacts{display:flex;gap:16px;justify-content:flex-end;flex-wrap:wrap;margin:2px 0}
 .ppick{border:2px dashed var(--line);border-radius:12px;padding:4px 10px;margin:6px 0}
+.pfs{display:flex;gap:6px;align-items:center;font-weight:600;margin:10px 0 0}.pfs button{min-height:40px;font-size:15px;padding:0 14px;border-width:1px}.pfs{flex-wrap:wrap}.pfsep{width:10px}.pfs button.on{background:var(--ink);color:var(--bg)}
 .pstat{font-weight:700;font-size:18px;margin:4px 0}.pstat:empty{display:none}
 .pbox{width:22px;height:22px;border:2px solid var(--ink);border-radius:5px;flex:none}
 #printarea{display:none}
 @media print{
   body>*:not(#printarea){display:none!important}
-  #printarea{display:block;color:#000;background:#fff;font:600 22pt/1.3 Barlow,Arial,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-  #printarea h1{font-size:28pt;margin:0 0 4pt}
-  #printarea .pd{font-size:14pt;font-weight:500;margin-bottom:10pt}
-  #printarea h2{font-size:24pt;margin:16pt 0 6pt;padding:2pt 8pt;border-left:16pt solid var(--gc);break-after:avoid}
-  #printarea .pl{display:flex;gap:14pt;align-items:center;margin:6pt 0;break-inside:avoid}
-  #printarea .bx{width:22pt;height:22pt;border:2.5pt solid #000;flex:none}
-  #printarea .pl span{font-weight:500;font-size:18pt}
+  #printarea{display:block;color:#000;background:#fff;font:500 14pt/1.25 Barlow,Arial,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  #printarea h1{font-size:24pt;font-weight:800;margin:0}
+  #printarea .pd{font-size:12pt;margin:2pt 0 10pt;padding-bottom:6pt;border-bottom:2pt solid #000}
+  #printarea .pb{margin:0 0 10pt;break-inside:avoid}
+  #printarea .pb.long{break-inside:auto}
+  #printarea th.ph2{border:2pt solid #000;padding:4pt 8pt;background:#fff;text-transform:none;letter-spacing:0;text-align:left}
+  #printarea .ph2 div{display:flex;gap:8pt;align-items:baseline;font-size:17pt;font-weight:800;line-height:1.25}
+  #printarea .ph2 i{font-style:normal;font-size:12pt;font-weight:700;width:42pt;flex:none}
+  #printarea .ph2 small{font-size:12pt;font-weight:600;margin-left:auto;white-space:nowrap}
+  #printarea.farbe .ph2 div{border-left:10pt solid var(--gc);padding-left:6pt;margin:2pt 0}
+  #printarea table{width:100%;border-collapse:collapse;font-size:13pt}
+  #printarea thead{display:table-header-group}
+  #printarea th:not(.ph2){text-align:left;font-size:10pt;font-weight:700;text-transform:uppercase;letter-spacing:.04em;border:1pt solid #000;padding:2pt 6pt;background:#eee}
+  #printarea td{border:1pt solid #000;padding:3pt 6pt;vertical-align:middle}
+  #printarea tr{break-inside:avoid}
+  #printarea td.c{width:20pt}#printarea .bx{display:block;width:13pt;height:13pt;border:1.5pt solid #000}
+  #printarea td.n{font-weight:800;font-size:16pt;white-space:nowrap;width:1%}
+  #printarea td.o{white-space:nowrap;width:1%}
+  #printarea td.h{font-size:12pt;font-weight:700}
+  #printarea .pf{margin-top:14pt;font-size:13pt;break-inside:avoid;break-before:avoid}
+  #printarea.farbe .zw,#printarea.farbe .zw .om,#printarea.farbe .zw .om4,#printarea.farbe td.h .zwt{color:#d1342b!important}
+  #printarea:not(.farbe) .zw,#printarea:not(.farbe) .zw .om,#printarea:not(.farbe) .zw .om4{color:#000!important}
+  #printarea td.zw{text-decoration:underline;text-decoration-thickness:2pt}
+  #printarea.quer .ph2 div{font-size:16pt}
 }
 #undo{white-space:nowrap;flex:none}
 .om{font-weight:500;color:var(--mute);letter-spacing:.02em}
@@ -186,7 +204,7 @@ dialog h2:focus{outline:none}
 .zwl{display:flex!important;gap:10px;align-items:center;font-size:17px!important;color:var(--ink)!important;margin-top:10px!important;padding:8px;border:2px solid #d1342b;border-radius:10px}
 .zwl input{width:26px;height:26px;margin:0;accent-color:#d1342b;flex:none}
 .zwl span{flex:1;line-height:1.3}
-#printarea .zw{text-decoration:underline}
+
 .an.isnew{background:light-dark(#e6f4ea,#1f3326);box-shadow:inset 4px 0 0 #2f8f5b}
 .nmv{font-size:11px;font-weight:800;background:#2f8f5b;color:#fff;border-radius:6px;padding:1px 5px;letter-spacing:.05em}
 .mvinfo{flex-basis:100%;font-size:13px;color:#2f8f5b;font-weight:600;margin-top:-2px}
@@ -203,6 +221,7 @@ details>summary small{font:500 15px Barlow,sans-serif;color:var(--mute)}
 .prevbtn{width:100%;min-height:44px;font-size:16px;font-weight:500;text-align:start;padding:6px 12px;margin:2px 0 8px}
 .prevbtn .linkish{float:right;text-decoration:underline;font-weight:700}
 </style>
+<style id="pagecss">@page{size:A4 portrait;margin:12mm 12mm 14mm}</style>
 </head>
 <body>
 <header><h1>Stallbuch</h1>
@@ -227,7 +246,7 @@ details>summary small{font:500 15px Barlow,sans-serif;color:var(--mute)}
   <div class="selbar" id="selbar"><button id="selcancel">Abbrechen</button><button id="seldel" disabled>Löschen</button></div>
   <button id="donebtn" class="link" aria-expanded="false">Erledigt anzeigen</button>
   <div id="donelist" hidden></div>
-  <p class="small">Notiz antippen zum Ändern oder Löschen. Erledigte Notizen werden nach 7 Tagen gelöscht. <span id="st"></span> <span class="ver" id="ver">Version 39</span></p>
+  <p class="small">Notiz antippen zum Ändern oder Löschen. Erledigte Notizen werden nach 7 Tagen gelöscht. <span id="st"></span> <span class="ver" id="ver">Version 40</span></p>
   <pre id="log" hidden></pre>
 </main>
 <dialog id="adlg"><form id="aform">
@@ -253,6 +272,7 @@ details>summary small{font:500 15px Barlow,sans-serif;color:var(--mute)}
   <p id="pstat" class="pstat"></p>
   <button type="button" id="prev" class="prevbtn"></button>
   <div id="plist"></div>
+  <div id="pfs" class="pfs"></div>
   <div class="frow"><button type="button" id="pprint">Drucken</button><button type="button" id="pclear">Plan leeren</button></div>
   <button type="button" id="pclose" class="pri wide">Schließen</button>
 </dialog>
@@ -677,7 +697,8 @@ F('del').addEventListener('click',()=>{const a=acur;if(!a)return;
 ['stall','beh'].forEach(r=>F(r==='stall'?'nstall':'nbeh').addEventListener('click',()=>{const a=saveAnimal();if(!a)return;$('adlg').close();noteFor(r,noteLabel(a)+': ')}));
 $('gadd').addEventListener('click',()=>openAnimal(null));
 // --- Umstellplan ---
-function planTag(a){const t=grpOf(a.plan);return a.art&&t&&t.art&&a.art!==t.art?`<span class="atag art-${a.art}">${artName(a.art)}</span>`:''}
+const artOdd=(a,t)=>!!(a.art&&t&&t.art&&a.art!==t.art&&(ARANK[a.art]>ARANK[t.art]||t.art==='kuh'));
+function planTag(a){const t=grpOf(a.plan);return artOdd(a,t)?`<span class="atag art-${a.art}">${artName(a.art)}</span>`:''}
 let pRev=false;try{pRev=localStorage.getItem('stallnotizen.planrev')==='1'}catch(e){}
 let pDone=new Map(),pAddK=null;
 function planMap(){const map=new Map(),gi=id=>{const i=GD.groups.findIndex(g=>g.id===id);return i<0?99:i},d=pRev?-1:1,items=[];
@@ -698,7 +719,7 @@ function prender(){let h='';const G=GD.groups,map=planMap();let tot=0,dn=0;
   $('pstat').textContent=tot?dn+' von '+tot+' erledigt':'';
   $('plist').innerHTML=h||'<p class="empty">Noch keine Tiere vorgemerkt. In einer Gruppe Tiere auswählen (lange drücken), „nur vormerken“ anhaken und die Gruppe antippen – oder beim Tier „Umstellplan: vormerken nach“.</p>'}
 function pTick(a,k){const og=a.g,op=a.plan,oa=a.art,om=mvSnap(a);pDone.set(a.id,{k,og,op,oa,om});a.g=a.plan;delete a.plan;promote(a,grpOf(a.g));markMoved(a,og)}
-$('gplan').addEventListener('click',()=>{pDone.clear();pAddK=null;prender();$('pdlg').showModal()});
+$('gplan').addEventListener('click',()=>{pDone.clear();pAddK=null;pfRender();prender();$('pdlg').showModal()});
 $('pclose').addEventListener('click',()=>$('pdlg').close());
 $('pdlg').addEventListener('close',()=>{pDone.clear();pAddK=null});
 $('prev').addEventListener('click',()=>{pRev=!pRev;try{localStorage.setItem('stallnotizen.planrev',pRev?'1':'0')}catch(e){}prender()});
@@ -712,11 +733,18 @@ $('plist').addEventListener('click',e=>{const find=id=>GD.animals.find(x=>x.id==
   gsave();prender();grender()});
 $('pclear').addEventListener('click',()=>{const ps=GD.animals.filter(a=>a.plan).map(a=>[a,a.plan]);if(!ps.length)return;
   ps.forEach(([a])=>delete a.plan);gsave();prender();grender();toast('Umstellplan geleert',()=>{ps.forEach(([a,p])=>a.plan=p);gsave();prender()})});
+let pFarbe=false,pQuer=false;try{pFarbe=localStorage.getItem('stallnotizen.druckfarbe')==='1';pQuer=localStorage.getItem('stallnotizen.druckquer')==='1'}catch(e){}
+function pfRender(){$('pfs').innerHTML=`Druck: <button type="button" data-pf="0" class="${pFarbe?'':'on'}">Schwarz</button><button type="button" data-pf="1" class="${pFarbe?'on':''}">Farbe</button><span class="pfsep"></span><button type="button" data-pq="0" class="${pQuer?'':'on'}">Hoch</button><button type="button" data-pq="1" class="${pQuer?'on':''}">Quer</button>`}
+$('pfs').addEventListener('click',e=>{const q=e.target.closest('[data-pq]');if(q){pQuer=q.dataset.pq==='1';try{localStorage.setItem('stallnotizen.druckquer',pQuer?'1':'0')}catch(x){}pfRender();return}const b=e.target.closest('[data-pf]');if(!b)return;pFarbe=b.dataset.pf==='1';try{localStorage.setItem('stallnotizen.druckfarbe',pFarbe?'1':'0')}catch(x){}pfRender()});
 $('pprint').addEventListener('click',()=>{const map=new Map([...planMap()].map(([k,v])=>[k,v.filter(x=>!x.done).map(x=>x.a)]).filter(([k,v])=>v.length));if(!map.size)return;const d=new Date();
-  let h=`<h1>Umstellplan</h1><div class="pd">${d.toLocaleDateString('de-AT',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}</div>`;
-  for(const [k,as] of map){const [f,t]=k.split('>'),gf=grpOf(f)||{name:'?'},gt=grpOf(t);
-    h+=`<h2 style="--gc:${esc(gt.color)}">${esc(gf.name)} → ${esc(gt.name)}</h2>`+as.map(a=>`<div class="pl"><span class="bx"></span><b class="${a.zw?'zw':''}">${mainHtml(a)}</b><span>${subHtml(a)}</span>${a.zw?'<span class="atag art-zw">Zwitter</span>':''}${planTag(a)}</div>`).join('')}
-  $('printarea').innerHTML=h;try{window.print()}catch(e){toast('Drucken ist hier nicht möglich',null)}});
+  const tot=[...map.values()].reduce((n,v)=>n+v.length,0),hint=a=>{const t=grpOf(a.plan),h=[];if(a.zw)h.push('<span class="zwt">Zwitter</span>');if(artOdd(a,t))h.push('ist '+artName(a.art));if(a.sex==='m')h.push('männlich');return h.join(', ')};
+  let h=`<h1>Umstellplan</h1><div class="pd">${d.toLocaleDateString('de-AT',{weekday:'long',day:'numeric',month:'long',year:'numeric'})} · Gesamt: <b>${tot} ${tot===1?'Tier':'Tiere'}</b> in ${map.size} ${map.size===1?'Umstellung':'Umstellungen'}</div>`;
+  for(const [k,as] of map){const [f,t]=k.split('>'),gf=grpOf(f)||{name:'?',color:'#999'},gt=grpOf(t)||{name:'?',color:'#999'};
+    h+=`<div class="pb${as.length>(pQuer?6:10)?' long':''}"><table><thead><tr><th colspan="5" class="ph2"><div style="--gc:${esc(gf.color)}"><i>VON</i>${esc(gf.name)}</div><div style="--gc:${esc(gt.color)}"><i>NACH</i>${esc(gt.name)}<small>${as.length} ${as.length===1?'Tier':'Tiere'}</small></div></th></tr>`+
+      `<tr><th>✓</th><th>Halsband</th><th>Ohrmarke</th><th>Name</th><th>Hinweis</th></tr></thead><tbody>`+
+      as.map(a=>`<tr><td class="c"><span class="bx"></span></td><td class="n${a.zw?' zw':''}">${a.hb?esc(a.hb):a.tr?'T '+esc(a.tr):'–'}</td><td class="o${a.zw?' zw':''}">${omHtml(a)||'–'}</td><td>${esc(a.name||'')}</td><td class="h">${hint(a)}</td></tr>`).join('')+'</tbody></table></div>'}
+  h+=`<div class="pf">Erledigt am: ____________________ &nbsp;&nbsp; von: ____________________</div>`;
+  $('pagecss').textContent='@page{size:A4 '+(pQuer?'landscape':'portrait')+';margin:12mm 12mm 14mm}';const pa=$('printarea');pa.className=(pFarbe?'farbe':'')+(pQuer?' quer':'');pa.innerHTML=h;try{window.print()}catch(e){toast('Drucken ist hier nicht möglich',null)}});
 // --- Gruppen bearbeiten ---
 function srender(){$('sgroups').innerHTML=GD.groups.map((g,i)=>{const n=GD.animals.filter(a=>a.g===g.id).length;
   return `<div class="sg" data-g="${esc(g.id)}"><input type="color" value="${esc(g.color)}" data-k="color" aria-label="Farbe"><input value="${esc(g.name)}" data-k="name" aria-label="Name der Gruppe"><input type="number" min="0" inputmode="numeric" value="${g.cap??''}" data-k="cap" placeholder="Plätze" aria-label="Liegeplätze">`+
