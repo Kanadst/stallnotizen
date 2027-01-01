@@ -122,7 +122,15 @@ select{font:500 16px Barlow,sans-serif;min-height:40px;padding:4px 8px;border:2p
 .pbanner[hidden]{display:none}.pbanner span{margin-left:auto;font-weight:700;text-decoration:underline}
 .aq[hidden]{display:none}
 .aq{display:flex;flex-direction:column;gap:6px;margin:4px 0 10px}
-.an{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.an{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;flex-wrap:nowrap;gap:0 8px}
+.an>*{flex:none}.an>.asub{flex:0 0 auto;display:flex;flex-direction:column;justify-content:center;gap:2px;line-height:1.15}.an .l1{white-space:nowrap}.an>.awhen{margin-left:auto}
+.an.fit1 .asub{font-size:13px}.an.fit1 .asub .om{font-size:11px}.an.fit1 .asub .om .om4{font-size:15px}.an.fit1 .aid{font-size:17px}
+.an.fit2 .asub{font-size:12px}.an.fit2 .asub .om{font-size:10px}.an.fit2 .asub .om .om4{font-size:14px}.an.fit2 .aid{font-size:16px}.an.fit2 .aage{font-size:14px}
+.an.fit2 .atags>*{font-size:10px!important}.an.fit3>.asub{flex:1 1 0;min-width:0}.an.fit3 .l1{white-space:normal}.an.fit3 .atags{flex-wrap:wrap}
+.an>.awhen{order:9}
+.atags{display:flex;gap:3px;flex-wrap:nowrap;line-height:1.15}
+.atags>*{font-size:11px!important;padding:0 6px!important;border-radius:7px!important;white-space:nowrap}
+.an .asub .om{font-size:12px;letter-spacing:0}.an .asub .om .om4{font-size:17px;margin:0}.an .aid{min-width:0;white-space:nowrap}
 
 dialog{border:0;border-radius:14px;padding:14px;width:min(560px,calc(100vw - 16px));max-height:calc(100vh - 24px);background:var(--bg);color:var(--ink)}
 dialog::backdrop{background:rgb(0 0 0/.5)}
@@ -252,14 +260,14 @@ details>summary small{font:500 15px Barlow,sans-serif;color:var(--mute)}
   <div class="selbar" id="selbar"><button id="selcancel">Abbrechen</button><button id="seldel" disabled>Löschen</button></div>
   <button id="donebtn" class="link" aria-expanded="false">Erledigt anzeigen</button>
   <div id="donelist" hidden></div>
-  <p class="small">Notiz antippen zum Ändern oder Löschen. Erledigte Notizen werden nach 7 Tagen gelöscht. <span id="st"></span> <span class="ver" id="ver">Version 43</span></p>
+  <p class="small">Notiz antippen zum Ändern oder Löschen. Erledigte Notizen werden nach 7 Tagen gelöscht. <span id="st"></span> <span class="ver" id="ver">Version 44</span></p>
   <pre id="log" hidden></pre>
 </main>
 <dialog id="adlg"><form id="aform">
   <h2 id="atitle" tabindex="-1" autofocus>Tier</h2>
   <p id="amv" class="amv" hidden></p>
   <div id="aq" class="aq"><button type="button" id="aqgo" class="pri mvbig"></button><button type="button" id="aqmore" class="link" style="align-self:flex-start">▸ andere Gruppe …</button><div id="aqother" class="mvother" hidden></div></div>
-  <div class="frow"><label>Halsband-Nr.<input id="f-hb" inputmode="numeric" autocomplete="off"></label><label>Tränke-Gurt-Nr.<input id="f-tr" inputmode="numeric" autocomplete="off"></label></div>
+  <div class="frow"><label>Halsband- / Stall-Nr.<input id="f-hb" inputmode="numeric" autocomplete="off"></label><label>Tränke-Gurt-Nr.<input id="f-tr" inputmode="numeric" autocomplete="off"></label></div>
   <label>Ohrmarke (ganze Nummer)<input id="f-om" inputmode="numeric" autocomplete="off" autocapitalize="characters"></label>
   <div class="frow"><label>Name<input id="f-name" autocomplete="off"></label><label>Geschlecht<select id="f-sex"><option value="w">weiblich</option><option value="m">männlich</option></select></label></div>
   <div class="frow"><label>Tierart<select id="f-art"></select></label><label>Geburtsdatum<input id="f-born" type="date"></label></div>
@@ -562,7 +570,8 @@ const digits=s=>String(s??'').replace(/\D/g,'');
 // Ohrmarke: 9 Ziffern, wichtig sind die 3. bis 6. Ziffer
 const om4=a=>{const d=digits(a.om);return d.length>=9?d.slice(d.length-7,d.length-3):d.length>=6?d.slice(2,6):d};
 const grpOf=id=>GD.groups.find(g=>g.id===id);
-const mainId=a=>a.hb?'HB '+a.hb:a.tr?'KM '+a.tr:(om4(a)||a.name||'?');
+// HB nur bei echten Halsband-Nummern (bis 3 Stellen); 4-stellige Stall-Nummern ohne Kürzel
+const mainId=a=>a.hb?(String(a.hb).length>=4?String(a.hb):'HB '+a.hb):a.tr?'KM '+a.tr:(om4(a)||a.name||'?');
 // Lebensnummer anzeigen, die 4 wichtigen Ziffern (3.–6. der 9 Ziffern) groß und fett
 function omHtml(a){const t=String(a.om||'').replace(/\s+/g,''),nd=digits(t).length;if(!t)return'';
   const from=nd>=9?nd-7:nd>=6?2:0,to=nd>=9?nd-3:nd>=6?6:nd;let h='',k=0,inb=false;
@@ -595,11 +604,17 @@ const SORTS={hb:sorter('hb',1)};
 const SCOLS=[['hb','Nr.'],['om','Ohrmarke'],['name','Name'],['sex','♀/♂'],['age','Alter']];
 const shead=()=>'<div class="shead">'+SCOLS.map(([k,l])=>`<button type="button" class="sbtn${gsort===k?' on':''}" data-sort="${k}">${l}${gsort===k?(gdir>0?' ▲':' ▼'):''}</button>`).join('')+'</div>';
 const gopts=(none)=>(none?`<option value="">${none}</option>`:'')+GD.groups.map(g=>`<option value="${esc(g.id)}">${esc(g.name)}</option>`).join('');
+// Kurzname für kleine Schilder: „(entwöhnt)“, sonst Teil vor „und“, davon das letzte Wort
+function shortG(n){n=String(n||'');const m=/\(([^)]+)\)/.exec(n);if(m)return m[1];const f=n.split(/\s+und\s+/)[0].trim().split(/\s+/);return f[f.length-1]||n}
 function arow(a,showG){const g=grpOf(a.g),p=a.plan&&grpOf(a.plan),on=gsel&&gsel.has(a.id);
-  return `<div class="an${on?' sel':''}${isNew(a)?' isnew':''}" data-a="${esc(a.id)}">${gsel?`<span class="ack">${on?'✓':''}</span>`:''}${isNew(a)?`<span class="nmv" title="umgestellt">NEU</span>`:''}<b class="aid${a.zw?' zw':''}">${mainHtml(a)}</b>`+(a.zw?'<span class="atag art-zw">Zwitter</span>':'')+
-  `<span class="asub">${subHtml(a)}${a.sex==='m'?' <span class="male" title="männlich">♂</span>':''}${a.note?' <span title="Notiz">✎</span>':''}</span>`+
-  (a.born?`<span class="awhen"><span class="aage">${esc(age(a.born,groupUnit(g)))}</span><span class="aborn">geb. ${esc(fmtBorn(a.born))}</span></span>`:'')+
-  (a.art&&(misfit(a)||showG)?`<span class="atag art-${a.art}">${artName(a.art)}</span>`:'')+(showG&&g?`<span class="gtag" style="--gc:${esc(g.color)}">${esc(g.name)}</span>`:'')+(p?`<span class="plan">→ ${esc(p.name)}</span>`:'')+'</div>'}
+  const tags=[isNew(a)?'<span class="nmv" title="umgestellt">NEU</span>':'',a.art&&(misfit(a)||showG)?`<span class="atag art-${a.art}">${artName(a.art)}</span>`:'',
+    showG&&g?`<span class="gtag" style="--gc:${esc(g.color)}" title="${esc(g.name)}">${esc(shortG(g.name))}</span>`:'',p?`<span class="plan" title="${esc(p.name)}">→ ${esc(shortG(p.name))}</span>`:''].filter(Boolean);
+  return `<div class="an${on?' sel':''}${isNew(a)?' isnew':''}" data-a="${esc(a.id)}">${gsel?`<span class="ack">${on?'✓':''}</span>`:''}<b class="aid${a.zw?' zw':''}">${mainHtml(a)}</b>`+
+  `<span class="asub"><span class="l1">${subHtml(a)}${a.sex==='m'?' <span class="male" title="männlich">♂</span>':''}${a.note?' <span title="Notiz">✎</span>':''}</span>${tags.length?`<span class="atags">${tags.join('')}</span>`:''}</span>`+
+  (a.born?`<span class="awhen"><span class="aage">${esc(age(a.born,groupUnit(g)))}</span><span class="aborn">${esc(fmtBorn(a.born))}</span></span>`:'')+'</div>'}
+// Zu lange Zeilen: Schrift stufenweise kleiner, erst wenn gar nichts mehr geht: zweite Zeile (nie abschneiden)
+function fitRows(){for(const r of document.querySelectorAll('#glist .an')){r.classList.remove('fit1','fit2','fit3');const over=()=>r.scrollWidth>r.clientWidth+1;if(!over())continue;r.classList.add('fit1');if(!over())continue;r.classList.replace('fit1','fit2');if(over())r.classList.add('fit3')}}
+addEventListener('resize',()=>{if(rub==='grp')fitRows()});try{document.fonts.ready.then(()=>fitRows());document.fonts.addEventListener('loadingdone',()=>fitRows())}catch(e){}
 function grender(){$('glist').style.paddingBottom='';
   const q=T.value.trim().toLowerCase(),tot=GD.animals.length,np=GD.animals.filter(a=>a.plan).length;
   $('tclear').hidden=!T.value.trim();
@@ -617,7 +632,7 @@ function grender(){$('glist').style.paddingBottom='';
       if(open)h+=`<div class="glist"><div class="gtools"><button class="link" data-gsel="${esc(g.id)}">${gsel?'Auswahl beenden':'Mehrere auswählen'}</button><button class="link" data-gprint="${esc(g.id)}">Drucken</button><button class="link" data-gadd="${esc(g.id)}">+ Tier</button></div>`+(n>1?shead():'')+
         (as.map(a=>arow(a,false)).join('')||'<p class="empty">Keine Tiere in dieser Gruppe.</p>')+'</div>';
       h+='</div>'}}
-  $('glist').innerHTML=h;
+  $('glist').innerHTML=h;fitRows();
   $('pbanner').hidden=!np;if(np)$('pbanner').innerHTML=`📋 Umstellplan: <b>${np} ${np===1?'Tier':'Tiere'}</b> vorgemerkt <span>Ansehen / Drucken ›</span>`;
   $('gbar').hidden=!gsel;if(gsel){const n=gsel.size,t=grpOf(gTo)||{};$('gbarn').textContent=n+(n===1?' Tier':' Tiere')+' ausgewählt – nach '+(t.name||'?')+':';
     $('gmove').textContent='Jetzt umstellen';$('gmark').textContent='📋 In den Umstellplan';$('gmark').disabled=!n;$('gmove').disabled=!n;$('gmove').style.setProperty('--gc',t.color||'#888');
@@ -760,7 +775,7 @@ $('pprint').addEventListener('click',()=>{const map=new Map([...planMap()].map((
   let h=`<h1>Umstellplan</h1><div class="pd">${d.toLocaleDateString('de-AT',{weekday:'long',day:'numeric',month:'long',year:'numeric'})} · Gesamt: <b>${tot} ${tot===1?'Tier':'Tiere'}</b> in ${map.size} ${map.size===1?'Umstellung':'Umstellungen'}</div>`;
   for(const [k,as] of map){const [f,t]=k.split('>'),gf=grpOf(f)||{name:'?',color:'#999'},gt=grpOf(t)||{name:'?',color:'#999'};
     h+=`<div class="pb${as.length>(pQuer?6:10)?' long':''}"><table><thead><tr><th colspan="5" class="ph2"><div style="--gc:${esc(gf.color)}"><i>VON</i>${esc(gf.name)}</div><div style="--gc:${esc(gt.color)}"><i>NACH</i>${esc(gt.name)}<small>${as.length} ${as.length===1?'Tier':'Tiere'}</small></div></th></tr>`+
-      `<tr><th>✓</th><th>Halsband</th><th>Ohrmarke</th><th>Name</th><th>Hinweis</th></tr></thead><tbody>`+
+      `<tr><th>✓</th><th>Nr.</th><th>Ohrmarke</th><th>Name</th><th>Hinweis</th></tr></thead><tbody>`+
       as.map(a=>`<tr><td class="c"><span class="bx"></span></td><td class="n${a.zw?' zw':''}">${a.hb?esc(a.hb):a.tr?'T '+esc(a.tr):'–'}</td><td class="o${a.zw?' zw':''}">${omHtml(a)||'–'}</td><td>${esc(a.name||'')}</td><td class="h">${hint(a)}</td></tr>`).join('')+'</tbody></table></div>'}
   h+=`<div class="pf">Erledigt am: ____________________ &nbsp;&nbsp; von: ____________________</div>`;
   $('pagecss').textContent='@page{size:A4 '+(pQuer?'landscape':'portrait')+';margin:12mm 12mm 14mm}';const pa=$('printarea');pa.className=(pFarbe?'farbe':'')+(pQuer?' quer':'');pa.innerHTML=h;try{window.print()}catch(e){toast('Drucken ist hier nicht möglich',null)}});
@@ -771,7 +786,7 @@ function printList(gs){const d=new Date(),all=gs.length>1;let tot=0;
   const hint=a=>{const h=[];if(a.zw)h.push('<span class="zwt">Zwitter</span>');if(a.sex==='m')h.push('männlich');if(a.art&&misfit(a))h.push(artName(a.art));if(isNew(a))h.push('neu (von '+esc((grpOf(a.mvFrom)||{}).name||'?')+')');if(a.note)h.push(esc(a.note));return h.join(', ')};
   let b='';for(const g of gs){const as=GD.animals.filter(a=>a.g===g.id).sort(sorter(gsort,gdir));if(!as.length&&all)continue;tot+=as.length;
     b+=`<div class="pb${as.length>(pQuer?6:10)?' long':''}"><table><thead><tr><th colspan="7" class="ph2"><div style="--gc:${esc(g.color)}">${esc(g.name)}<small>${as.length} ${as.length===1?'Tier':'Tiere'}${g.cap?' · '+g.cap+' Liegeplätze':''}</small></div></th></tr>`+
-    `<tr><th>✓</th><th>Halsband</th><th>Ohrmarke</th><th>Name</th><th>Alter</th><th>Geboren</th><th>Hinweis</th></tr></thead><tbody>`+
+    `<tr><th>✓</th><th>Nr.</th><th>Ohrmarke</th><th>Name</th><th>Alter</th><th>Geboren</th><th>Hinweis</th></tr></thead><tbody>`+
     (as.map(a=>`<tr><td class="c"><span class="bx"></span></td><td class="n${a.zw?' zw':''}">${a.hb?esc(a.hb):a.tr?'T '+esc(a.tr):'–'}</td><td class="o${a.zw?' zw':''}">${omHtml(a)||'–'}</td><td>${esc(a.name||'')}</td><td class="o">${a.born?esc(age(a.born,groupUnit(g))):''}</td><td class="o">${a.born?esc(a.born.slice(8,10)+'.'+a.born.slice(5,7)+'.'+a.born.slice(0,4)):''}</td><td class="h">${hint(a)}</td></tr>`).join('')||'<tr><td colspan="7">Keine Tiere.</td></tr>')+'</tbody></table></div>'}
   const h=`<h1>${all?'Herde – alle Gruppen':esc(gs[0].name)}</h1><div class="pd">${d.toLocaleDateString('de-AT',{weekday:'long',day:'numeric',month:'long',year:'numeric'})} · Gesamt: <b>${tot} ${tot===1?'Tier':'Tiere'}</b> · sortiert nach ${esc(SNAME[gsort]||'Alter')}</div>`+b;
   $('pagecss').textContent='@page{size:A4 '+(pQuer?'landscape':'portrait')+';margin:12mm 12mm 14mm}';const pa=$('printarea');pa.className=(pFarbe?'farbe':'')+(pQuer?' quer':'');pa.innerHTML=h;$('ldlg').close();
