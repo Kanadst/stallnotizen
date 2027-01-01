@@ -184,7 +184,7 @@ input[type=color]{width:42px;height:42px;padding:2px;border:2px solid var(--line
   <div class="selbar" id="selbar"><button id="selcancel">Abbrechen</button><button id="seldel" disabled>Löschen</button></div>
   <button id="donebtn" class="link" aria-expanded="false">Erledigt anzeigen</button>
   <div id="donelist" hidden></div>
-  <p class="small">Notiz antippen zum Ändern oder Löschen. Erledigte Notizen werden nach 7 Tagen gelöscht. <span id="st"></span> <span class="ver" id="ver">Version 25</span></p>
+  <p class="small">Notiz antippen zum Ändern oder Löschen. Erledigte Notizen werden nach 7 Tagen gelöscht. <span id="st"></span> <span class="ver" id="ver">Version 26</span></p>
   <pre id="log" hidden></pre>
 </main>
 <dialog id="adlg"><form id="aform">
@@ -472,13 +472,16 @@ const mainHtml=a=>(a.hb||a.tr)?esc(mainId(a)):a.om?omHtml(a):esc(a.name||'?');
 const subHtml=a=>[(a.hb||a.tr)&&a.om?omHtml(a):'',(a.hb||a.tr||a.om)&&a.name?esc(a.name):''].filter(Boolean).join(' · ');
 const subId=a=>[(a.hb||a.tr)?om4(a):'',(a.hb||a.tr||om4(a))?a.name:''].filter(Boolean).join(' · ');
 const noteLabel=a=>a.hb?'Halsband '+a.hb+(om4(a)?' ('+om4(a)+')':''):a.tr?'Kalb '+a.tr+(om4(a)?' (Ohrmarke '+om4(a)+')':''):om4(a)?'Ohrmarke '+om4(a):(a.name||'');
-function age(b){if(!b)return'';const [y,m,d]=b.split('-').map(Number);const now=new Date(),born=new Date(y,m-1,d);
-  const days=Math.max(0,Math.round((new Date(now.getFullYear(),now.getMonth(),now.getDate())-born)/864e5));
-  if(days<60)return days+(days===1?' Tag':' Tage');           // Kälber bis 2 Monate: Tage
-  if(days<183)return Math.floor(days/7)+' Wo.';               // bis ½ Jahr: Wochen
-  const mo=(now.getFullYear()-y)*12+(now.getMonth()+1-m)-(now.getDate()<d?1:0);
-  if(mo<24)return mo+' Mon.';                                 // bis 2 Jahre: Monate
-  return (days/365.25).toFixed(1).replace('.',',')+' J.'}     // dann Jahre mit Komma
+function ageDays(b){const [y,m,d]=b.split('-').map(Number),now=new Date();return Math.max(0,Math.round((new Date(now.getFullYear(),now.getMonth(),now.getDate())-new Date(y,m-1,d))/864e5))}
+const autoUnit=days=>days<60?'d':days<183?'w':days<730?'m':'y';
+function age(b,unit){if(!b)return'';const days=ageDays(b);unit=unit||autoUnit(days);
+  if(unit==='d')return days+(days===1?' Tag':' Tage');
+  if(unit==='w')return Math.floor(days/7)+' Wo.';
+  if(unit==='m'){const [y,m,d]=b.split('-').map(Number),now=new Date();return Math.max(0,(now.getFullYear()-y)*12+(now.getMonth()+1-m)-(now.getDate()<d?1:0))+' Mon.'}
+  return (days/365.25).toFixed(1).replace('.',',')+' J.'}
+// Einheit je Gruppe gleich: eingestellt, sonst nach dem jüngsten Tier der Gruppe
+function groupUnit(g){if(!g)return null;if(g.unit)return g.unit;let min=null;
+  for(const a of GD.animals)if(a.g===g.id&&a.born){const d=ageDays(a.born);if(min===null||d<min)min=d}return min===null?null:autoUnit(min)}
 const fmtBorn=b=>b?b.slice(8,10)+'.'+b.slice(5,7)+'.'+b.slice(2,4):'';
 const numv=x=>{const n=parseInt(digits(x),10);return isNaN(n)?1e12:n};
 // Sortieren: Schlüssel je Spalte; leere Werte immer ans Ende
@@ -494,7 +497,7 @@ const gopts=(none)=>(none?`<option value="">${none}</option>`:'')+GD.groups.map(
 function arow(a,showG){const g=grpOf(a.g),p=a.plan&&grpOf(a.plan),on=gsel&&gsel.has(a.id);
   return `<div class="an${on?' sel':''}" data-a="${esc(a.id)}">${gsel?`<span class="ack">${on?'✓':''}</span>`:''}<b class="aid">${mainHtml(a)}</b>`+
   `<span class="asub">${subHtml(a)}${a.sex==='m'?' <span class="male" title="männlich">♂</span>':''}${a.note?' <span title="Notiz">✎</span>':''}</span>`+
-  (a.born?`<span class="awhen"><span class="aage">${esc(age(a.born))}</span><span class="aborn">geb. ${esc(fmtBorn(a.born))}</span></span>`:'')+
+  (a.born?`<span class="awhen"><span class="aage">${esc(age(a.born,groupUnit(g)))}</span><span class="aborn">geb. ${esc(fmtBorn(a.born))}</span></span>`:'')+
   (a.art&&(misfit(a)||showG)?`<span class="atag art-${a.art}">${artName(a.art)}</span>`:'')+(showG&&g?`<span class="gtag" style="--gc:${esc(g.color)}">${esc(g.name)}</span>`:'')+(p?`<span class="plan">→ ${esc(p.name)}</span>`:'')+'</div>'}
 function grender(){
   const q=T.value.trim().toLowerCase(),tot=GD.animals.length,np=GD.animals.filter(a=>a.plan).length;
@@ -600,11 +603,12 @@ $('pprint').addEventListener('click',()=>{const map=planMap();if(!map.size)retur
 // --- Gruppen bearbeiten ---
 function srender(){$('sgroups').innerHTML=GD.groups.map((g,i)=>{const n=GD.animals.filter(a=>a.g===g.id).length;
   return `<div class="sg" data-g="${esc(g.id)}"><input type="color" value="${esc(g.color)}" data-k="color" aria-label="Farbe"><input value="${esc(g.name)}" data-k="name" aria-label="Name der Gruppe"><input type="number" min="0" inputmode="numeric" value="${g.cap??''}" data-k="cap" placeholder="Plätze" aria-label="Liegeplätze">`+
+  `<select data-k="unit" class="sart" aria-label="Alter anzeigen in">${[['','Alter: automatisch'],['d','Alter in Tagen'],['w','Alter in Wochen'],['m','Alter in Monaten'],['y','Alter in Jahren']].map(([k,l])=>`<option value="${k}"${(g.unit||'')===k?' selected':''}>${l}</option>`).join('')}</select><span></span><span></span><span></span>`+
   `<select data-k="art" class="sart" aria-label="Normale Tierart">${artOpts('gemischt').replace(`value="${g.art}"`,`value="${g.art}" selected`)}</select>`+
   `<button type="button" class="link" data-up="${i}" ${i?'':'disabled'} aria-label="nach oben">↑</button><button type="button" class="link danger" data-rm="${esc(g.id)}" ${n?'disabled':''} aria-label="Gruppe entfernen">✕</button></div>`}).join('');
   $('igroup').innerHTML=gopts()}
 $('sgroups').addEventListener('change',e=>{const r=e.target.closest('.sg'),k=e.target.dataset.k;if(!r||!k)return;const g=grpOf(r.dataset.g);
-  if(k==='art'){g.art=e.target.value||null}else if(k==='cap'){const n=parseInt(e.target.value,10);g.cap=n>0?n:null}else if(k==='name'){g.name=e.target.value.trim()||g.name;e.target.value=g.name}else g.color=e.target.value;gsave();grender();$('igroup').innerHTML=gopts()});
+  if(k==='unit'){g.unit=e.target.value||null}else if(k==='art'){g.art=e.target.value||null}else if(k==='cap'){const n=parseInt(e.target.value,10);g.cap=n>0?n:null}else if(k==='name'){g.name=e.target.value.trim()||g.name;e.target.value=g.name}else g.color=e.target.value;gsave();grender();$('igroup').innerHTML=gopts()});
 $('sgroups').addEventListener('click',e=>{const up=e.target.closest('[data-up]'),rm=e.target.closest('[data-rm]');
   if(up){const i=+up.dataset.up;if(i>0){[GD.groups[i-1],GD.groups[i]]=[GD.groups[i],GD.groups[i-1]];gsave();srender();grender()}}
   if(rm&&!rm.disabled){GD.groups=GD.groups.filter(g=>g.id!==rm.dataset.rm);gsave();srender();grender()}});
