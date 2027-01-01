@@ -184,13 +184,13 @@ input[type=color]{width:42px;height:42px;padding:2px;border:2px solid var(--line
   <div class="selbar" id="selbar"><button id="selcancel">Abbrechen</button><button id="seldel" disabled>Löschen</button></div>
   <button id="donebtn" class="link" aria-expanded="false">Erledigt anzeigen</button>
   <div id="donelist" hidden></div>
-  <p class="small">Notiz antippen zum Ändern oder Löschen. Erledigte Notizen werden nach 7 Tagen gelöscht. <span id="st"></span> <span class="ver" id="ver">Version 23</span></p>
+  <p class="small">Notiz antippen zum Ändern oder Löschen. Erledigte Notizen werden nach 7 Tagen gelöscht. <span id="st"></span> <span class="ver" id="ver">Version 24</span></p>
   <pre id="log" hidden></pre>
 </main>
 <dialog id="adlg"><form id="aform">
   <h2 id="atitle">Tier</h2>
   <div class="frow"><label>Halsband-Nr.<input id="f-hb" inputmode="numeric" autocomplete="off"></label><label>Tränke-Gurt-Nr.<input id="f-tr" inputmode="numeric" autocomplete="off"></label></div>
-  <label>Ohrmarke (ganze Nummer)<input id="f-om" autocomplete="off" autocapitalize="characters" placeholder="AT … (oder nur die 9 Ziffern)"></label>
+  <label>Ohrmarke (ganze Nummer)<input id="f-om" inputmode="numeric" autocomplete="off" autocapitalize="characters"></label>
   <div class="frow"><label>Name<input id="f-name" autocomplete="off"></label><label>Geschlecht<select id="f-sex"><option value="w">weiblich</option><option value="m">männlich</option></select></label></div>
   <div class="frow"><label>Tierart<select id="f-art"></select></label><label>Geburtsdatum<input id="f-born" type="date"></label></div>
   <button type="button" id="f-calved" class="wide">Abgekalbt → Kuh</button>
@@ -541,15 +541,17 @@ $('gart').addEventListener('change',e=>{const k=e.target.value;e.target.value=''
 const F=k=>$('f-'+k);
 function openAnimal(id,g){
   const a=id?GD.animals.find(x=>x.id===id):null;acur=a;anew=!a;
-  F('art').innerHTML=artOpts('– nicht festgelegt –');F('art').value=a?(a.art||''):(grpOf(g||[...gopen][0]||GD.groups[0].id)||{}).art||'';F('calved').hidden=!(a&&a.art==='kalbin');F('g').innerHTML=gopts();F('plan').innerHTML=gopts('– nicht vorgemerkt –');
+  F('art').innerHTML=artOpts('– nicht festgelegt –');if(!a&&!g)g=(GD.groups.find(x=>norm(x.name).startsWith('kaelberbox'))||GD.groups[0]).id;
+  F('art').value=a?(a.art||''):(grpOf(g)||{}).art||'';F('calved').hidden=!(a&&a.art==='kalbin');F('g').innerHTML=gopts();F('plan').innerHTML=gopts('– nicht vorgemerkt –');
   $('atitle').textContent=a?mainId(a)+(a.name?' · '+a.name:''):'Neues Tier';
   for(const k of ['hb','tr','om','name','born','note'])F(k).value=a?(a[k]||''):'';
-  F('sex').value=a?(a.sex||'w'):'w';F('g').value=a?a.g:(g||[...gopen][0]||GD.groups[0].id);F('plan').value=a?(a.plan||''):'';
+  if(!a)F('om').value='AT';
+  F('sex').value=a?(a.sex||'w'):'w';F('g').value=a?a.g:g;F('plan').value=a?(a.plan||''):'';
   F('msg').textContent='';F('del').hidden=!a;F('del').textContent='Tier entfernen (z. B. verkauft)';F('notes').hidden=false;
   $('adlg').showModal();
 }
 function readAnimal(){
-  const v={hb:digits(F('hb').value),tr:digits(F('tr').value),om:(v=>/^\d{9}$/.test(v)?'AT'+v:v.toUpperCase())(F('om').value.replace(/\s+/g,'').trim()),name:F('name').value.trim(),
+  const v={hb:digits(F('hb').value),tr:digits(F('tr').value),om:(v=>/^AT$/i.test(v)?'':/^\d{9}$/.test(v)?'AT'+v:v.toUpperCase())(F('om').value.replace(/\s+/g,'').trim()),name:F('name').value.trim(),
     born:F('born').value,sex:F('sex').value,art:F('art').value||null,g:F('g').value,plan:F('plan').value||null,note:F('note').value.trim()};
   if(!v.hb&&!v.tr&&!digits(v.om)&&!v.name){F('msg').textContent='Bitte mindestens Ohrmarke, Halsband-Nr. oder Name eingeben.';return null}
   const d=digits(v.om);const dup=d&&GD.animals.find(x=>x!==acur&&digits(x.om)===d);
