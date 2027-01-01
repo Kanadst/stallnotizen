@@ -88,9 +88,10 @@ select{font:500 16px Barlow,sans-serif;min-height:40px;padding:4px 8px;border:2p
 .grp{border-left:8px solid var(--gc);border-radius:8px;background:var(--card);margin:6px 0;overflow:hidden}
 .grow{display:flex;width:100%;align-items:center;justify-content:space-between;gap:8px;border:0;border-radius:0;background:none;min-height:46px;padding:0 12px;text-align:start;font-size:18px}
 .gname{font-weight:700}
-.gcnt{font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap}
+.gcnt{font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap;text-align:right;flex:none;max-width:46%;padding:4px 0}
 .gcnt.full{color:#d1342b}
-.gcnt small{color:var(--mute);font-weight:500;font-size:14px}
+.gcnt small{display:block;white-space:normal;line-height:1.25;color:var(--mute);font-weight:500;font-size:14px}
+.gname{min-width:0;padding:6px 0;line-height:1.2}
 .glist{background:var(--bg);padding:0 8px 6px;margin-left:0}
 .gtools{display:flex;justify-content:flex-end;gap:14px}
 .an{display:flex;flex-wrap:wrap;align-items:center;gap:2px 10px;padding:8px 4px;border-bottom:1px solid var(--line);cursor:pointer}
@@ -208,7 +209,7 @@ details>summary small{font:500 15px Barlow,sans-serif;color:var(--mute)}
   <div class="selbar" id="selbar"><button id="selcancel">Abbrechen</button><button id="seldel" disabled>Löschen</button></div>
   <button id="donebtn" class="link" aria-expanded="false">Erledigt anzeigen</button>
   <div id="donelist" hidden></div>
-  <p class="small">Notiz antippen zum Ändern oder Löschen. Erledigte Notizen werden nach 7 Tagen gelöscht. <span id="st"></span> <span class="ver" id="ver">Version 36</span></p>
+  <p class="small">Notiz antippen zum Ändern oder Löschen. Erledigte Notizen werden nach 7 Tagen gelöscht. <span id="st"></span> <span class="ver" id="ver">Version 37</span></p>
   <pre id="log" hidden></pre>
 </main>
 <dialog id="adlg"><form id="aform">
