@@ -122,7 +122,13 @@ select{font:500 16px Barlow,sans-serif;min-height:40px;padding:4px 8px;border:2p
 .pbanner[hidden]{display:none}.pbanner span{margin-left:auto;font-weight:700;text-decoration:underline}
 .aq[hidden]{display:none}
 .aq{display:flex;flex-direction:column;gap:6px;margin:4px 0 10px}
-.an{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.an{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;flex-wrap:nowrap;gap:0 8px}
+.an>*{flex:none}.an>.asub{flex:1 1 0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.an>.awhen{order:9;margin-left:0}
+.atags{display:flex;flex-direction:column;align-items:flex-start;gap:2px;line-height:1.15}
+.atags>*{font-size:11px!important;padding:0 6px!important;border-radius:7px!important;max-width:7.5em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.atags.t3{display:grid;grid-template-columns:auto auto;gap:2px}
+.an .asub .om{font-size:12px;letter-spacing:0}.an .asub .om .om4{font-size:17px;margin:0}.an .aid{min-width:0;white-space:nowrap}.an .atag,.an .plan,.an .gtag{max-width:9em;overflow:hidden;text-overflow:ellipsis}
 
 dialog{border:0;border-radius:14px;padding:14px;width:min(560px,calc(100vw - 16px));max-height:calc(100vh - 24px);background:var(--bg);color:var(--ink)}
 dialog::backdrop{background:rgb(0 0 0/.5)}
@@ -252,7 +258,7 @@ details>summary small{font:500 15px Barlow,sans-serif;color:var(--mute)}
   <div class="selbar" id="selbar"><button id="selcancel">Abbrechen</button><button id="seldel" disabled>Löschen</button></div>
   <button id="donebtn" class="link" aria-expanded="false">Erledigt anzeigen</button>
   <div id="donelist" hidden></div>
-  <p class="small">Notiz antippen zum Ändern oder Löschen. Erledigte Notizen werden nach 7 Tagen gelöscht. <span id="st"></span> <span class="ver" id="ver">Version 43</span></p>
+  <p class="small">Notiz antippen zum Ändern oder Löschen. Erledigte Notizen werden nach 7 Tagen gelöscht. <span id="st"></span> <span class="ver" id="ver">Version 44</span></p>
   <pre id="log" hidden></pre>
 </main>
 <dialog id="adlg"><form id="aform">
@@ -595,11 +601,15 @@ const SORTS={hb:sorter('hb',1)};
 const SCOLS=[['hb','Nr.'],['om','Ohrmarke'],['name','Name'],['sex','♀/♂'],['age','Alter']];
 const shead=()=>'<div class="shead">'+SCOLS.map(([k,l])=>`<button type="button" class="sbtn${gsort===k?' on':''}" data-sort="${k}">${l}${gsort===k?(gdir>0?' ▲':' ▼'):''}</button>`).join('')+'</div>';
 const gopts=(none)=>(none?`<option value="">${none}</option>`:'')+GD.groups.map(g=>`<option value="${esc(g.id)}">${esc(g.name)}</option>`).join('');
+// Kurzname für kleine Schilder: „(entwöhnt)“, sonst Teil vor „und“, davon das letzte Wort
+function shortG(n){n=String(n||'');const m=/\(([^)]+)\)/.exec(n);if(m)return m[1];const f=n.split(/\s+und\s+/)[0].trim().split(/\s+/);return f[f.length-1]||n}
 function arow(a,showG){const g=grpOf(a.g),p=a.plan&&grpOf(a.plan),on=gsel&&gsel.has(a.id);
-  return `<div class="an${on?' sel':''}${isNew(a)?' isnew':''}" data-a="${esc(a.id)}">${gsel?`<span class="ack">${on?'✓':''}</span>`:''}${isNew(a)?`<span class="nmv" title="umgestellt">NEU</span>`:''}<b class="aid${a.zw?' zw':''}">${mainHtml(a)}</b>`+(a.zw?'<span class="atag art-zw">Zwitter</span>':'')+
+  const tags=[isNew(a)?'<span class="nmv" title="umgestellt">NEU</span>':'',a.zw?'<span class="atag art-zw">Zwitter</span>':'',a.art&&(misfit(a)||showG)?`<span class="atag art-${a.art}">${artName(a.art)}</span>`:'',
+    showG&&g?`<span class="gtag" style="--gc:${esc(g.color)}" title="${esc(g.name)}">${esc(shortG(g.name))}</span>`:'',p?`<span class="plan" title="${esc(p.name)}">→ ${esc(shortG(p.name))}</span>`:''].filter(Boolean);
+  return `<div class="an${on?' sel':''}${isNew(a)?' isnew':''}" data-a="${esc(a.id)}">${gsel?`<span class="ack">${on?'✓':''}</span>`:''}<b class="aid${a.zw?' zw':''}">${mainHtml(a)}</b>`+
   `<span class="asub">${subHtml(a)}${a.sex==='m'?' <span class="male" title="männlich">♂</span>':''}${a.note?' <span title="Notiz">✎</span>':''}</span>`+
-  (a.born?`<span class="awhen"><span class="aage">${esc(age(a.born,groupUnit(g)))}</span><span class="aborn">geb. ${esc(fmtBorn(a.born))}</span></span>`:'')+
-  (a.art&&(misfit(a)||showG)?`<span class="atag art-${a.art}">${artName(a.art)}</span>`:'')+(showG&&g?`<span class="gtag" style="--gc:${esc(g.color)}">${esc(g.name)}</span>`:'')+(p?`<span class="plan">→ ${esc(p.name)}</span>`:'')+'</div>'}
+  (tags.length?`<span class="atags${tags.length>2?' t3':''}">${tags.join('')}</span>`:'')+
+  (a.born?`<span class="awhen"><span class="aage">${esc(age(a.born,groupUnit(g)))}</span><span class="aborn">geb. ${esc(fmtBorn(a.born))}</span></span>`:'')+'</div>'}
 function grender(){$('glist').style.paddingBottom='';
   const q=T.value.trim().toLowerCase(),tot=GD.animals.length,np=GD.animals.filter(a=>a.plan).length;
   $('tclear').hidden=!T.value.trim();
