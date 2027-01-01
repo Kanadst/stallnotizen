@@ -184,7 +184,7 @@ input[type=color]{width:42px;height:42px;padding:2px;border:2px solid var(--line
   <div class="selbar" id="selbar"><button id="selcancel">Abbrechen</button><button id="seldel" disabled>Löschen</button></div>
   <button id="donebtn" class="link" aria-expanded="false">Erledigt anzeigen</button>
   <div id="donelist" hidden></div>
-  <p class="small">Notiz antippen zum Ändern oder Löschen. Erledigte Notizen werden nach 7 Tagen gelöscht. <span id="st"></span> <span class="ver" id="ver">Version 26</span></p>
+  <p class="small">Notiz antippen zum Ändern oder Löschen. Erledigte Notizen werden nach 7 Tagen gelöscht. <span id="st"></span> <span class="ver" id="ver">Version 27</span></p>
   <pre id="log" hidden></pre>
 </main>
 <dialog id="adlg"><form id="aform">
@@ -478,7 +478,8 @@ function age(b,unit){if(!b)return'';const days=ageDays(b);unit=unit||autoUnit(da
   if(unit==='d')return days+(days===1?' Tag':' Tage');
   if(unit==='w')return Math.floor(days/7)+' Wo.';
   if(unit==='m'){const [y,m,d]=b.split('-').map(Number),now=new Date();return Math.max(0,(now.getFullYear()-y)*12+(now.getMonth()+1-m)-(now.getDate()<d?1:0))+' Mon.'}
-  return (days/365.25).toFixed(1).replace('.',',')+' J.'}
+  {const [y,m,d]=b.split('-').map(Number),now=new Date(),mo=Math.max(0,(now.getFullYear()-y)*12+(now.getMonth()+1-m)-(now.getDate()<d?1:0));
+   return Math.floor(mo/12)+','+pad(mo%12)+' J.'}}   // Jahre,Monate: 7,01 = 7 Jahre 1 Monat
 // Einheit je Gruppe gleich: eingestellt, sonst nach dem jüngsten Tier der Gruppe
 function groupUnit(g){if(!g)return null;if(g.unit)return g.unit;let min=null;
   for(const a of GD.animals)if(a.g===g.id&&a.born){const d=ageDays(a.born);if(min===null||d<min)min=d}return min===null?null:autoUnit(min)}
