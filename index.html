@@ -115,7 +115,11 @@ select{font:500 16px Barlow,sans-serif;min-height:40px;padding:4px 8px;border:2p
 .mvbig{flex:1 0 100%;min-height:58px;font-size:19px}
 .mvother{display:flex;flex-direction:column;gap:6px;flex:1 0 100%}.mvother[hidden]{display:none}
 .mvg{display:flex;align-items:center;text-align:start;min-height:46px;padding:6px 12px;border-left:12px solid var(--gc);font-size:16px;line-height:1.2}
-.mvg:disabled{opacity:.35}
+.mvg:disabled,.mvp:disabled{opacity:.35}
+.mvrow{display:flex;gap:6px}.mvrow .mvg{flex:1}.mvp{flex:none;min-height:46px;padding:0 10px;font-size:15px;border-color:#c9a400}
+.mvplan{background:var(--tag);color:#151413;border-color:#c9a400}
+.pbanner{display:flex;width:100%;align-items:center;gap:6px;flex-wrap:wrap;text-align:start;background:var(--tag);color:#151413;border-color:#c9a400;font-size:17px;font-weight:500;margin:8px 0 4px;min-height:52px}
+.pbanner[hidden]{display:none}.pbanner span{margin-left:auto;font-weight:700;text-decoration:underline}
 .aq[hidden]{display:none}
 .aq{display:flex;flex-direction:column;gap:6px;margin:4px 0 10px}
 .an{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
@@ -238,15 +242,16 @@ details>summary small{font:500 15px Barlow,sans-serif;color:var(--mute)}
   <div id="bkhint" hidden><span id="bktext">Sicherung empfohlen</span><button id="bknow" class="pri">Jetzt sichern</button><button id="bklater" class="link">Später</button></div>
   <section id="gview" hidden>
     <div class="gtop"><b id="gtot">0 Tiere</b><button id="gplan" class="link">Umstellplan</button><button id="gadd" class="link">+ Tier</button><button id="gset" class="link">Gruppen &amp; Daten</button></div>
+    <button id="pbanner" class="pbanner" hidden></button>
     <div id="glist"></div>
-    <div id="gbar" class="gbar" hidden><span id="gbarn"></span><button id="gmove" class="pri mvbig"></button><div id="gother" class="mvother" hidden></div><div class="gbrow"><button id="gmore" class="link">▸ andere Gruppe …</button><label class="gmk"><input type="checkbox" id="gplanck"> nur vormerken</label></div><div class="gbrow"><select id="gart" aria-label="Tierart setzen"></select><button id="gcancel" class="link">Abbrechen</button></div></div>
+    <div id="gbar" class="gbar" hidden><span id="gbarn"></span><button id="gmove" class="pri mvbig"></button><button id="gmark" class="mvbig mvplan"></button><div id="gother" class="mvother" hidden></div><div class="gbrow"><button id="gmore" class="link">▸ andere Gruppe …</button></div><div class="gbrow"><select id="gart" aria-label="Tierart setzen"></select><button id="gcancel" class="link">Abbrechen</button></div></div>
   </section>
   <div class="lhead"><b id="ocount">Offen</b><button id="selall" class="link" hidden>Alle auswählen</button><button id="selbtn" class="link">Mehrere löschen</button></div>
   <div id="list"></div>
   <div class="selbar" id="selbar"><button id="selcancel">Abbrechen</button><button id="seldel" disabled>Löschen</button></div>
   <button id="donebtn" class="link" aria-expanded="false">Erledigt anzeigen</button>
   <div id="donelist" hidden></div>
-  <p class="small">Notiz antippen zum Ändern oder Löschen. Erledigte Notizen werden nach 7 Tagen gelöscht. <span id="st"></span> <span class="ver" id="ver">Version 41</span></p>
+  <p class="small">Notiz antippen zum Ändern oder Löschen. Erledigte Notizen werden nach 7 Tagen gelöscht. <span id="st"></span> <span class="ver" id="ver">Version 42</span></p>
   <pre id="log" hidden></pre>
 </main>
 <dialog id="adlg"><form id="aform">
@@ -611,9 +616,10 @@ function grender(){$('glist').style.paddingBottom='';
         (as.map(a=>arow(a,false)).join('')||'<p class="empty">Keine Tiere in dieser Gruppe.</p>')+'</div>';
       h+='</div>'}}
   $('glist').innerHTML=h;
-  $('gbar').hidden=!gsel;if(gsel){const n=gsel.size,t=grpOf(gTo)||{},pl=$('gplanck').checked;$('gbarn').textContent=n+(n===1?' Tier':' Tiere')+' ausgewählt';
-    $('gmove').textContent=(pl?'Vormerken → ':'→ ')+(t.name||'?')+(pl?'':' umstellen');$('gmove').disabled=!n;$('gmove').style.setProperty('--gc',t.color||'#888');
-    $('gmore').textContent=(gMore?'▾':'▸')+' andere Gruppe …';$('gother').hidden=!gMore;if(gMore){const gs=new Set(GD.animals.filter(a=>gsel.has(a.id)).map(a=>a.g));$('gother').innerHTML=mvBtns(gs.size===1?[...gs][0]:null)}
+  $('pbanner').hidden=!np;if(np)$('pbanner').innerHTML=`📋 Umstellplan: <b>${np} ${np===1?'Tier':'Tiere'}</b> vorgemerkt <span>Ansehen / Drucken ›</span>`;
+  $('gbar').hidden=!gsel;if(gsel){const n=gsel.size,t=grpOf(gTo)||{};$('gbarn').textContent=n+(n===1?' Tier':' Tiere')+' ausgewählt – nach '+(t.name||'?')+':';
+    $('gmove').textContent='Jetzt umstellen';$('gmark').textContent='📋 In den Umstellplan';$('gmark').disabled=!n;$('gmove').disabled=!n;$('gmove').style.setProperty('--gc',t.color||'#888');
+    $('gmore').textContent=(gMore?'▾':'▸')+' andere Gruppe …';$('gother').hidden=!gMore;if(gMore){const gs=new Set(GD.animals.filter(a=>gsel.has(a.id)).map(a=>a.g));$('gother').innerHTML='<p class="hint">Gruppe antippen = jetzt umstellen · 📋 Plan = in den Umstellplan</p>'+mvBtns(gs.size===1?[...gs][0]:null,true)}
     const ng=new Set(GD.animals.filter(a=>gsel.has(a.id)).map(a=>a.g)).size;if(ng>1)$('gbarn').textContent+=' (aus '+ng+' Gruppen)'}
 }
 {let lpT=null,lpX=0,lpY=0;
@@ -646,17 +652,19 @@ const mvSnap=a=>[a.mvAt,a.mvFrom],mvBack=(a,s)=>{if(s[0]){a.mvAt=s[0];a.mvFrom=s
 const agoTxt=t=>{const d=Math.floor((new Date().setHours(0,0,0,0)-new Date(t).setHours(0,0,0,0))/864e5);return d<=0?'heute':d===1?'gestern':'vor '+d+' Tagen'};
 const isNew=a=>!!(a.mvAt&&neuTage>0&&Date.now()-a.mvAt<neuTage*864e5);
 let gTo=null,gMore=false;
-const mvBtns=(cur,to)=>GD.groups.map(g=>`<button type="button" class="mvg" data-to="${esc(g.id)}" style="--gc:${esc(g.color)}"${g.id===cur?' disabled':''}>${esc(g.name)}${g.id===cur?' (hier)':''}</button>`).join('');
-function startSel(gid,first){gsel=new Set(first?[first]:[]);gselG=gid;gTo=nextGroup(gid);gMore=false;$('gplanck').checked=false;$('gart').innerHTML=artOpts('Tierart setzen …')}
+const mvBtns=(cur,plan)=>GD.groups.map(g=>{const d=g.id===cur?' disabled':'';const main=`<button type="button" class="mvg" data-to="${esc(g.id)}" style="--gc:${esc(g.color)}"${d}>${esc(g.name)}${d?' (hier)':''}</button>`;
+  return plan?`<div class="mvrow">${main}<button type="button" class="mvp" data-tp="${esc(g.id)}"${d} aria-label="in den Umstellplan">📋 Plan</button></div>`:main}).join('');
+function startSel(gid,first){gsel=new Set(first?[first]:[]);gselG=gid;gTo=nextGroup(gid);gMore=false;$('gart').innerHTML=artOpts('Tierart setzen …')}
 function nextGroup(id){const i=GD.groups.findIndex(g=>g.id===id),G=GD.groups;if(i<0||G.length<2)return id;return (i<G.length-1?G[i+1]:G[i-1]).id}
-function moveSel(to){const plan=$('gplanck').checked,g=grpOf(to);if(!gsel||!gsel.size||!g)return;
+function moveSel(to,plan){const g=grpOf(to);if(!gsel||!gsel.size||!g)return;
   const as=GD.animals.filter(a=>gsel.has(a.id)),prev=as.map(a=>[a,a.g,a.plan]);
   const prevArt=as.map(a=>a.art),prevMv=as.map(mvSnap);as.forEach(a=>{if(plan)a.plan=a.g===to?null:to;else{const f=a.g;a.g=to;a.plan=null;promote(a,g);markMoved(a,f)}});gsel=null;if(rub==='grp')T.value='';gsave();grender();
-  toast(as.length+(as.length===1?' Tier':' Tiere')+(plan?' vorgemerkt → ':' umgestellt → ')+g.name,()=>{prev.forEach(([a,og,op],i)=>{a.g=og;a.plan=op;if(prevArt[i])a.art=prevArt[i];else delete a.art;mvBack(a,prevMv[i])});gsave()})}
-$('gmove').addEventListener('click',()=>moveSel(gTo));
-$('gother').addEventListener('click',e=>{const b=e.target.closest('[data-to]');if(b&&!b.disabled)moveSel(b.dataset.to)});
+  toast(as.length+(as.length===1?' Tier':' Tiere')+(plan?' im Umstellplan → ':' umgestellt → ')+g.name,()=>{prev.forEach(([a,og,op],i)=>{a.g=og;a.plan=op;if(prevArt[i])a.art=prevArt[i];else delete a.art;mvBack(a,prevMv[i])});gsave()})}
+$('gmove').addEventListener('click',()=>moveSel(gTo,false));
+$('gmark').addEventListener('click',()=>moveSel(gTo,true));
+$('pbanner').addEventListener('click',()=>$('gplan').click());
+$('gother').addEventListener('click',e=>{const b=e.target.closest('[data-to],[data-tp]');if(!b||b.disabled)return;if(b.dataset.tp)moveSel(b.dataset.tp,true);else moveSel(b.dataset.to,false)});
 $('gmore').addEventListener('click',()=>{gMore=!gMore;grender()});
-$('gplanck').addEventListener('change',()=>grender());
 $('gcancel').addEventListener('click',()=>{gsel=null;grender()});
 $('gart').addEventListener('change',e=>{const k=e.target.value;e.target.value='';if(!k||!gsel||!gsel.size)return;
   const as=GD.animals.filter(a=>gsel.has(a.id)),prev=as.map(a=>[a,a.art]);as.forEach(a=>a.art=k);gsel=null;gsave();grender();
@@ -725,7 +733,7 @@ function prender(){let h='';const G=GD.groups,map=planMap();let tot=0,dn=0;
       h+=`<div class="ppick">${cand.length?'<p class="hint">Tier antippen, das stattdessen mitkommt:</p>'+cand.map(a=>`<button type="button" class="prow" data-pa="${esc(a.id)}"><span>+</span><b class="${a.zw?'zw':''}">${mainHtml(a)}</b><span>${subHtml(a)}</span></button>`).join(''):'<p class="hint">Keine weiteren Tiere in dieser Gruppe.</p>'}</div>`}
     h+='</div>'}
   $('pstat').textContent=tot?dn+' von '+tot+' erledigt':'';
-  $('plist').innerHTML=h||'<p class="empty">Noch keine Tiere vorgemerkt. In einer Gruppe Tiere auswählen (lange drücken), „nur vormerken“ anhaken und die Gruppe antippen – oder beim Tier „Umstellplan: vormerken nach“.</p>'}
+  $('plist').innerHTML=h||'<p class="empty">Noch keine Tiere vorgemerkt. So geht’s: In einer Gruppe ein Tier lange drücken, weitere Tiere antippen, dann unten „📋 In den Umstellplan“.</p>'}
 function pTick(a,k){const og=a.g,op=a.plan,oa=a.art,om=mvSnap(a);pDone.set(a.id,{k,og,op,oa,om});a.g=a.plan;delete a.plan;promote(a,grpOf(a.g));markMoved(a,og)}
 $('gplan').addEventListener('click',()=>{pDone.clear();pAddK=null;pfRender();prender();$('pdlg').showModal()});
 $('pclose').addEventListener('click',()=>$('pdlg').close());
