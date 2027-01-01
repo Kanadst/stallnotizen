@@ -211,6 +211,7 @@ dialog h2:focus{outline:none}
 
 .an.isnew{background:light-dark(#e6f4ea,#1f3326);box-shadow:inset 4px 0 0 #2f8f5b}
 .nmv{font-size:11px;font-weight:800;background:#2f8f5b;color:#fff;border-radius:6px;padding:1px 5px;letter-spacing:.05em}
+.amv{margin:-4px 0 8px;color:#2f8f5b;font-weight:600;font-size:15px}.amv[hidden]{display:none}
 .mvinfo{flex-basis:100%;font-size:13px;color:#2f8f5b;font-weight:600;margin-top:-2px}
 .twrap{position:relative}
 #tclear{position:absolute;top:6px;right:6px;min-height:36px;width:36px;padding:0;border-radius:50%;border-width:1px;font-size:16px;color:var(--mute)}
@@ -251,11 +252,12 @@ details>summary small{font:500 15px Barlow,sans-serif;color:var(--mute)}
   <div class="selbar" id="selbar"><button id="selcancel">Abbrechen</button><button id="seldel" disabled>Löschen</button></div>
   <button id="donebtn" class="link" aria-expanded="false">Erledigt anzeigen</button>
   <div id="donelist" hidden></div>
-  <p class="small">Notiz antippen zum Ändern oder Löschen. Erledigte Notizen werden nach 7 Tagen gelöscht. <span id="st"></span> <span class="ver" id="ver">Version 42</span></p>
+  <p class="small">Notiz antippen zum Ändern oder Löschen. Erledigte Notizen werden nach 7 Tagen gelöscht. <span id="st"></span> <span class="ver" id="ver">Version 43</span></p>
   <pre id="log" hidden></pre>
 </main>
 <dialog id="adlg"><form id="aform">
   <h2 id="atitle" tabindex="-1" autofocus>Tier</h2>
+  <p id="amv" class="amv" hidden></p>
   <div id="aq" class="aq"><button type="button" id="aqgo" class="pri mvbig"></button><button type="button" id="aqmore" class="link" style="align-self:flex-start">▸ andere Gruppe …</button><div id="aqother" class="mvother" hidden></div></div>
   <div class="frow"><label>Halsband-Nr.<input id="f-hb" inputmode="numeric" autocomplete="off"></label><label>Tränke-Gurt-Nr.<input id="f-tr" inputmode="numeric" autocomplete="off"></label></div>
   <label>Ohrmarke (ganze Nummer)<input id="f-om" inputmode="numeric" autocomplete="off" autocapitalize="characters"></label>
@@ -597,7 +599,7 @@ function arow(a,showG){const g=grpOf(a.g),p=a.plan&&grpOf(a.plan),on=gsel&&gsel.
   return `<div class="an${on?' sel':''}${isNew(a)?' isnew':''}" data-a="${esc(a.id)}">${gsel?`<span class="ack">${on?'✓':''}</span>`:''}${isNew(a)?`<span class="nmv" title="umgestellt">NEU</span>`:''}<b class="aid${a.zw?' zw':''}">${mainHtml(a)}</b>`+(a.zw?'<span class="atag art-zw">Zwitter</span>':'')+
   `<span class="asub">${subHtml(a)}${a.sex==='m'?' <span class="male" title="männlich">♂</span>':''}${a.note?' <span title="Notiz">✎</span>':''}</span>`+
   (a.born?`<span class="awhen"><span class="aage">${esc(age(a.born,groupUnit(g)))}</span><span class="aborn">geb. ${esc(fmtBorn(a.born))}</span></span>`:'')+
-  (a.art&&(misfit(a)||showG)?`<span class="atag art-${a.art}">${artName(a.art)}</span>`:'')+(isNew(a)?`<span class="mvinfo">von ${esc((grpOf(a.mvFrom)||{}).name||'?')} · ${esc(agoTxt(a.mvAt))}</span>`:'')+(showG&&g?`<span class="gtag" style="--gc:${esc(g.color)}">${esc(g.name)}</span>`:'')+(p?`<span class="plan">→ ${esc(p.name)}</span>`:'')+'</div>'}
+  (a.art&&(misfit(a)||showG)?`<span class="atag art-${a.art}">${artName(a.art)}</span>`:'')+(showG&&g?`<span class="gtag" style="--gc:${esc(g.color)}">${esc(g.name)}</span>`:'')+(p?`<span class="plan">→ ${esc(p.name)}</span>`:'')+'</div>'}
 function grender(){$('glist').style.paddingBottom='';
   const q=T.value.trim().toLowerCase(),tot=GD.animals.length,np=GD.animals.filter(a=>a.plan).length;
   $('tclear').hidden=!T.value.trim();
@@ -680,6 +682,7 @@ function openAnimal(id,g){
   if(!a)F('om').value='AT';
   F('sex').value=a?(a.sex||'w'):'w';F('g').value=a?a.g:g;F('plan').value=a?(a.plan||''):'';
   F('msg').textContent='';F('del').hidden=!a;F('del').textContent='Tier entfernen (z. B. verkauft)';F('notes').hidden=false;
+  $('amv').hidden=!(a&&a.mvAt);if(a&&a.mvAt)$('amv').textContent='Umgestellt '+agoTxt(a.mvAt)+' von '+((grpOf(a.mvFrom)||{}).name||'?');
   $('aq').hidden=!a;if(a){const t=grpOf(nextGroup(a.g))||{};$('aqgo').dataset.to=t.id||'';$('aqgo').textContent='→ '+(t.name||'?')+' umstellen';$('aqother').hidden=true;$('aqmore').textContent='▸ andere Gruppe …';$('aqother').innerHTML=mvBtns(a.g)}
   $('adlg').showModal();
 }
