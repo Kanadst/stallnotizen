@@ -189,7 +189,7 @@ dialog h2:focus{outline:none}
   <div class="selbar" id="selbar"><button id="selcancel">Abbrechen</button><button id="seldel" disabled>Löschen</button></div>
   <button id="donebtn" class="link" aria-expanded="false">Erledigt anzeigen</button>
   <div id="donelist" hidden></div>
-  <p class="small">Notiz antippen zum Ändern oder Löschen. Erledigte Notizen werden nach 7 Tagen gelöscht. <span id="st"></span> <span class="ver" id="ver">Version 30</span></p>
+  <p class="small">Notiz antippen zum Ändern oder Löschen. Erledigte Notizen werden nach 7 Tagen gelöscht. <span id="st"></span> <span class="ver" id="ver">Version 31</span></p>
   <pre id="log" hidden></pre>
 </main>
 <dialog id="adlg"><form id="aform">
@@ -471,6 +471,9 @@ try{if(!localStorage.getItem('stallnotizen.gruppen3')){const NM='Milchkühe und 
     GD.groups=GD.groups.filter(g=>g!==ab)}
   else if(ab&&!mk){ab.name=NM;ab.art='kuh'}
   localStorage.setItem(GKEY,JSON.stringify(GD));localStorage.setItem('stallnotizen.gruppen3','1')}}catch(e){}
+// Einmalig: Alters-Einheit je Gruppe – Kälberboxen und Tränkeautomat in Tagen, alle anderen als Jahre,Monate (1,01)
+try{if(!localStorage.getItem('stallnotizen.einheit1')){for(const g of GD.groups)if(g.unit===undefined||g.unit===null){const n=norm(g.name);g.unit=/kaelberbox|traenk/.test(n)?'d':'y'}
+  localStorage.setItem(GKEY,JSON.stringify(GD));localStorage.setItem('stallnotizen.einheit1','1')}}catch(e){}
 const misfit=a=>{const g=grpOf(a.g);return !!(a.art&&g&&g.art&&a.art!==g.art)};
 const gsave=()=>{try{localStorage.setItem(GKEY,JSON.stringify(GD))}catch(e){status('Speichern fehlgeschlagen!')}markChange();$('r-grp').textContent='Gruppen ('+GD.animals.length+')'};
 let gopen=new Set(),gsort='age',gdir=-1,gsel=null,gselG=null,acur=null,anew=null;
@@ -622,7 +625,7 @@ $('pprint').addEventListener('click',()=>{const map=planMap();if(!map.size)retur
 // --- Gruppen bearbeiten ---
 function srender(){$('sgroups').innerHTML=GD.groups.map((g,i)=>{const n=GD.animals.filter(a=>a.g===g.id).length;
   return `<div class="sg" data-g="${esc(g.id)}"><input type="color" value="${esc(g.color)}" data-k="color" aria-label="Farbe"><input value="${esc(g.name)}" data-k="name" aria-label="Name der Gruppe"><input type="number" min="0" inputmode="numeric" value="${g.cap??''}" data-k="cap" placeholder="Plätze" aria-label="Liegeplätze">`+
-  `<select data-k="unit" class="sart" aria-label="Alter anzeigen in">${[['','Alter: automatisch'],['d','Alter in Tagen'],['w','Alter in Wochen'],['m','Alter in Monaten'],['y','Alter in Jahren']].map(([k,l])=>`<option value="${k}"${(g.unit||'')===k?' selected':''}>${l}</option>`).join('')}</select><span></span><span></span><span></span>`+
+  `<select data-k="unit" class="sart" aria-label="Alter anzeigen in">${[['','Alter: automatisch'],['d','Alter in Tagen'],['w','Alter in Wochen'],['m','Alter in Monaten'],['y','Alter in Jahren,Monaten (1,01)']].map(([k,l])=>`<option value="${k}"${(g.unit||'')===k?' selected':''}>${l}</option>`).join('')}</select><span></span><span></span><span></span>`+
   `<select data-k="art" class="sart" aria-label="Normale Tierart">${artOpts('gemischt').replace(`value="${g.art}"`,`value="${g.art}" selected`)}</select>`+
   `<button type="button" class="link" data-up="${i}" ${i?'':'disabled'} aria-label="nach oben">↑</button><button type="button" class="link danger" data-rm="${esc(g.id)}" ${n?'disabled':''} aria-label="Gruppe entfernen">✕</button></div>`}).join('');
   $('igroup').innerHTML=gopts()}
