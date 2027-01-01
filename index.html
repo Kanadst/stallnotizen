@@ -177,6 +177,12 @@ dialog h2:focus{outline:none}
 #tclear{position:absolute;top:6px;right:6px;min-height:36px;width:36px;padding:0;border-radius:50%;border-width:1px;font-size:16px;color:var(--mute)}
 #tclear[hidden]{display:none}
 body.vgrp textarea{padding-right:46px}
+details>summary{list-style:none;cursor:pointer}
+details>summary::-webkit-details-marker{display:none}
+details>summary h2{display:flex;align-items:center;gap:8px}
+details>summary h2::before{content:'▸';font-size:18px}
+details[open]>summary h2::before{content:'▾'}
+details>summary small{font:500 15px Barlow,sans-serif;color:var(--mute)}
 </style>
 </head>
 <body>
@@ -202,7 +208,7 @@ body.vgrp textarea{padding-right:46px}
   <div class="selbar" id="selbar"><button id="selcancel">Abbrechen</button><button id="seldel" disabled>Löschen</button></div>
   <button id="donebtn" class="link" aria-expanded="false">Erledigt anzeigen</button>
   <div id="donelist" hidden></div>
-  <p class="small">Notiz antippen zum Ändern oder Löschen. Erledigte Notizen werden nach 7 Tagen gelöscht. <span id="st"></span> <span class="ver" id="ver">Version 35</span></p>
+  <p class="small">Notiz antippen zum Ändern oder Löschen. Erledigte Notizen werden nach 7 Tagen gelöscht. <span id="st"></span> <span class="ver" id="ver">Version 36</span></p>
   <pre id="log" hidden></pre>
 </main>
 <dialog id="adlg"><form id="aform">
@@ -244,9 +250,9 @@ body.vgrp textarea{padding-right:46px}
   <h2>Papierkorb</h2>
   <p class="hint">Gelöschte Tiere und Notizen bleiben 30 Tage hier und lassen sich wiederherstellen.</p>
   <div id="trlist"></div>
-  <h2>Wiederherstellungspunkte</h2>
+  <details id="rpbox"><summary><h2>Wiederherstellungspunkte <small id="rpn"></small></h2></summary>
   <p class="hint">Die App merkt sich jeden Tag automatisch den Stand aller Tiere, Gruppen und Notizen (die letzten 7 Tage). Zurücksetzen holt diesen Stand zurück – der jetzige Stand wird vorher selbst als Punkt gemerkt.</p>
-  <div id="rplist"></div>
+  <div id="rplist"></div></details>
   <h2>Sicherung</h2>
   <p class="hint">Alle Tiere und Notizen als Datei sichern – z. B. vor einem Handywechsel. Die Daten bleiben sonst nur auf diesem Handy.</p>
   <div class="frow"><button type="button" id="bsave">Sicherung speichern</button><button type="button" id="bload">Sicherung laden</button></div>
@@ -660,7 +666,7 @@ $('sgroups').addEventListener('click',e=>{const up=e.target.closest('[data-up]')
   if(rm&&!rm.disabled){GD.groups=GD.groups.filter(g=>g.id!==rm.dataset.rm);gsave();srender();grender()}});
 $('sadd').addEventListener('click',()=>{GD.groups.push({id:'g'+Date.now().toString(36),name:'Neue Gruppe',color:'#888888',cap:null});gsave();srender();grender();
   const ins=$('sgroups').querySelectorAll('input[data-k=name]');const last=ins[ins.length-1];if(last){last.focus();last.select()}});
-$('gset').addEventListener('click',()=>{$('neutage').value=neuTage;srender();trRender();rpRender();$('imsg').textContent='';$('bmsg').textContent='';$('sdlg').showModal()});
+$('gset').addEventListener('click',()=>{$('rpbox').open=false;$('neutage').value=neuTage;srender();trRender();rpRender();$('imsg').textContent='';$('bmsg').textContent='';$('sdlg').showModal()});
 $('sclose').addEventListener('click',()=>$('sdlg').close());
 $('neutage').addEventListener('change',e=>{const v=parseInt(e.target.value,10);neuTage=v>=0&&v<=60?v:3;e.target.value=neuTage;try{localStorage.setItem('stallnotizen.neuTage',neuTage)}catch(x){}grender()});
 // --- Tabelle (CSV) einlesen ---
@@ -759,7 +765,7 @@ function pSave(list){list=list.slice(0,8);for(;;){try{localStorage.setItem(PKEY,
 function pAdd(why){const l=pLoad();l.unshift({at:Date.now(),why:why||'',notes:JSON.parse(JSON.stringify(notes)),tiere:JSON.parse(JSON.stringify(GD))});pSave(l)}
 function pDaily(){const l=pLoad(),day=new Date().toDateString();if(!(GD.animals.length||notes.length))return;
   if(!l.some(p=>!p.why&&new Date(p.at).toDateString()===day)){pAdd('');const keep=pLoad();const auto=keep.filter(p=>!p.why).slice(0,7),manual=keep.filter(p=>p.why).slice(0,1);pSave([...auto,...manual].sort((a,b)=>b.at-a.at))}}
-function rpRender(){const l=pLoad();$('rplist').innerHTML=l.length?l.map((p,i)=>`<div class="tr"><span><b>${esc(fmtWhen(p.at))}</b>${p.why?' <small>('+esc(p.why)+')</small>':''}<br><small>${(p.tiere&&p.tiere.animals||[]).length} Tiere, ${(p.notes||[]).length} Notizen</small></span><button type="button" data-rp="${i}">Zurücksetzen</button></div>`).join(''):'<p class="hint">Noch kein Punkt vorhanden – der erste wird heute automatisch angelegt.</p>'}
+function rpRender(){const l=pLoad();$('rpn').textContent='('+l.length+')';$('rplist').innerHTML=l.length?l.map((p,i)=>`<div class="tr"><span><b>${esc(fmtWhen(p.at))}</b>${p.why?' <small>('+esc(p.why)+')</small>':''}<br><small>${(p.tiere&&p.tiere.animals||[]).length} Tiere, ${(p.notes||[]).length} Notizen</small></span><button type="button" data-rp="${i}">Zurücksetzen</button></div>`).join(''):'<p class="hint">Noch kein Punkt vorhanden – der erste wird heute automatisch angelegt.</p>'}
 $('rplist').addEventListener('click',ev=>{const b=ev.target.closest('[data-rp]');if(!b)return;
   if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Wirklich? Nochmal tippen';setTimeout(()=>{b.dataset.sure='';b.textContent='Zurücksetzen'},4000);return}
   const p=pLoad()[+b.dataset.rp];if(!p||!p.tiere)return;pAdd('vor dem Zurücksetzen');
