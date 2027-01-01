@@ -209,7 +209,7 @@ details>summary small{font:500 15px Barlow,sans-serif;color:var(--mute)}
   <div class="selbar" id="selbar"><button id="selcancel">Abbrechen</button><button id="seldel" disabled>Löschen</button></div>
   <button id="donebtn" class="link" aria-expanded="false">Erledigt anzeigen</button>
   <div id="donelist" hidden></div>
-  <p class="small">Notiz antippen zum Ändern oder Löschen. Erledigte Notizen werden nach 7 Tagen gelöscht. <span id="st"></span> <span class="ver" id="ver">Version 37</span></p>
+  <p class="small">Notiz antippen zum Ändern oder Löschen. Erledigte Notizen werden nach 7 Tagen gelöscht. <span id="st"></span> <span class="ver" id="ver">Version 38</span></p>
   <pre id="log" hidden></pre>
 </main>
 <dialog id="adlg"><form id="aform">
@@ -545,7 +545,7 @@ function arow(a,showG){const g=grpOf(a.g),p=a.plan&&grpOf(a.plan),on=gsel&&gsel.
   `<span class="asub">${subHtml(a)}${a.sex==='m'?' <span class="male" title="männlich">♂</span>':''}${a.note?' <span title="Notiz">✎</span>':''}</span>`+
   (a.born?`<span class="awhen"><span class="aage">${esc(age(a.born,groupUnit(g)))}</span><span class="aborn">geb. ${esc(fmtBorn(a.born))}</span></span>`:'')+
   (a.art&&(misfit(a)||showG)?`<span class="atag art-${a.art}">${artName(a.art)}</span>`:'')+(isNew(a)?`<span class="mvinfo">von ${esc((grpOf(a.mvFrom)||{}).name||'?')} · ${esc(agoTxt(a.mvAt))}</span>`:'')+(showG&&g?`<span class="gtag" style="--gc:${esc(g.color)}">${esc(g.name)}</span>`:'')+(p?`<span class="plan">→ ${esc(p.name)}</span>`:'')+'</div>'}
-function grender(){
+function grender(){$('glist').style.paddingBottom='';
   const q=T.value.trim().toLowerCase(),tot=GD.animals.length,np=GD.animals.filter(a=>a.plan).length;
   $('tclear').hidden=!T.value.trim();
   $('gtot').textContent=tot+(tot===1?' Tier':' Tiere');
@@ -568,7 +568,7 @@ function grender(){
 $('glist').addEventListener('click',e=>{
   const sb=e.target.closest('[data-sort]');if(sb){const k=sb.dataset.sort;if(gsort===k)gdir=-gdir;else{gsort=k;gdir=k==='age'?-1:1}
     try{localStorage.setItem('stallnotizen.sort',gsort+':'+gdir)}catch(x){}grender();return}
-  const gr=e.target.closest('.grow');if(gr){const id=gr.dataset.g;if(gopen.has(id)){gopen.delete(id);if(gselG===id)gsel=null}else gopen.add(id);grender();return}
+  const gr=e.target.closest('.grow');if(gr){const id=gr.dataset.g;if(gopen.has(id)){gopen.delete(id);if(gselG===id)gsel=null}else{gopen.add(id);grender();const h=document.querySelector('.grow[data-g="'+CSS.escape(id)+'"]');if(h)requestAnimationFrame(()=>{const gl=$('glist'),top=h.getBoundingClientRect().top+scrollY-6,need=top+innerHeight-document.documentElement.scrollHeight;gl.style.paddingBottom=need>0?need+'px':'';window.scrollTo({top,behavior:'smooth'})});return}grender();return}
   const gs=e.target.closest('[data-gsel]');if(gs){if(gsel&&gselG===gs.dataset.gsel)gsel=null;else{gsel=new Set();gselG=gs.dataset.gsel;$('gto').innerHTML=gopts();$('gto').value=nextGroup(gselG);$('gart').innerHTML=artOpts('Tierart setzen …')}grender();return}
   const ga=e.target.closest('[data-gadd]');if(ga){openAnimal(null,ga.dataset.gadd);return}
   const an=e.target.closest('.an');if(!an)return;const id=an.dataset.a;
