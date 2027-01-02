@@ -153,8 +153,16 @@ input[type=color]{width:42px;height:42px;padding:2px;border:2px solid var(--line
 .pgrp{margin:12px 0}
 .ph{font-weight:700;font-size:17px;margin-bottom:4px}
 .pc{border-left:6px solid var(--gc);padding-left:6px}
+.pnbtn{width:100%;min-height:48px;font:700 17px Barlow,sans-serif;border:2px dashed #c9a400;background:light-dark(#fffbe6,#2e2a14);color:var(--ink);border-radius:12px;margin:6px 0}
+.pnbox{border:2px solid #c9a400;border-radius:12px;padding:8px 10px;margin:6px 0;background:light-dark(#fffbe6,#2e2a14)}
+.pnl{font-weight:800;margin:8px 0 4px}
+.pnok{width:100%;margin:10px 0 4px}.pnok:disabled{opacity:.5}
+.pchips{display:flex;flex-wrap:wrap;gap:6px}
+.pchip{font:600 15px Barlow,sans-serif;border:2px solid var(--gc);border-left-width:8px;background:var(--bg);color:var(--ink);border-radius:10px;padding:6px 10px;min-height:42px;text-align:left}
+.pchip.on{background:var(--gc);color:#fff}.pchip small{font-weight:500}
+.prow.pon{background:light-dark(#fff3bf,#3a3316)}.pnage{margin-left:auto;font-size:13px;color:var(--mute);white-space:nowrap}
 .prow{display:flex;width:100%;gap:10px;align-items:center;text-align:start;border-width:1px;margin:4px 0;font-weight:500}
-.prow b{font-size:18px}
+.prow b{font-size:18px;white-space:nowrap}
 .prw{display:flex;gap:6px;align-items:stretch}.prw .prow{flex:1}
 .px{flex:none;width:48px;margin:4px 0;padding:0;border-width:1px;font-size:18px;color:var(--mute)}
 .prow.pdone{background:light-dark(#e6f4ea,#1f3326);border-color:#2f8f5b}.prow.pdone b,.prow.pdone span:not(.pbox){text-decoration:line-through;opacity:.7}
@@ -271,7 +279,7 @@ details>summary small{font:500 15px Barlow,sans-serif;color:var(--mute)}
   <div class="selbar" id="selbar"><button id="selcancel">Abbrechen</button><button id="seldel" disabled>Löschen</button></div>
   <button id="donebtn" class="link" aria-expanded="false">Erledigt anzeigen</button>
   <div id="donelist" hidden></div>
-  <p class="small">Notiz antippen zum Ändern oder Löschen. Erledigte Notizen werden nach 7 Tagen gelöscht. <span id="st"></span> <span class="ver" id="ver">Version 59</span></p>
+  <p class="small">Notiz antippen zum Ändern oder Löschen. Erledigte Notizen werden nach 7 Tagen gelöscht. <span id="st"></span> <span class="ver" id="ver">Version 60</span></p>
   <pre id="log" hidden></pre>
 </main>
 <dialog id="adlg"><form id="aform">
@@ -306,6 +314,7 @@ details>summary small{font:500 15px Barlow,sans-serif;color:var(--mute)}
   <p class="hint">Tier antippen, sobald es umgestellt ist. Nochmal antippen macht es rückgängig. ✕ = bleibt doch hier.</p>
   <p id="pstat" class="pstat"></p>
   <button type="button" id="prev" class="prevbtn"></button>
+  <div id="pnew"></div>
   <div id="plist"></div>
   <div id="pfs" class="pfs"></div>
   <div class="frow"><button type="button" id="pprint">Drucken</button><button type="button" id="pclear">Plan leeren</button></div>
@@ -455,7 +464,7 @@ function render(){
   $('donelist').hidden=!showDone||!!sel||!dl.length;
   $('donelist').innerHTML=showDone&&dl.length?noteHtml(dl,false):'';
 }
-function toast(msg,undo){last=undo;$('tm').textContent=msg;$('toast').style.display='flex';clearTimeout(toast.h);toast.h=setTimeout(()=>{$('toast').style.display='none';last=null},6000)}
+function toast(msg,undo){{const t=$('toast'),d=[...document.querySelectorAll('dialog[open]')].pop()||document.body;if(t.parentNode!==d)d.appendChild(t)}last=undo;$('tm').textContent=msg;$('toast').style.display='flex';clearTimeout(toast.h);toast.h=setTimeout(()=>{$('toast').style.display='none';last=null},6000)}
 function doSave(){
   if(rub==='grp')return false;
   const t=fixT(T.value.trim());if(!t)return false;
@@ -783,7 +792,27 @@ $('gadd').addEventListener('click',()=>openAnimal(null));
 const artOdd=(a,t)=>!!(a.art&&t&&t.art&&a.art!==t.art&&(ARANK[a.art]>ARANK[t.art]||t.art==='kuh'));
 function planTag(a){const t=grpOf(a.plan);return artOdd(a,t)?`<span class="atag art-${a.art}">${artName(a.art)}</span>`:''}
 let pRev=false;try{pRev=localStorage.getItem('stallnotizen.planrev')==='1'}catch(e){}
-let pDone=new Map(),pAddK=null;
+let pDone=new Map(),pAddK=null,pNew=null;
+// Umstellplan direkt hier erstellen: Von-Gruppe → Nach-Gruppe → Tiere antippen
+function pnRender(){const G=GD.groups,cnt=id=>GD.animals.filter(a=>a.g===id).length;
+  if(!pNew){$('pnew').innerHTML='<button type="button" class="pnbtn" data-nstart>＋ Tiere zum Plan hinzufügen</button>';return}
+  const chip=(g,on,attr)=>`<button type="button" class="pchip${on?' on':''}" style="--gc:${esc(g.color)}" ${attr}="${esc(g.id)}">${esc(g.name)}${attr==='data-nf'?' <small>('+cnt(g.id)+')</small>':''}</button>`;
+  let h='<div class="pnbox"><p class="pnl">1. Von welcher Gruppe?</p><div class="pchips">'+G.filter(g=>cnt(g.id)).map(g=>chip(g,pNew.f===g.id,'data-nf')).join('')+'</div>';
+  if(pNew.f){h+='<p class="pnl">2. Nach welcher Gruppe?</p><div class="pchips">'+G.filter(g=>g.id!==pNew.f).map(g=>chip(g,pNew.t===g.id,'data-nt')).join('')+'</div>';
+    const cand=GD.animals.filter(a=>a.g===pNew.f&&!a.plan).sort(sorter(gsort,gdir));
+    h+='<p class="pnl">3. Tiere antippen:</p>'+(cand.length?cand.map(a=>{const on=pNew.sel.has(a.id);return `<button type="button" class="prow${on?' pon':''}" data-ns="${esc(a.id)}"><span class="pbox">${on?'✓':''}</span><b class="${a.zw?'zw':''}">${mainHtml(a)}</b><span>${subHtml(a)}</span>${a.born?`<span class="pnage">${esc(age(a.born,groupUnit(grpOf(a.g))))}</span>`:''}</button>`}).join(''):'<p class="hint">Alle Tiere dieser Gruppe sind schon im Plan.</p>')}
+  const n=pNew.sel.size,t=grpOf(pNew.t);
+  h+=`<button type="button" class="mvbig mvplan pnok" data-nok ${n&&t?'':'disabled'}>${n?'📋 '+n+(n===1?' Tier':' Tiere')+' in den Plan':'📋 Tiere oben antippen'}</button><button type="button" class="link" data-ncancel>Fertig – Auswahl schließen</button></div>`;
+  $('pnew').innerHTML=h}
+$('pnew').addEventListener('click',e=>{const d=e.target.closest('button');if(!d||d.disabled)return;const D=d.dataset;
+  if('nstart' in D){pNew={f:null,t:null,sel:new Set()}}
+  else if(D.nf){if(pNew.f!==D.nf){pNew.f=D.nf;pNew.t=nextGroup(D.nf);pNew.sel=new Set()}}
+  else if(D.nt){pNew.t=D.nt}
+  else if(D.ns){pNew.sel.has(D.ns)?pNew.sel.delete(D.ns):pNew.sel.add(D.ns)}
+  else if('ncancel' in D){pNew=null}
+  else if('nok' in D){const t=grpOf(pNew.t),as=GD.animals.filter(a=>pNew.sel.has(a.id));if(!t||!as.length)return;as.forEach(a=>a.plan=t.id);pNew.sel=new Set();gsave();prender();grender();
+    toast(as.length+(as.length===1?' Tier':' Tiere')+' im Umstellplan → '+t.name,()=>{as.forEach(a=>delete a.plan);gsave();prender();grender()})}
+  pnRender()});
 function planMap(){const map=new Map(),gi=id=>{const i=GD.groups.findIndex(g=>g.id===id);return i<0?99:i},d=pRev?-1:1,items=[];
   for(const a of GD.animals)if(a.plan&&grpOf(a.plan)&&!pDone.has(a.id))items.push({a,k:a.g+'>'+a.plan,done:false});
   for(const [id,r] of pDone){const a=GD.animals.find(x=>x.id===id);if(a)items.push({a:r.om[3]&&!a.tr?{...a,tr:r.om[3]}:a,k:r.k,done:true})}
@@ -800,11 +829,11 @@ function prender(){let h='';const G=GD.groups,map=planMap();let tot=0,dn=0;
       h+=`<div class="ppick">${cand.length?'<p class="hint">Tier antippen, das stattdessen mitkommt:</p>'+cand.map(a=>`<button type="button" class="prow" data-pa="${esc(a.id)}"><span>+</span><b class="${a.zw?'zw':''}">${mainHtml(a)}</b><span>${subHtml(a)}</span></button>`).join(''):'<p class="hint">Keine weiteren Tiere in dieser Gruppe.</p>'}</div>`}
     h+='</div>'}
   $('pstat').textContent=tot?dn+' von '+tot+' erledigt':'';
-  $('plist').innerHTML=h||'<p class="empty">Noch keine Tiere vorgemerkt. So geht’s: In einer Gruppe ein Tier lange drücken, weitere Tiere antippen, dann unten „📋 In den Umstellplan“.</p>'}
+  $('plist').innerHTML=h||'<p class="empty">Noch keine Tiere vorgemerkt. Oben auf „＋ Tiere zum Plan hinzufügen“ tippen – oder in einer Gruppe ein Tier lange drücken, weitere antippen, dann „📋 In den Umstellplan“.</p>';pnRender()}
 function pTick(a,k){const og=a.g,op=a.plan,oa=a.art,om=mvSnap(a);pDone.set(a.id,{k,og,op,oa,om});a.g=a.plan;delete a.plan;promote(a,grpOf(a.g));markMoved(a,og)}
-$('gplan').addEventListener('click',()=>{pDone.clear();pAddK=null;pfRender();prender();$('pdlg').showModal()});
+$('gplan').addEventListener('click',()=>{pDone.clear();pAddK=null;pNew=GD.animals.some(a=>a.plan)?null:{f:null,t:null,sel:new Set()};pfRender();prender();$('pdlg').showModal()});
 $('pclose').addEventListener('click',()=>$('pdlg').close());
-$('pdlg').addEventListener('close',()=>{pDone.clear();pAddK=null});
+$('pdlg').addEventListener('close',()=>{pDone.clear();pAddK=null;pNew=null});
 $('prev').addEventListener('click',()=>{pRev=!pRev;try{localStorage.setItem('stallnotizen.planrev',pRev?'1':'0')}catch(e){}prender()});
 $('plist').addEventListener('click',e=>{const find=id=>GD.animals.find(x=>x.id===id);
   const px=e.target.closest('[data-px]');if(px){const a=find(px.dataset.px);if(!a)return;const op=a.plan;delete a.plan;gsave();prender();grender();toast(mainId(a)+' bleibt in '+grpOf(a.g).name,()=>{a.plan=op;gsave();prender()});return}
