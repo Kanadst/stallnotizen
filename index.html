@@ -265,7 +265,7 @@ details>summary small{font:500 15px Barlow,sans-serif;color:var(--mute)}
   <div class="selbar" id="selbar"><button id="selcancel">Abbrechen</button><button id="seldel" disabled>Löschen</button></div>
   <button id="donebtn" class="link" aria-expanded="false">Erledigt anzeigen</button>
   <div id="donelist" hidden></div>
-  <p class="small">Notiz antippen zum Ändern oder Löschen. Erledigte Notizen werden nach 7 Tagen gelöscht. <span id="st"></span> <span class="ver" id="ver">Version 50</span></p>
+  <p class="small">Notiz antippen zum Ändern oder Löschen. Erledigte Notizen werden nach 7 Tagen gelöscht. <span id="st"></span> <span class="ver" id="ver">Version 51</span></p>
   <pre id="log" hidden></pre>
 </main>
 <dialog id="adlg"><form id="aform">
@@ -594,8 +594,9 @@ const noteLabel=a=>a.hb?'Halsband '+a.hb+(om4(a)?' ('+om4(a)+')':''):a.tr?'Kalb 
 // Mindestalter der Gruppe (z. B. Tränkeautomat ab 42 Tagen): wie viele Tage fehlen noch?
 const todayISO=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
 // Enthornen: nur in Gruppen mit horn-Kennzeichen (Kälberboxen, Tränkeautomat), nur weibliche Tiere
-const hornGrp=a=>a.sex!=='m'&&!!(grpOf(a.g)||{}).horn;
-const hornDue=a=>a.sex!=='m'&&!a.horn&&(!!(grpOf(a.g)||{}).horn||!!a.hornMiss);
+// Stiere und Zwitter werden nicht enthornt
+const hornGrp=a=>a.sex!=='m'&&!a.zw&&!!(grpOf(a.g)||{}).horn;
+const hornDue=a=>a.sex!=='m'&&!a.zw&&!a.horn&&(!!(grpOf(a.g)||{}).horn||!!a.hornMiss);
 const hornLos=a=>hornGrp(a)&&a.horn==='hl';
 function youngBy(a,g){g=g||grpOf(a.g);if(!g||!g.minD||!a.born)return 0;const d=ageDays(a.born);return d<g.minD?g.minD-d:0}
 function ageDays(b){const [y,m,d]=b.split('-').map(Number),now=new Date();return Math.max(0,Math.round((new Date(now.getFullYear(),now.getMonth(),now.getDate())-new Date(y,m-1,d))/864e5))}
@@ -682,7 +683,7 @@ function promote(a,g){if(!g||!g.art)return;if(!a.art){a.art=g.art;return}if(g.ar
 // Frisch umgestellt: Markierung für einstellbare Tage
 let neuTage=3;try{const v=parseInt(localStorage.getItem('stallnotizen.neuTage'),10);if(v>=0)neuTage=v}catch(e){}
 // verlässt ein weibliches Kalb die Enthorn-Gruppen, ohne enthornt/hornlos zu sein → bleibt „enthornen“ auch später
-function markMoved(a,from){if(from&&from!==a.g){a.mvAt=Date.now();a.mvFrom=from;if(a.sex!=='m'&&!a.horn&&(grpOf(from)||{}).horn&&!(grpOf(a.g)||{}).horn)a.hornMiss=true}}
+function markMoved(a,from){if(from&&from!==a.g){a.mvAt=Date.now();a.mvFrom=from;if(a.sex!=='m'&&!a.zw&&!a.horn&&(grpOf(from)||{}).horn&&!(grpOf(a.g)||{}).horn)a.hornMiss=true}}
 const mvSnap=a=>[a.mvAt,a.mvFrom,a.hornMiss],mvBack=(a,s)=>{if(s[0]){a.mvAt=s[0];a.mvFrom=s[1]}else{delete a.mvAt;delete a.mvFrom}if(s[2])a.hornMiss=true;else delete a.hornMiss};
 const agoTxt=t=>{const d=Math.floor((new Date().setHours(0,0,0,0)-new Date(t).setHours(0,0,0,0))/864e5);return d<=0?'heute':d===1?'gestern':'vor '+d+' Tagen'};
 const isNew=a=>!!(a.mvAt&&neuTage>0&&Date.now()-a.mvAt<neuTage*864e5);
@@ -743,8 +744,8 @@ F('save').addEventListener('click',()=>{const n=anew,a=saveAnimal();if(!a)return
 F('cancel').addEventListener('click',()=>$('adlg').close());
 F('g').addEventListener('change',()=>{if(anew){F('art').value=(grpOf(F('g').value)||{}).art||'';F('calved').hidden=F('art').value!=='kalbin'}});
 F('art').addEventListener('change',()=>F('calved').hidden=F('art').value!=='kalbin');
-function hornUI(){F('hornrow').hidden=F('sex').value==='m'||!((grpOf(F('g').value)||{}).horn||(acur&&acur.hornMiss&&!acur.horn));F('hornAtl').hidden=F('horn').value!=='e'}
-F('sex').addEventListener('change',hornUI);F('g').addEventListener('change',hornUI);F('horn').addEventListener('change',()=>{if(F('horn').value==='e'&&!F('hornAt').value)F('hornAt').value=todayISO();hornUI()});
+function hornUI(){F('hornrow').hidden=F('sex').value==='m'||F('zw').checked||!((grpOf(F('g').value)||{}).horn||(acur&&acur.hornMiss&&!acur.horn));F('hornAtl').hidden=F('horn').value!=='e'}
+F('sex').addEventListener('change',hornUI);F('zw').addEventListener('change',hornUI);F('g').addEventListener('change',hornUI);F('horn').addEventListener('change',()=>{if(F('horn').value==='e'&&!F('hornAt').value)F('hornAt').value=todayISO();hornUI()});
 F('calved').addEventListener('click',()=>{F('art').value='kuh';const a=saveAnimal();if(!a)return;$('adlg').close();clearSearch();grender();toast(mainId(a)+' ist jetzt Kuh',()=>{a.art='kalbin';gsave()})});
 $('aform').addEventListener('submit',e=>e.preventDefault());
 F('del').addEventListener('click',()=>{const a=acur;if(!a)return;
