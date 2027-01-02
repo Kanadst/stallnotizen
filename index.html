@@ -225,6 +225,7 @@ dialog h2:focus{outline:none}
 
 .awhen.young .aage{background:#e8590c;color:#fff;border-radius:8px;padding:0 6px}.awhen.young .aborn{color:#c2410c;font-weight:700}
 .an.isnew{background:light-dark(#e6f4ea,#1f3326);box-shadow:inset 4px 0 0 #2f8f5b}
+.gcnt .hh,.gcnt .hy{display:inline-block;white-space:nowrap;color:#fff;font-weight:700;border-radius:6px;padding:0 5px;margin:1px 0;background:#7a4a1e}.gcnt .hy{background:#e8590c}
 .hdue{font-size:11px;font-weight:800;background:#7a4a1e;color:#fff;border-radius:6px;padding:1px 5px}.hlos{font-size:11px;font-weight:700;border:1.5px solid #7a4a1e;color:#7a4a1e;border-radius:6px;padding:0 4px}
 #f-hornAtl[hidden],#f-hornrow[hidden]{display:none!important}
 .nmv{font-size:11px;font-weight:800;background:#2f8f5b;color:#fff;border-radius:6px;padding:1px 5px;letter-spacing:.05em}
@@ -269,7 +270,7 @@ details>summary small{font:500 15px Barlow,sans-serif;color:var(--mute)}
   <div class="selbar" id="selbar"><button id="selcancel">Abbrechen</button><button id="seldel" disabled>Löschen</button></div>
   <button id="donebtn" class="link" aria-expanded="false">Erledigt anzeigen</button>
   <div id="donelist" hidden></div>
-  <p class="small">Notiz antippen zum Ändern oder Löschen. Erledigte Notizen werden nach 7 Tagen gelöscht. <span id="st"></span> <span class="ver" id="ver">Version 53</span></p>
+  <p class="small">Notiz antippen zum Ändern oder Löschen. Erledigte Notizen werden nach 7 Tagen gelöscht. <span id="st"></span> <span class="ver" id="ver">Version 54</span></p>
   <pre id="log" hidden></pre>
 </main>
 <dialog id="adlg"><form id="aform">
@@ -648,7 +649,7 @@ function grender(){$('glist').style.paddingBottom='';
   else{
     if(!tot)h='<p class="empty">Noch keine Tiere eingetragen. Über „+ Tier“ einzeln anlegen oder unter „Gruppen &amp; Daten“ eine Tabelle vom PC einlesen.</p>';
     for(const g of GD.groups){const as=GD.animals.filter(a=>a.g===g.id).sort(sorter(gsort,gdir)),n=as.length,open=gopen.has(g.id),m=as.filter(a=>a.sex==='m').length,mf={};as.filter(misfit).forEach(a=>mf[a.art]=(mf[a.art]||0)+1);
-      const extra=[...Object.entries(mf).map(([k,c])=>c+' '+(c===1?artName(k):artPl(k))),m?m+' ♂':'',(z=>z?z+' Zwitter':'')(as.filter(a=>a.zw).length),(k=>k?k+' neu':'')(as.filter(isNew).length),(k=>k?k+' unter '+g.minD+' Tg.':'')(as.filter(a=>youngBy(a,g)).length),(k=>k?k+' zu enthornen':'')(as.filter(hornDue).length)].filter(Boolean).join(', ');
+      const extra=[...Object.entries(mf).map(([k,c])=>c+' '+(c===1?artName(k):artPl(k))),m?m+' ♂':'',(z=>z?z+' Zwitter':'')(as.filter(a=>a.zw).length),(k=>k?k+' neu':'')(as.filter(isNew).length),(k=>k?'<b class="hy">'+k+' unter '+g.minD+' Tg.</b>':'')(as.filter(a=>youngBy(a,g)).length),(k=>k?'<b class="hh">'+k+' zu enthornen</b>':'')(as.filter(hornDue).length)].filter(Boolean).join(', ');
       h+=`<div class="grp" style="--gc:${esc(g.color)}"><button class="grow" data-g="${esc(g.id)}" aria-expanded="${open}"><span class="gname">${open?'▾':'▸'} ${esc(g.name)}</span>`+
         `<span class="gcnt${g.cap&&n>g.cap?' full':''}">${n}${g.cap?' / '+g.cap:''}${extra?` <small>(${extra})</small>`:''}</span></button>`;
       if(open)h+=`<div class="glist"><div class="gtools"><button class="link" data-gsel="${esc(g.id)}">${gsel?'Auswahl beenden':'Mehrere auswählen'}</button><button class="link" data-gprint="${esc(g.id)}">Drucken</button><button class="link" data-gadd="${esc(g.id)}">+ Tier</button></div>`+(n>1?shead():'')+
