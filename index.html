@@ -271,7 +271,7 @@ details>summary small{font:500 15px Barlow,sans-serif;color:var(--mute)}
   <div class="selbar" id="selbar"><button id="selcancel">Abbrechen</button><button id="seldel" disabled>Löschen</button></div>
   <button id="donebtn" class="link" aria-expanded="false">Erledigt anzeigen</button>
   <div id="donelist" hidden></div>
-  <p class="small">Notiz antippen zum Ändern oder Löschen. Erledigte Notizen werden nach 7 Tagen gelöscht. <span id="st"></span> <span class="ver" id="ver">Version 58</span></p>
+  <p class="small">Notiz antippen zum Ändern oder Löschen. Erledigte Notizen werden nach 7 Tagen gelöscht. <span id="st"></span> <span class="ver" id="ver">Version 59</span></p>
   <pre id="log" hidden></pre>
 </main>
 <dialog id="adlg"><form id="aform">
@@ -577,6 +577,9 @@ try{if(!localStorage.getItem('stallnotizen.horn1')){for(const g of GD.groups)if(
 try{if(!localStorage.getItem('stallnotizen.mindest1')){for(const g of GD.groups)if(g.minD===undefined&&/traenk/.test(norm(g.name)))g.minD=42;localStorage.setItem(GKEY,JSON.stringify(GD));localStorage.setItem('stallnotizen.mindest1','1')}}catch(e){}
 try{if(!localStorage.getItem('stallnotizen.einheit1')){for(const g of GD.groups)if(g.unit===undefined||g.unit===null){const n=norm(g.name);g.unit=/kaelberbox|traenk/.test(n)?'d':'y'}
   localStorage.setItem(GKEY,JSON.stringify(GD));localStorage.setItem('stallnotizen.einheit1','1')}}catch(e){}
+// Gruppen, in denen der Tränke-Gurt abgenommen ist (entwöhnt): Kennzeichen merken, damit es auch nach dem Umbenennen gilt
+for(const g of GD.groups)if(g.gurtWeg===undefined&&/entwoehn/.test(norm(g.name)))g.gurtWeg=true;
+const gurtWeg=g=>!!g&&(g.gurtWeg??/entwoehn/.test(norm(g.name)));
 const misfit=a=>{const g=grpOf(a.g);return !!(a.art&&g&&g.art&&a.art!==g.art)};
 const gsave=()=>{try{localStorage.setItem(GKEY,JSON.stringify(GD))}catch(e){status('Speichern fehlgeschlagen!')}markChange();$('r-grp').textContent='Gruppen ('+GD.animals.length+')'};
 let gopen=new Set(),gsort='age',gdir=-1,gsel=null,gselG=null,acur=null,anew=null;
@@ -693,8 +696,11 @@ function promote(a,g){if(!g||!g.art)return;if(!a.art){a.art=g.art;return}if(g.ar
 // Frisch umgestellt: Markierung für einstellbare Tage
 let neuTage=3;try{const v=parseInt(localStorage.getItem('stallnotizen.neuTage'),10);if(v>=0)neuTage=v}catch(e){}
 // verlässt ein weibliches Kalb die Enthorn-Gruppen, ohne enthornt/hornlos zu sein → bleibt „enthornen“ auch später
-function markMoved(a,from){if(from&&from!==a.g){a.mvAt=Date.now();a.mvFrom=from;if(a.sex!=='m'&&!a.zw&&!a.horn&&(grpOf(from)||{}).horn&&!(grpOf(a.g)||{}).horn)a.hornMiss=true}}
-const mvSnap=a=>[a.mvAt,a.mvFrom,a.hornMiss],mvBack=(a,s)=>{if(s[0]){a.mvAt=s[0];a.mvFrom=s[1]}else{delete a.mvAt;delete a.mvFrom}if(s[2])a.hornMiss=true;else delete a.hornMiss};
+function markMoved(a,from){if(from&&from!==a.g){a.mvAt=Date.now();a.mvFrom=from;if(a.sex!=='m'&&!a.zw&&!a.horn&&(grpOf(from)||{}).horn&&!(grpOf(a.g)||{}).horn)a.hornMiss=true;
+  // entwöhnt: Gurt-Nummer wird frei – außer sie ist das einzige Kennzeichen des Kalbes
+  if(a.tr&&gurtWeg(grpOf(a.g))&&(a.hb||digits(a.om)||a.name))delete a.tr}}
+const gurtFrei=trs=>{const l=trs.filter(Boolean);return !l.length?'':l.length===1?' · Gurt '+l[0]+' ist frei':' · '+l.length+' Gurte frei'};
+const mvSnap=a=>[a.mvAt,a.mvFrom,a.hornMiss,a.tr],mvBack=(a,s)=>{if(s[0]){a.mvAt=s[0];a.mvFrom=s[1]}else{delete a.mvAt;delete a.mvFrom}if(s[2])a.hornMiss=true;else delete a.hornMiss;if(s[3])a.tr=s[3]};
 const agoTxt=t=>{const d=Math.floor((new Date().setHours(0,0,0,0)-new Date(t).setHours(0,0,0,0))/864e5);return d<=0?'heute':d===1?'gestern':'vor '+d+' Tagen'};
 const isNew=a=>!!(a.mvAt&&neuTage>0&&Date.now()-a.mvAt<neuTage*864e5);
 let gTo=null,gMore=false;
@@ -705,7 +711,7 @@ function nextGroup(id){const i=GD.groups.findIndex(g=>g.id===id),G=GD.groups;if(
 function moveSel(to,plan){const g=grpOf(to);if(!gsel||!gsel.size||!g)return;
   const as=GD.animals.filter(a=>gsel.has(a.id)),prev=as.map(a=>[a,a.g,a.plan]);
   const prevArt=as.map(a=>a.art),prevMv=as.map(mvSnap);as.forEach(a=>{if(plan)a.plan=a.g===to?null:to;else{const f=a.g;a.g=to;a.plan=null;promote(a,g);markMoved(a,f)}});gsel=null;if(rub==='grp')T.value='';gsave();grender();
-  const yg=as.filter(a=>youngBy(a,g)).length;toast(as.length+(as.length===1?' Tier':' Tiere')+(plan?' im Umstellplan → ':' umgestellt → ')+g.name+(yg?' · Achtung: '+yg+(yg===1?' Kalb':' Kälber')+' unter '+g.minD+' Tagen':'')+((k=>k?' · '+k+' noch nicht enthornt':'')(plan?0:as.filter(a=>a.hornMiss&&!a.horn&&!g.horn).length)),()=>{prev.forEach(([a,og,op],i)=>{a.g=og;a.plan=op;if(prevArt[i])a.art=prevArt[i];else delete a.art;mvBack(a,prevMv[i])});gsave()})}
+  const yg=as.filter(a=>youngBy(a,g)).length;toast(as.length+(as.length===1?' Tier':' Tiere')+(plan?' im Umstellplan → ':' umgestellt → ')+g.name+(yg?' · Achtung: '+yg+(yg===1?' Kalb':' Kälber')+' unter '+g.minD+' Tagen':'')+((k=>k?' · '+k+' noch nicht enthornt':'')(plan?0:as.filter(a=>a.hornMiss&&!a.horn&&!g.horn).length))+gurtFrei(as.map((a,i)=>a.tr?'':prevMv[i][3])),()=>{prev.forEach(([a,og,op],i)=>{a.g=og;a.plan=op;if(prevArt[i])a.art=prevArt[i];else delete a.art;mvBack(a,prevMv[i])});gsave()})}
 $('gmove').addEventListener('click',()=>moveSel(gTo,false));
 $('gmark').addEventListener('click',()=>moveSel(gTo,true));
 $('pbanner').addEventListener('click',()=>$('gplan').click());
@@ -737,7 +743,7 @@ function openAnimal(id,g){
 }
 function quickMove(to){const a=acur,g=grpOf(to);if(!a||!g||to===a.g)return;const before=JSON.parse(JSON.stringify(a));
   F('g').value=to;seitUI();if(F('plan').value===to)F('plan').value='';const r=saveAnimal();if(!r)return;promote(r,g);gsave();$('adlg').close();clearSearch();grender();
-  toast(mainId(r)+' umgestellt → '+g.name+(youngBy(r,g)?' · Achtung: erst '+ageDays(r.born)+' Tage alt (ab '+g.minD+')':'')+(r.hornMiss&&!r.horn&&!g.horn?' · noch nicht enthornt':''),()=>{for(const k of Object.keys(r))delete r[k];Object.assign(r,before);gsave()})}
+  toast(mainId(r)+' umgestellt → '+g.name+(youngBy(r,g)?' · Achtung: erst '+ageDays(r.born)+' Tage alt (ab '+g.minD+')':'')+(r.hornMiss&&!r.horn&&!g.horn?' · noch nicht enthornt':'')+gurtFrei([r.tr?'':before.tr]),()=>{for(const k of Object.keys(r))delete r[k];Object.assign(r,before);gsave()})}
 $('aqgo').addEventListener('click',()=>quickMove($('aqgo').dataset.to));
 $('aqmore').addEventListener('click',()=>{const h=$('aqother').hidden;$('aqother').hidden=!h;$('aqmore').textContent=(h?'▾':'▸')+' andere Gruppe …'});
 $('aqother').addEventListener('click',e=>{const b=e.target.closest('[data-to]');if(b&&!b.disabled)quickMove(b.dataset.to)});
@@ -753,7 +759,8 @@ function saveAnimal(){const v=readAnimal();if(!v)return null;
   const fromG=acur&&acur.g;Object.assign(a,v);if(fromG)markMoved(a,fromG);
   {const sv=F('seit').value;if(!F('seitl').hidden&&sv!==F('seit').dataset.orig){if(sv){const [y,m,d]=sv.split('-').map(Number);a.mvAt=new Date(y,m-1,d,12).getTime()}else{delete a.mvAt;delete a.mvFrom}}}for(const k of Object.keys(a))if(a[k]===''||a[k]===null)delete a[k];
   gsave();acur=a;return a}
-F('save').addEventListener('click',()=>{const n=anew,a=saveAnimal();if(!a)return;$('adlg').close();clearSearch();gopen.add(a.g);grender();toast(n?'Tier angelegt':'Gespeichert',null)});
+F('save').addEventListener('click',()=>{const n=anew,b=acur&&JSON.parse(JSON.stringify(acur)),a=saveAnimal();if(!a)return;$('adlg').close();clearSearch();gopen.add(a.g);grender();
+  const fr=b&&b.g!==a.g&&!a.tr?gurtFrei([digits(F('tr').value)]):'';toast((n?'Tier angelegt':'Gespeichert')+fr,fr?()=>{for(const k of Object.keys(a))delete a[k];Object.assign(a,b);gsave()}:null)});
 F('cancel').addEventListener('click',()=>$('adlg').close());
 F('g').addEventListener('change',()=>{if(anew){F('art').value=(grpOf(F('g').value)||{}).art||'';F('calved').hidden=F('art').value!=='kalbin'}});
 F('art').addEventListener('change',()=>F('calved').hidden=F('art').value!=='kalbin');
@@ -779,7 +786,7 @@ let pRev=false;try{pRev=localStorage.getItem('stallnotizen.planrev')==='1'}catch
 let pDone=new Map(),pAddK=null;
 function planMap(){const map=new Map(),gi=id=>{const i=GD.groups.findIndex(g=>g.id===id);return i<0?99:i},d=pRev?-1:1,items=[];
   for(const a of GD.animals)if(a.plan&&grpOf(a.plan)&&!pDone.has(a.id))items.push({a,k:a.g+'>'+a.plan,done:false});
-  for(const [id,r] of pDone){const a=GD.animals.find(x=>x.id===id);if(a)items.push({a,k:r.k,done:true})}
+  for(const [id,r] of pDone){const a=GD.animals.find(x=>x.id===id);if(a)items.push({a:r.om[3]&&!a.tr?{...a,tr:r.om[3]}:a,k:r.k,done:true})}
   const kf=k=>k.split('>').map(gi);items.sort((x,y)=>{const [xf,xt]=kf(x.k),[yf,yt]=kf(y.k);return d*(xf-yf)||d*(xt-yt)||SORTS.hb(x.a,y.a)});
   for(const it of items){if(!map.has(it.k))map.set(it.k,[]);map.get(it.k).push(it)}return map}
 function prender(){let h='';const G=GD.groups,map=planMap();let tot=0,dn=0;
@@ -912,7 +919,7 @@ function gvoice(text){const t=fixT(text);
   const plan=/vormerk|umstellplan/i.test(t),prev=found.map(a=>[a,a.g,a.plan,a.art,mvSnap(a)]);
   found.forEach(a=>{if(plan)a.plan=a.g===g.id?null:g.id;else{const f=a.g;a.g=g.id;delete a.plan;promote(a,g);markMoved(a,f)}});
   gsave();T.value='';gopen.add(g.id);grender();
-  toast(found.map(mainId).join(', ')+(plan?' vorgemerkt → ':' → ')+g.name+(miss.length?' (nicht gefunden: '+miss.join(', ')+')':''),()=>{prev.forEach(([a,og,op,oa,om])=>{mvBack(a,om);a.g=og;if(op)a.plan=op;else delete a.plan;if(oa)a.art=oa;else delete a.art});gsave()})}
+  toast(found.map(mainId).join(', ')+(plan?' vorgemerkt → ':' → ')+g.name+(miss.length?' (nicht gefunden: '+miss.join(', ')+')':'')+gurtFrei(prev.map(p=>p[0].tr?'':p[4][3])),()=>{prev.forEach(([a,og,op,oa,om])=>{mvBack(a,om);a.g=og;if(op)a.plan=op;else delete a.plan;if(oa)a.art=oa;else delete a.art});gsave()})}
 // Notiz zu einem Tier: in Stall oder Behandlungen wechseln, Tier-Nummer schon eingetragen
 function noteFor(r,prefix){rub=r;try{localStorage.setItem('stallnotizen.rubrik',r)}catch(e){}sel=null;openId=null;render();
   T.value=prefix;window.scrollTo({top:0});$('mh').textContent='Jetzt „Sprechen“ tippen oder weiterschreiben – das Tier ist schon eingetragen.'}
