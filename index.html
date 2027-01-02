@@ -221,6 +221,8 @@ dialog h2:focus{outline:none}
 
 .awhen.young .aage{background:#e8590c;color:#fff;border-radius:8px;padding:0 6px}.awhen.young .aborn{color:#c2410c;font-weight:700}
 .an.isnew{background:light-dark(#e6f4ea,#1f3326);box-shadow:inset 4px 0 0 #2f8f5b}
+.hdue{font-size:11px;font-weight:800;background:#7a4a1e;color:#fff;border-radius:6px;padding:1px 5px}.hlos{font-size:11px;font-weight:700;border:1.5px solid #7a4a1e;color:#7a4a1e;border-radius:6px;padding:0 4px}
+#f-hornAtl[hidden],#f-hornrow[hidden]{display:none!important}
 .nmv{font-size:11px;font-weight:800;background:#2f8f5b;color:#fff;border-radius:6px;padding:1px 5px;letter-spacing:.05em}
 .amv{margin:-4px 0 8px;color:#2f8f5b;font-weight:600;font-size:15px}.amv[hidden]{display:none}
 .mvinfo{flex-basis:100%;font-size:13px;color:#2f8f5b;font-weight:600;margin-top:-2px}
@@ -256,14 +258,14 @@ details>summary small{font:500 15px Barlow,sans-serif;color:var(--mute)}
     <div class="gtop"><b id="gtot">0 Tiere</b><button id="gplan" class="link">Umstellplan</button><button id="gadd" class="link">+ Tier</button><button id="gset" class="link">Gruppen &amp; Daten</button></div>
     <button id="pbanner" class="pbanner" hidden></button>
     <div id="glist"></div>
-    <div id="gbar" class="gbar" hidden><span id="gbarn"></span><button id="gmove" class="pri mvbig"></button><button id="gmark" class="mvbig mvplan"></button><div id="gother" class="mvother" hidden></div><div class="gbrow"><button id="gmore" class="link">▸ andere Gruppe …</button></div><div class="gbrow"><select id="gart" aria-label="Tierart setzen"></select><button id="gcancel" class="link">Abbrechen</button></div></div>
+    <div id="gbar" class="gbar" hidden><span id="gbarn"></span><button id="gmove" class="pri mvbig"></button><button id="gmark" class="mvbig mvplan"></button><div id="gother" class="mvother" hidden></div><div class="gbrow"><button id="gmore" class="link">▸ andere Gruppe …</button></div><div class="gbrow"><select id="gart" aria-label="Tierart setzen"></select><select id="ghorn" aria-label="Hörner setzen"><option value="">Hörner …</option><option value="e">enthornt (heute)</option><option value="hl">hornlos</option><option value="-">noch enthornen</option></select><button id="gcancel" class="link">Abbrechen</button></div></div>
   </section>
   <div class="lhead"><b id="ocount">Offen</b><button id="selall" class="link" hidden>Alle auswählen</button><button id="selbtn" class="link">Mehrere löschen</button></div>
   <div id="list"></div>
   <div class="selbar" id="selbar"><button id="selcancel">Abbrechen</button><button id="seldel" disabled>Löschen</button></div>
   <button id="donebtn" class="link" aria-expanded="false">Erledigt anzeigen</button>
   <div id="donelist" hidden></div>
-  <p class="small">Notiz antippen zum Ändern oder Löschen. Erledigte Notizen werden nach 7 Tagen gelöscht. <span id="st"></span> <span class="ver" id="ver">Version 47</span></p>
+  <p class="small">Notiz antippen zum Ändern oder Löschen. Erledigte Notizen werden nach 7 Tagen gelöscht. <span id="st"></span> <span class="ver" id="ver">Version 48</span></p>
   <pre id="log" hidden></pre>
 </main>
 <dialog id="adlg"><form id="aform">
@@ -278,6 +280,7 @@ details>summary small{font:500 15px Barlow,sans-serif;color:var(--mute)}
   <label>Gruppe<select id="f-g"></select></label>
   <label>Umstellplan: vormerken nach<select id="f-plan"></select></label>
   <label class="zwl"><input type="checkbox" id="f-zw"><span><b>Zwitter</b> (Zwilling mit Stierkalb)</span></label>
+  <div class="frow" id="f-hornrow"><label>Hörner<select id="f-horn"><option value="">noch enthornen</option><option value="hl">hornlos</option><option value="e">enthornt</option></select></label><label id="f-hornAtl">Enthornt am<input id="f-hornAt" type="date"></label></div>
   <label>Notiz zum Tier<textarea id="f-note" rows="2"></textarea></label>
   <p id="f-msg" class="hint danger"></p>
   <div class="frow" id="f-notes"><button type="button" id="f-nstall">+ Stallnotiz</button><button type="button" id="f-nbeh">+ Behandlung</button></div>
@@ -588,6 +591,10 @@ const subHtml=a=>[(a.hb||a.tr)&&a.om?omHtml(a):'',(a.hb||a.tr||a.om)&&a.name?esc
 const subId=a=>[(a.hb||a.tr)?om4(a):'',(a.hb||a.tr||om4(a))?dname(a):''].filter(Boolean).join(' · ');
 const noteLabel=a=>a.hb?'Halsband '+a.hb+(om4(a)?' ('+om4(a)+')':''):a.tr?'Kalb '+a.tr+(om4(a)?' (Ohrmarke '+om4(a)+')':''):om4(a)?'Ohrmarke '+om4(a):(a.name||'');
 // Mindestalter der Gruppe (z. B. Tränkeautomat ab 42 Tagen): wie viele Tage fehlen noch?
+const todayISO=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+// Enthornen: weibliche Kälber, die weder hornlos noch enthornt sind
+const isCalf=a=>(a.art||(grpOf(a.g)||{}).art)==='kalb';
+const hornDue=a=>a.sex!=='m'&&!a.horn&&isCalf(a);
 function youngBy(a,g){g=g||grpOf(a.g);if(!g||!g.minD||!a.born)return 0;const d=ageDays(a.born);return d<g.minD?g.minD-d:0}
 function ageDays(b){const [y,m,d]=b.split('-').map(Number),now=new Date();return Math.max(0,Math.round((new Date(now.getFullYear(),now.getMonth(),now.getDate())-new Date(y,m-1,d))/864e5))}
 const autoUnit=days=>days<60?'d':days<183?'w':days<730?'m':'y';
@@ -615,7 +622,7 @@ const gopts=(none)=>(none?`<option value="">${none}</option>`:'')+GD.groups.map(
 // Kurzname für kleine Schilder: „(entwöhnt)“, sonst Teil vor „und“, davon das letzte Wort
 function shortG(n){n=String(n||'');const m=/\(([^)]+)\)/.exec(n);if(m)return m[1];const f=n.split(/\s+und\s+/)[0].trim().split(/\s+/);return f[f.length-1]||n}
 function arow(a,showG){const g=grpOf(a.g),p=a.plan&&grpOf(a.plan),on=gsel&&gsel.has(a.id);
-  const tags=[isNew(a)?'<span class="nmv" title="umgestellt">NEU</span>':'',a.art&&(misfit(a)||showG)?`<span class="atag art-${a.art}">${artName(a.art)}</span>`:'',
+  const tags=[isNew(a)?'<span class="nmv" title="umgestellt">NEU</span>':'',hornDue(a)?'<span class="hdue">enthornen</span>':a.horn==='hl'&&a.sex!=='m'&&isCalf(a)?'<span class="hlos">hornlos</span>':'',a.art&&(misfit(a)||showG)?`<span class="atag art-${a.art}">${artName(a.art)}</span>`:'',
     showG&&g?`<span class="gtag" style="--gc:${esc(g.color)}" title="${esc(g.name)}">${esc(shortG(g.name))}</span>`:'',p?`<span class="plan" title="${esc(p.name)}">→ ${esc(shortG(p.name))}</span>`:''].filter(Boolean);
   return `<div class="an${on?' sel':''}${isNew(a)?' isnew':''}" data-a="${esc(a.id)}">${gsel?`<span class="ack">${on?'✓':''}</span>`:''}<b class="aid${a.zw?' zw':''}">${mainHtml(a)}</b>`+(a.hb&&a.tr?`<span class="gurt" title="Tränke-Gurt">Gurt ${esc(a.tr)}</span>`:'')+
   `<span class="asub"><span class="l1">${subHtml(a)}${a.sex==='m'?' <span class="male" title="männlich">♂</span>':''}${a.note?' <span title="Notiz">✎</span>':''}</span>${tags.length?`<span class="atags">${tags.join('')}</span>`:''}</span>`+
@@ -629,12 +636,12 @@ function grender(){$('glist').style.paddingBottom='';
   $('gtot').textContent=tot+(tot===1?' Tier':' Tiere');
   $('gplan').textContent='Umstellplan'+(np?' ('+np+')':'');
   let h='';
-  if(q){const qd=digits(q),r=GD.animals.filter(a=>/^zwit/.test(norm(q))?a.zw:qd?[a.hb,a.tr,digits(a.om)].some(v=>v&&String(v).includes(qd)):[a.name,a.note].some(v=>v&&norm(v).includes(norm(q)))).sort(sorter(gsort,gdir));
+  if(q){const qd=digits(q),r=GD.animals.filter(a=>/^zwit/.test(norm(q))?a.zw:/^enthorn/.test(norm(q))?hornDue(a):/^hornlos/.test(norm(q))?a.horn==='hl':qd?[a.hb,a.tr,digits(a.om)].some(v=>v&&String(v).includes(qd)):[a.name,a.note].some(v=>v&&norm(v).includes(norm(q)))).sort(sorter(gsort,gdir));
     h=`<div class="gtools" style="justify-content:flex-start"><b>${r.length} gefunden</b></div>`+(r.length>1?shead():'')+(r.map(a=>arow(a,true)).join('')||'<p class="empty">Kein Tier gefunden.</p>')}
   else{
     if(!tot)h='<p class="empty">Noch keine Tiere eingetragen. Über „+ Tier“ einzeln anlegen oder unter „Gruppen &amp; Daten“ eine Tabelle vom PC einlesen.</p>';
     for(const g of GD.groups){const as=GD.animals.filter(a=>a.g===g.id).sort(sorter(gsort,gdir)),n=as.length,open=gopen.has(g.id),m=as.filter(a=>a.sex==='m').length,mf={};as.filter(misfit).forEach(a=>mf[a.art]=(mf[a.art]||0)+1);
-      const extra=[...Object.entries(mf).map(([k,c])=>c+' '+(c===1?artName(k):artPl(k))),m?m+' ♂':'',(z=>z?z+' Zwitter':'')(as.filter(a=>a.zw).length),(k=>k?k+' neu':'')(as.filter(isNew).length),(k=>k?k+' unter '+g.minD+' Tg.':'')(as.filter(a=>youngBy(a,g)).length)].filter(Boolean).join(', ');
+      const extra=[...Object.entries(mf).map(([k,c])=>c+' '+(c===1?artName(k):artPl(k))),m?m+' ♂':'',(z=>z?z+' Zwitter':'')(as.filter(a=>a.zw).length),(k=>k?k+' neu':'')(as.filter(isNew).length),(k=>k?k+' unter '+g.minD+' Tg.':'')(as.filter(a=>youngBy(a,g)).length),(k=>k?k+' zu enthornen':'')(as.filter(hornDue).length)].filter(Boolean).join(', ');
       h+=`<div class="grp" style="--gc:${esc(g.color)}"><button class="grow" data-g="${esc(g.id)}" aria-expanded="${open}"><span class="gname">${open?'▾':'▸'} ${esc(g.name)}</span>`+
         `<span class="gcnt${g.cap&&n>g.cap?' full':''}">${n}${g.cap?' / '+g.cap:''}${extra?` <small>(${extra})</small>`:''}</span></button>`;
       if(open)h+=`<div class="glist"><div class="gtools"><button class="link" data-gsel="${esc(g.id)}">${gsel?'Auswahl beenden':'Mehrere auswählen'}</button><button class="link" data-gprint="${esc(g.id)}">Drucken</button><button class="link" data-gadd="${esc(g.id)}">+ Tier</button></div>`+(n>1?shead():'')+
@@ -691,6 +698,9 @@ $('pbanner').addEventListener('click',()=>$('gplan').click());
 $('gother').addEventListener('click',e=>{const b=e.target.closest('[data-to],[data-tp]');if(!b||b.disabled)return;if(b.dataset.tp)moveSel(b.dataset.tp,true);else moveSel(b.dataset.to,false)});
 $('gmore').addEventListener('click',()=>{gMore=!gMore;grender()});
 $('gcancel').addEventListener('click',()=>{gsel=null;grender()});
+$('ghorn').addEventListener('change',e=>{const k=e.target.value;e.target.value='';if(!k||!gsel||!gsel.size)return;
+  const as=GD.animals.filter(a=>gsel.has(a.id)),prev=as.map(a=>[a,a.horn,a.hornAt]);as.forEach(a=>{if(k==='-'){delete a.horn;delete a.hornAt}else{a.horn=k;if(k==='e')a.hornAt=todayISO();else delete a.hornAt}});gsel=null;gsave();grender();
+  toast(as.length+(as.length===1?' Tier':' Tiere')+' → '+(k==='e'?'enthornt':k==='hl'?'hornlos':'noch enthornen'),()=>{prev.forEach(([a,h,t])=>{if(h)a.horn=h;else delete a.horn;if(t)a.hornAt=t;else delete a.hornAt});gsave()})});
 $('gart').addEventListener('change',e=>{const k=e.target.value;e.target.value='';if(!k||!gsel||!gsel.size)return;
   const as=GD.animals.filter(a=>gsel.has(a.id)),prev=as.map(a=>[a,a.art]);as.forEach(a=>a.art=k);gsel=null;gsave();grender();
   toast(as.length+(as.length===1?' Tier':' Tiere')+' → '+artName(k),()=>{prev.forEach(([a,o])=>{if(o)a.art=o;else delete a.art});gsave()})});
@@ -701,9 +711,9 @@ function openAnimal(id,g){
   F('art').innerHTML=artOpts('– nicht festgelegt –');if(!a&&!g)g=(GD.groups.find(x=>norm(x.name).startsWith('kaelberbox'))||GD.groups[0]).id;
   F('art').value=a?(a.art||''):(grpOf(g)||{}).art||'';F('calved').hidden=!(a&&a.art==='kalbin');F('g').innerHTML=gopts();F('plan').innerHTML=gopts('– nicht vorgemerkt –');
   $('atitle').textContent=a?mainId(a)+(a.name?' · '+dname(a):''):'Neues Tier';
-  for(const k of ['hb','tr','om','name','born','note'])F(k).value=a?(a[k]||''):'';F('zw').checked=!!(a&&a.zw);
+  for(const k of ['hb','tr','om','name','born','note'])F(k).value=a?(a[k]||''):'';F('zw').checked=!!(a&&a.zw);F('horn').value=a&&a.horn||'';F('hornAt').value=a&&a.hornAt||'';
   if(!a)F('om').value='AT';
-  F('sex').value=a?(a.sex||'w'):'w';F('g').value=a?a.g:g;F('plan').value=a?(a.plan||''):'';
+  F('sex').value=a?(a.sex||'w'):'w';hornUI();F('g').value=a?a.g:g;F('plan').value=a?(a.plan||''):'';
   F('msg').textContent='';F('del').hidden=!a;F('del').textContent='Tier entfernen (z. B. verkauft)';F('notes').hidden=false;
   $('amv').hidden=!(a&&a.mvAt);if(a&&a.mvAt)$('amv').textContent='Umgestellt '+agoTxt(a.mvAt)+' von '+((grpOf(a.mvFrom)||{}).name||'?');
   $('aq').hidden=!a;if(a){const t=grpOf(nextGroup(a.g))||{};$('aqgo').dataset.to=t.id||'';$('aqgo').textContent='→ '+(t.name||'?')+' umstellen';$('aqother').hidden=true;$('aqmore').textContent='▸ andere Gruppe …';$('aqother').innerHTML=mvBtns(a.g)}
@@ -717,7 +727,7 @@ $('aqmore').addEventListener('click',()=>{const h=$('aqother').hidden;$('aqother
 $('aqother').addEventListener('click',e=>{const b=e.target.closest('[data-to]');if(b&&!b.disabled)quickMove(b.dataset.to)});
 function readAnimal(){
   const v={hb:digits(F('hb').value),tr:digits(F('tr').value),om:(v=>/^AT$/i.test(v)?'':/^\d{9}$/.test(v)?'AT'+v:v.toUpperCase())(F('om').value.replace(/\s+/g,'').trim()),name:F('name').value.trim(),
-    born:F('born').value,sex:F('sex').value,art:F('art').value||null,g:F('g').value,plan:F('plan').value||null,note:F('note').value.trim(),zw:F('zw').checked||null};
+    born:F('born').value,sex:F('sex').value,art:F('art').value||null,g:F('g').value,plan:F('plan').value||null,note:F('note').value.trim(),zw:F('zw').checked||null,horn:F('horn').value||null,hornAt:F('horn').value==='e'?(F('hornAt').value||todayISO()):null};
   if(!v.hb&&!v.tr&&!digits(v.om)&&!v.name){F('msg').textContent='Bitte mindestens Ohrmarke, Halsband-Nr. oder Name eingeben.';return null}
   const d=digits(v.om);const dup=d&&GD.animals.find(x=>x!==acur&&digits(x.om)===d);
   if(dup){F('msg').textContent='Diese Ohrmarke gibt es schon: '+mainId(dup)+' in '+(grpOf(dup.g)||{}).name+'.';return null}
@@ -730,6 +740,8 @@ F('save').addEventListener('click',()=>{const n=anew,a=saveAnimal();if(!a)return
 F('cancel').addEventListener('click',()=>$('adlg').close());
 F('g').addEventListener('change',()=>{if(anew){F('art').value=(grpOf(F('g').value)||{}).art||'';F('calved').hidden=F('art').value!=='kalbin'}});
 F('art').addEventListener('change',()=>F('calved').hidden=F('art').value!=='kalbin');
+function hornUI(){F('hornrow').hidden=F('sex').value==='m';F('hornAtl').hidden=F('horn').value!=='e'}
+F('sex').addEventListener('change',hornUI);F('horn').addEventListener('change',()=>{if(F('horn').value==='e'&&!F('hornAt').value)F('hornAt').value=todayISO();hornUI()});
 F('calved').addEventListener('click',()=>{F('art').value='kuh';const a=saveAnimal();if(!a)return;$('adlg').close();clearSearch();grender();toast(mainId(a)+' ist jetzt Kuh',()=>{a.art='kalbin';gsave()})});
 $('aform').addEventListener('submit',e=>e.preventDefault());
 F('del').addEventListener('click',()=>{const a=acur;if(!a)return;
@@ -791,7 +803,7 @@ $('pprint').addEventListener('click',()=>{const map=new Map([...planMap()].map((
 let lG=null;const SNAME={hb:'Halsband-Nr.',om:'Ohrmarke',name:'Name',sex:'Geschlecht',age:'Alter'};
 function openListPrint(gid){lG=gid;const g=grpOf(gid);$('lone').textContent='Nur „'+(g?g.name:'?')+'“';$('lsort').textContent=(SNAME[gsort]||'Alter')+(gdir>0?' aufsteigend':' absteigend');pfRender();$('ldlg').showModal()}
 function printList(gs){const d=new Date(),all=gs.length>1;let tot=0;
-  const hint=a=>{const h=[];if(youngBy(a))h.push('<b>erst '+ageDays(a.born)+' Tage</b>');if(a.zw)h.push('<span class="zwt">Zwitter</span>');if(a.sex==='m')h.push('männlich');if(a.art&&misfit(a))h.push(artName(a.art));if(isNew(a))h.push('neu (von '+esc((grpOf(a.mvFrom)||{}).name||'?')+')');if(a.note)h.push(esc(a.note));return h.join(', ')};
+  const hint=a=>{const h=[];if(hornDue(a))h.push('<b>enthornen</b>');else if(a.horn==='hl'&&a.sex!=='m'&&isCalf(a))h.push('hornlos');if(youngBy(a))h.push('<b>erst '+ageDays(a.born)+' Tage</b>');if(a.zw)h.push('<span class="zwt">Zwitter</span>');if(a.sex==='m')h.push('männlich');if(a.art&&misfit(a))h.push(artName(a.art));if(isNew(a))h.push('neu (von '+esc((grpOf(a.mvFrom)||{}).name||'?')+')');if(a.note)h.push(esc(a.note));return h.join(', ')};
   let b='';for(const g of gs){const as=GD.animals.filter(a=>a.g===g.id).sort(sorter(gsort,gdir));if(!as.length&&all)continue;tot+=as.length;
     b+=`<div class="pb${as.length>(pQuer?6:10)?' long':''}"><table><thead><tr><th colspan="7" class="ph2"><div style="--gc:${esc(g.color)}">${esc(g.name)}<small>${as.length} ${as.length===1?'Tier':'Tiere'}${g.cap?' · '+g.cap+' Liegeplätze':''}</small></div></th></tr>`+
     `<tr><th>✓</th><th>Nr.</th><th>Ohrmarke</th><th>Name</th><th>Alter</th><th>Geboren</th><th>Hinweis</th></tr></thead><tbody>`+
