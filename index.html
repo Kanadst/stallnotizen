@@ -269,7 +269,7 @@ details>summary small{font:500 15px Barlow,sans-serif;color:var(--mute)}
   <div class="selbar" id="selbar"><button id="selcancel">Abbrechen</button><button id="seldel" disabled>Löschen</button></div>
   <button id="donebtn" class="link" aria-expanded="false">Erledigt anzeigen</button>
   <div id="donelist" hidden></div>
-  <p class="small">Notiz antippen zum Ändern oder Löschen. Erledigte Notizen werden nach 7 Tagen gelöscht. <span id="st"></span> <span class="ver" id="ver">Version 52</span></p>
+  <p class="small">Notiz antippen zum Ändern oder Löschen. Erledigte Notizen werden nach 7 Tagen gelöscht. <span id="st"></span> <span class="ver" id="ver">Version 53</span></p>
   <pre id="log" hidden></pre>
 </main>
 <dialog id="adlg"><form id="aform">
@@ -629,7 +629,7 @@ const gopts=(none)=>(none?`<option value="">${none}</option>`:'')+GD.groups.map(
 // Kurzname für kleine Schilder: „(entwöhnt)“, sonst Teil vor „und“, davon das letzte Wort
 function shortG(n){n=String(n||'');const m=/\(([^)]+)\)/.exec(n);if(m)return m[1];const f=n.split(/\s+und\s+/)[0].trim().split(/\s+/);return f[f.length-1]||n}
 function arow(a,showG){const g=grpOf(a.g),p=a.plan&&grpOf(a.plan),on=gsel&&gsel.has(a.id);
-  const tags=[isNew(a)?'<span class="nmv" title="umgestellt">NEU</span>':'',hornDue(a)?'<span class="hdue">enthornen</span>':hornLos(a)?'<span class="hlos">hornlos</span>':'',a.art&&(misfit(a)||showG)?`<span class="atag art-${a.art}">${artName(a.art)}</span>`:'',
+  const tags=[isNew(a)?'<span class="nmv" title="umgestellt">NEU</span>':'',a.zw?`<span class="atag art-zw">${a.sex!=='m'&&g&&g.horn?'Zwitter – nicht enthornen':'Zwitter'}</span>`:'',hornDue(a)?'<span class="hdue">enthornen</span>':hornLos(a)?'<span class="hlos">hornlos</span>':'',a.art&&(misfit(a)||showG)?`<span class="atag art-${a.art}">${artName(a.art)}</span>`:'',
     showG&&g?`<span class="gtag" style="--gc:${esc(g.color)}" title="${esc(g.name)}">${esc(shortG(g.name))}</span>`:'',p?`<span class="plan" title="${esc(p.name)}">→ ${esc(shortG(p.name))}</span>`:''].filter(Boolean);
   return `<div class="an${on?' sel':''}${isNew(a)?' isnew':''}" data-a="${esc(a.id)}">${gsel?`<span class="ack">${on?'✓':''}</span>`:''}<b class="aid${a.zw?' zw':''}">${mainHtml(a)}</b>`+(a.hb&&a.tr?`<span class="gurt" title="Tränke-Gurt">Gurt ${esc(a.tr)}</span>`:'')+
   `<span class="asub"><span class="l1">${subHtml(a)}${a.sex==='m'?' <span class="male" title="männlich">♂</span>':''}${a.note?' <span title="Notiz">✎</span>':''}</span>${tags.length?`<span class="atags">${tags.join('')}</span>`:''}</span>`+
@@ -802,7 +802,7 @@ let pFarbe=false,pQuer=false;try{pFarbe=localStorage.getItem('stallnotizen.druck
 function pfRender(){const h=`<span class="pfl">Druck:</span><button type="button" data-pf="0" class="${pFarbe?'':'on'}">Schwarz</button><button type="button" data-pf="1" class="${pFarbe?'on':''}">Farbe</button><span class="pfbr"></span><span class="pfl">Format:</span><button type="button" data-pq="0" class="${pQuer?'':'on'}">Hoch</button><button type="button" data-pq="1" class="${pQuer?'on':''}">Quer</button>`;document.querySelectorAll('.pfs').forEach(x=>x.innerHTML=h)}
 document.addEventListener('click',e=>{if(!e.target.closest('.pfs'))return;const q=e.target.closest('[data-pq]');if(q){pQuer=q.dataset.pq==='1';try{localStorage.setItem('stallnotizen.druckquer',pQuer?'1':'0')}catch(x){}pfRender();return}const b=e.target.closest('[data-pf]');if(!b)return;pFarbe=b.dataset.pf==='1';try{localStorage.setItem('stallnotizen.druckfarbe',pFarbe?'1':'0')}catch(x){}pfRender()});
 $('pprint').addEventListener('click',()=>{const map=new Map([...planMap()].map(([k,v])=>[k,v.filter(x=>!x.done).map(x=>x.a)]).filter(([k,v])=>v.length));if(!map.size)return;const d=new Date();
-  const tot=[...map.values()].reduce((n,v)=>n+v.length,0),hint=a=>{const t=grpOf(a.plan),h=[];if(youngBy(a,t))h.push('<b>erst '+ageDays(a.born)+' Tage</b>');if(a.zw)h.push('<span class="zwt">Zwitter</span>');if(artOdd(a,t))h.push('ist '+artName(a.art));if(a.sex==='m')h.push('männlich');return h.join(', ')};
+  const tot=[...map.values()].reduce((n,v)=>n+v.length,0),hint=a=>{const t=grpOf(a.plan),h=[];if(youngBy(a,t))h.push('<b>erst '+ageDays(a.born)+' Tage</b>');if(a.zw)h.push('<span class="zwt">Zwitter</span>'+((grpOf(a.g)||{}).horn?' (nicht enthornen)':''));if(artOdd(a,t))h.push('ist '+artName(a.art));if(a.sex==='m')h.push('männlich');return h.join(', ')};
   let h=`<h1>Umstellplan</h1><div class="pd">${d.toLocaleDateString('de-AT',{weekday:'long',day:'numeric',month:'long',year:'numeric'})} · Gesamt: <b>${tot} ${tot===1?'Tier':'Tiere'}</b> in ${map.size} ${map.size===1?'Umstellung':'Umstellungen'}</div>`;
   for(const [k,as] of map){const [f,t]=k.split('>'),gf=grpOf(f)||{name:'?',color:'#999'},gt=grpOf(t)||{name:'?',color:'#999'};
     h+=`<div class="pb${as.length>(pQuer?6:10)?' long':''}"><table><thead><tr><th colspan="5" class="ph2"><div style="--gc:${esc(gf.color)}"><i>VON</i>${esc(gf.name)}</div><div style="--gc:${esc(gt.color)}"><i>NACH</i>${esc(gt.name)}<small>${as.length} ${as.length===1?'Tier':'Tiere'}</small></div></th></tr>`+
@@ -814,7 +814,7 @@ $('pprint').addEventListener('click',()=>{const map=new Map([...planMap()].map((
 let lG=null;const SNAME={hb:'Halsband-Nr.',om:'Ohrmarke',name:'Name',sex:'Geschlecht',age:'Alter'};
 function openListPrint(gid){lG=gid;const g=grpOf(gid);$('lone').textContent='Nur „'+(g?g.name:'?')+'“';$('lsort').textContent=(SNAME[gsort]||'Alter')+(gdir>0?' aufsteigend':' absteigend');pfRender();$('ldlg').showModal()}
 function printList(gs){const d=new Date(),all=gs.length>1;let tot=0;
-  const hint=a=>{const h=[];if(hornDue(a))h.push('<b>enthornen</b>');else if(hornLos(a))h.push('hornlos');if(youngBy(a))h.push('<b>erst '+ageDays(a.born)+' Tage</b>');if(a.zw)h.push('<span class="zwt">Zwitter</span>');if(a.sex==='m')h.push('männlich');if(a.art&&misfit(a))h.push(artName(a.art));if(isNew(a))h.push('neu (von '+esc((grpOf(a.mvFrom)||{}).name||'?')+')');if(a.note)h.push(esc(a.note));return h.join(', ')};
+  const hint=a=>{const h=[];if(hornDue(a))h.push('<b>enthornen</b>');else if(hornLos(a))h.push('hornlos');if(youngBy(a))h.push('<b>erst '+ageDays(a.born)+' Tage</b>');if(a.zw)h.push('<span class="zwt">Zwitter</span>'+((grpOf(a.g)||{}).horn?' (nicht enthornen)':''));if(a.sex==='m')h.push('männlich');if(a.art&&misfit(a))h.push(artName(a.art));if(isNew(a))h.push('neu (von '+esc((grpOf(a.mvFrom)||{}).name||'?')+')');if(a.note)h.push(esc(a.note));return h.join(', ')};
   let b='';for(const g of gs){const as=GD.animals.filter(a=>a.g===g.id).sort(sorter(gsort,gdir));if(!as.length&&all)continue;tot+=as.length;
     b+=`<div class="pb${as.length>(pQuer?6:10)?' long':''}"><table><thead><tr><th colspan="7" class="ph2"><div style="--gc:${esc(g.color)}">${esc(g.name)}<small>${as.length} ${as.length===1?'Tier':'Tiere'}${g.cap?' · '+g.cap+' Liegeplätze':''}</small></div></th></tr>`+
     `<tr><th>✓</th><th>Nr.</th><th>Ohrmarke</th><th>Name</th><th>Alter</th><th>Geboren</th><th>Hinweis</th></tr></thead><tbody>`+
