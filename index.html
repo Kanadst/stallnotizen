@@ -228,7 +228,7 @@ dialog h2:focus{outline:none}
 .gcnt .hh,.gcnt .hy{display:inline-block;white-space:nowrap;color:#fff;font-weight:700;border-radius:6px;padding:0 5px;margin:1px 0;background:#7a4a1e}.gcnt .hy{background:#e8590c}
 .seit{font-size:12px;color:var(--mute);white-space:nowrap}
 .hdue{font-size:11px;font-weight:800;background:#7a4a1e;color:#fff;border-radius:6px;padding:1px 5px}.hlos{font-size:11px;font-weight:700;border:1.5px solid #7a4a1e;color:#7a4a1e;border-radius:6px;padding:0 4px}
-#f-hornAtl[hidden],#f-hornrow[hidden]{display:none!important}
+#f-seitl[hidden],#f-hornAtl[hidden],#f-hornrow[hidden]{display:none!important}
 .nmv{font-size:11px;font-weight:800;background:#2f8f5b;color:#fff;border-radius:6px;padding:1px 5px;letter-spacing:.05em}
 .amv{margin:-4px 0 8px;color:#2f8f5b;font-weight:600;font-size:15px}.amv[hidden]{display:none}
 .mvinfo{flex-basis:100%;font-size:13px;color:#2f8f5b;font-weight:600;margin-top:-2px}
@@ -271,7 +271,7 @@ details>summary small{font:500 15px Barlow,sans-serif;color:var(--mute)}
   <div class="selbar" id="selbar"><button id="selcancel">Abbrechen</button><button id="seldel" disabled>Löschen</button></div>
   <button id="donebtn" class="link" aria-expanded="false">Erledigt anzeigen</button>
   <div id="donelist" hidden></div>
-  <p class="small">Notiz antippen zum Ändern oder Löschen. Erledigte Notizen werden nach 7 Tagen gelöscht. <span id="st"></span> <span class="ver" id="ver">Version 55</span></p>
+  <p class="small">Notiz antippen zum Ändern oder Löschen. Erledigte Notizen werden nach 7 Tagen gelöscht. <span id="st"></span> <span class="ver" id="ver">Version 56</span></p>
   <pre id="log" hidden></pre>
 </main>
 <dialog id="adlg"><form id="aform">
@@ -284,6 +284,7 @@ details>summary small{font:500 15px Barlow,sans-serif;color:var(--mute)}
   <div class="frow"><label>Tierart<select id="f-art"></select></label><label>Geburtsdatum<input id="f-born" type="date"></label></div>
   <button type="button" id="f-calved" class="wide">Abgekalbt → Kuh</button>
   <label>Gruppe<select id="f-g"></select></label>
+  <label id="f-seitl">In dieser Gruppe seit<input id="f-seit" type="date"></label>
   <label>Umstellplan: vormerken nach<select id="f-plan"></select></label>
   <label class="zwl"><input type="checkbox" id="f-zw"><span><b>Zwitter</b> (Zwilling mit Stierkalb)</span></label>
   <div class="frow" id="f-hornrow"><label>Hörner<select id="f-horn"><option value="">noch enthornen</option><option value="hl">hornlos</option><option value="e">enthornt</option></select></label><label id="f-hornAtl">Enthornt am<input id="f-hornAt" type="date"></label></div>
@@ -726,9 +727,10 @@ function openAnimal(id,g){
   $('atitle').textContent=a?mainId(a)+(a.name?' · '+dname(a):''):'Neues Tier';
   for(const k of ['hb','tr','om','name','born','note'])F(k).value=a?(a[k]||''):'';F('zw').checked=!!(a&&a.zw);omFmt();F('horn').value=a&&a.horn||'';F('hornAt').value=a&&a.hornAt||'';
   if(!a)F('om').value='AT';
-  F('sex').value=a?(a.sex||'w'):'w';F('g').value=a?a.g:g;F('plan').value=a?(a.plan||''):'';hornUI();
+  F('sex').value=a?(a.sex||'w'):'w';F('g').value=a?a.g:g;F('plan').value=a?(a.plan||''):'';hornUI();seitUI();
   F('msg').textContent='';F('del').hidden=!a;F('del').textContent='Tier entfernen (z. B. verkauft)';F('notes').hidden=false;
-  $('amv').hidden=!(a&&a.mvAt);if(a&&a.mvAt)$('amv').textContent='Umgestellt '+agoTxt(a.mvAt)+' von '+((grpOf(a.mvFrom)||{}).name||'?');
+  $('amv').hidden=!(a&&a.mvAt);if(a&&a.mvAt)$('amv').textContent='Umgestellt '+agoTxt(a.mvAt)+(a.mvFrom?' von '+((grpOf(a.mvFrom)||{}).name||'?'):'');
+  {const d=a&&a.mvAt?new Date(a.mvAt):null;F('seit').value=d?d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()):'';F('seit').dataset.orig=F('seit').value}
   $('aq').hidden=!a;if(a){const t=grpOf(nextGroup(a.g))||{};$('aqgo').dataset.to=t.id||'';$('aqgo').textContent='→ '+(t.name||'?')+' umstellen';$('aqother').hidden=true;$('aqmore').textContent='▸ andere Gruppe …';$('aqother').innerHTML=mvBtns(a.g)}
   $('adlg').showModal();
 }
@@ -747,7 +749,8 @@ function readAnimal(){
   if(v.plan===v.g)v.plan=null;return v}
 function saveAnimal(){const v=readAnimal();if(!v)return null;
   let a=acur;if(!a){a={id:'a'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)};GD.animals.push(a)}
-  const fromG=acur&&acur.g;Object.assign(a,v);if(fromG)markMoved(a,fromG);for(const k of Object.keys(a))if(a[k]===''||a[k]===null)delete a[k];
+  const fromG=acur&&acur.g;Object.assign(a,v);if(fromG)markMoved(a,fromG);
+  {const sv=F('seit').value;if(!F('seitl').hidden&&sv!==F('seit').dataset.orig){if(sv){const [y,m,d]=sv.split('-').map(Number);a.mvAt=new Date(y,m-1,d,12).getTime()}else{delete a.mvAt;delete a.mvFrom}}}for(const k of Object.keys(a))if(a[k]===''||a[k]===null)delete a[k];
   gsave();acur=a;return a}
 F('save').addEventListener('click',()=>{const n=anew,a=saveAnimal();if(!a)return;$('adlg').close();clearSearch();gopen.add(a.g);grender();toast(n?'Tier angelegt':'Gespeichert',null)});
 F('cancel').addEventListener('click',()=>$('adlg').close());
@@ -756,6 +759,8 @@ F('art').addEventListener('change',()=>F('calved').hidden=F('art').value!=='kalb
 // Ohrmarke im Feld hervorgehoben anzeigen (AT23 **5986** 001), beim Antippen normal bearbeitbar
 function omFmt(){const v=F('om').value.trim();F('omfmt').innerHTML=/\d{5,}/.test(v)?omHtml({om:v}):''}
 F('om').addEventListener('blur',omFmt);F('om').addEventListener('input',omFmt);
+function seitUI(){F('seitl').hidden=!(grpOf(F('g').value)||{}).seit}
+F('g').addEventListener('change',seitUI);
 function hornUI(){F('hornrow').hidden=F('sex').value==='m'||F('zw').checked||!((grpOf(F('g').value)||{}).horn||(acur&&acur.hornMiss&&!acur.horn));F('hornAtl').hidden=F('horn').value!=='e'}
 F('sex').addEventListener('change',hornUI);F('zw').addEventListener('change',hornUI);F('g').addEventListener('change',hornUI);F('horn').addEventListener('change',()=>{if(F('horn').value==='e'&&!F('hornAt').value)F('hornAt').value=todayISO();hornUI()});
 F('calved').addEventListener('click',()=>{F('art').value='kuh';const a=saveAnimal();if(!a)return;$('adlg').close();clearSearch();grender();toast(mainId(a)+' ist jetzt Kuh',()=>{a.art='kalbin';gsave()})});
