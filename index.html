@@ -226,6 +226,7 @@ dialog h2:focus{outline:none}
 .awhen.young .aage{background:#e8590c;color:#fff;border-radius:8px;padding:0 6px}.awhen.young .aborn{color:#c2410c;font-weight:700}
 .an.isnew{background:light-dark(#e6f4ea,#1f3326);box-shadow:inset 4px 0 0 #2f8f5b}
 .gcnt .hh,.gcnt .hy{display:inline-block;white-space:nowrap;color:#fff;font-weight:700;border-radius:6px;padding:0 5px;margin:1px 0;background:#7a4a1e}.gcnt .hy{background:#e8590c}
+.seit{font-size:12px;color:var(--mute);white-space:nowrap}
 .hdue{font-size:11px;font-weight:800;background:#7a4a1e;color:#fff;border-radius:6px;padding:1px 5px}.hlos{font-size:11px;font-weight:700;border:1.5px solid #7a4a1e;color:#7a4a1e;border-radius:6px;padding:0 4px}
 #f-hornAtl[hidden],#f-hornrow[hidden]{display:none!important}
 .nmv{font-size:11px;font-weight:800;background:#2f8f5b;color:#fff;border-radius:6px;padding:1px 5px;letter-spacing:.05em}
@@ -270,7 +271,7 @@ details>summary small{font:500 15px Barlow,sans-serif;color:var(--mute)}
   <div class="selbar" id="selbar"><button id="selcancel">Abbrechen</button><button id="seldel" disabled>Löschen</button></div>
   <button id="donebtn" class="link" aria-expanded="false">Erledigt anzeigen</button>
   <div id="donelist" hidden></div>
-  <p class="small">Notiz antippen zum Ändern oder Löschen. Erledigte Notizen werden nach 7 Tagen gelöscht. <span id="st"></span> <span class="ver" id="ver">Version 54</span></p>
+  <p class="small">Notiz antippen zum Ändern oder Löschen. Erledigte Notizen werden nach 7 Tagen gelöscht. <span id="st"></span> <span class="ver" id="ver">Version 55</span></p>
   <pre id="log" hidden></pre>
 </main>
 <dialog id="adlg"><form id="aform">
@@ -570,6 +571,7 @@ try{if(!localStorage.getItem('stallnotizen.gruppen3')){const NM='Milchkühe und 
   else if(ab&&!mk){ab.name=NM;ab.art='kuh'}
   localStorage.setItem(GKEY,JSON.stringify(GD));localStorage.setItem('stallnotizen.gruppen3','1')}}catch(e){}
 // Einmalig: Alters-Einheit je Gruppe – Kälberboxen und Tränkeautomat in Tagen, alle anderen als Jahre,Monate (1,01)
+try{if(!localStorage.getItem('stallnotizen.seit1')){for(const g of GD.groups)if(g.seit===undefined&&/traenk/.test(norm(g.name)))g.seit=true;localStorage.setItem(GKEY,JSON.stringify(GD));localStorage.setItem('stallnotizen.seit1','1')}}catch(e){}
 try{if(!localStorage.getItem('stallnotizen.horn1')){for(const g of GD.groups)if(g.horn===undefined&&/kaelberbox|traenk/.test(norm(g.name)))g.horn=true;localStorage.setItem(GKEY,JSON.stringify(GD));localStorage.setItem('stallnotizen.horn1','1')}}catch(e){}
 try{if(!localStorage.getItem('stallnotizen.mindest1')){for(const g of GD.groups)if(g.minD===undefined&&/traenk/.test(norm(g.name)))g.minD=42;localStorage.setItem(GKEY,JSON.stringify(GD));localStorage.setItem('stallnotizen.mindest1','1')}}catch(e){}
 try{if(!localStorage.getItem('stallnotizen.einheit1')){for(const g of GD.groups)if(g.unit===undefined||g.unit===null){const n=norm(g.name);g.unit=/kaelberbox|traenk/.test(n)?'d':'y'}
@@ -603,6 +605,8 @@ const todayISO=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth
 const hornGrp=a=>a.sex!=='m'&&!a.zw&&!!(grpOf(a.g)||{}).horn;
 const hornDue=a=>a.sex!=='m'&&!a.zw&&!a.horn&&(!!(grpOf(a.g)||{}).horn||!!a.hornMiss);
 const hornLos=a=>hornGrp(a)&&a.horn==='hl';
+// „seit x Tagen in der Gruppe“ (nur Gruppen mit seit-Kennzeichen, z. B. Tränkeautomat)
+function seitTxt(a,g){if(!g||!g.seit||!a.mvAt)return'';const d=new Date(a.mvAt),n=ageDays(d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()));return n===0?'seit heute hier':n===1?'seit 1 Tag hier':'seit '+n+' Tagen hier'}
 function youngBy(a,g){g=g||grpOf(a.g);if(!g||!g.minD||!a.born)return 0;const d=ageDays(a.born);return d<g.minD?g.minD-d:0}
 function ageDays(b){const [y,m,d]=b.split('-').map(Number),now=new Date();return Math.max(0,Math.round((new Date(now.getFullYear(),now.getMonth(),now.getDate())-new Date(y,m-1,d))/864e5))}
 const autoUnit=days=>days<60?'d':days<183?'w':days<730?'m':'y';
@@ -631,7 +635,7 @@ const gopts=(none)=>(none?`<option value="">${none}</option>`:'')+GD.groups.map(
 function shortG(n){n=String(n||'');const m=/\(([^)]+)\)/.exec(n);if(m)return m[1];const f=n.split(/\s+und\s+/)[0].trim().split(/\s+/);return f[f.length-1]||n}
 function arow(a,showG){const g=grpOf(a.g),p=a.plan&&grpOf(a.plan),on=gsel&&gsel.has(a.id);
   const tags=[isNew(a)?'<span class="nmv" title="umgestellt">NEU</span>':'',a.zw?`<span class="atag art-zw">${a.sex!=='m'&&g&&g.horn?'Zwitter – nicht enthornen':'Zwitter'}</span>`:'',hornDue(a)?'<span class="hdue">enthornen</span>':hornLos(a)?'<span class="hlos">hornlos</span>':'',a.art&&(misfit(a)||showG)?`<span class="atag art-${a.art}">${artName(a.art)}</span>`:'',
-    showG&&g?`<span class="gtag" style="--gc:${esc(g.color)}" title="${esc(g.name)}">${esc(shortG(g.name))}</span>`:'',p?`<span class="plan" title="${esc(p.name)}">→ ${esc(shortG(p.name))}</span>`:''].filter(Boolean);
+    showG&&g?`<span class="gtag" style="--gc:${esc(g.color)}" title="${esc(g.name)}">${esc(shortG(g.name))}</span>`:'',p?`<span class="plan" title="${esc(p.name)}">→ ${esc(shortG(p.name))}</span>`:'',(t=>t?`<span class="seit">${t}</span>`:'')(seitTxt(a,g))].filter(Boolean);
   return `<div class="an${on?' sel':''}${isNew(a)?' isnew':''}" data-a="${esc(a.id)}">${gsel?`<span class="ack">${on?'✓':''}</span>`:''}<b class="aid${a.zw?' zw':''}">${mainHtml(a)}</b>`+(a.hb&&a.tr?`<span class="gurt" title="Tränke-Gurt">Gurt ${esc(a.tr)}</span>`:'')+
   `<span class="asub"><span class="l1">${subHtml(a)}${a.sex==='m'?' <span class="male" title="männlich">♂</span>':''}${a.note?' <span title="Notiz">✎</span>':''}</span>${tags.length?`<span class="atags">${tags.join('')}</span>`:''}</span>`+
   (a.born?(y=>`<span class="awhen${y?' young':''}"><span class="aage">${esc(age(a.born,groupUnit(g)))}</span><span class="aborn">${y?'noch '+y+(y===1?' Tag':' Tage'):esc(fmtBorn(a.born))}</span></span>`)(youngBy(a,g)):'')+'</div>'}
