@@ -271,7 +271,7 @@ details>summary small{font:500 15px Barlow,sans-serif;color:var(--mute)}
   <div class="selbar" id="selbar"><button id="selcancel">Abbrechen</button><button id="seldel" disabled>Löschen</button></div>
   <button id="donebtn" class="link" aria-expanded="false">Erledigt anzeigen</button>
   <div id="donelist" hidden></div>
-  <p class="small">Notiz antippen zum Ändern oder Löschen. Erledigte Notizen werden nach 7 Tagen gelöscht. <span id="st"></span> <span class="ver" id="ver">Version 57</span></p>
+  <p class="small">Notiz antippen zum Ändern oder Löschen. Erledigte Notizen werden nach 7 Tagen gelöscht. <span id="st"></span> <span class="ver" id="ver">Version 58</span></p>
   <pre id="log" hidden></pre>
 </main>
 <dialog id="adlg"><form id="aform">
@@ -729,8 +729,8 @@ function openAnimal(id,g){
   if(!a)F('om').value='AT';
   F('sex').value=a?(a.sex||'w'):'w';F('g').value=a?a.g:g;F('plan').value=a?(a.plan||''):'';hornUI();seitUI();
   F('msg').textContent='';F('del').hidden=!a;F('del').textContent='Tier entfernen (z. B. verkauft)';F('notes').hidden=false;
-  // vom Tränkeautomat weiter umgestellt (z. B. entwöhnt): Herkunft nur so lange wie „NEU“ zeigen
-  $('amv').hidden=!(a&&a.mvAt)||(!!(grpOf(a.mvFrom)||{}).seit&&!(grpOf(a.g)||{}).seit&&!isNew(a));if(a&&a.mvAt)$('amv').textContent='Umgestellt '+agoTxt(a.mvAt)+(a.mvFrom?' von '+((grpOf(a.mvFrom)||{}).name||'?'):'');
+  // „Umgestellt vor … Tagen von …“ nur in Gruppen mit seit-Kennzeichen (Tränkeautomat), sonst nirgends
+  $('amv').hidden=!(a&&a.mvAt&&(grpOf(a.g)||{}).seit);if(a&&a.mvAt)$('amv').textContent='Umgestellt '+agoTxt(a.mvAt)+(a.mvFrom?' von '+((grpOf(a.mvFrom)||{}).name||'?'):'');
   {const d=a&&a.mvAt?new Date(a.mvAt):null;F('seit').value=d?d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()):'';F('seit').dataset.orig=F('seit').value}
   $('aq').hidden=!a;if(a){const t=grpOf(nextGroup(a.g))||{};$('aqgo').dataset.to=t.id||'';$('aqgo').textContent='→ '+(t.name||'?')+' umstellen';$('aqother').hidden=true;$('aqmore').textContent='▸ andere Gruppe …';$('aqother').innerHTML=mvBtns(a.g)}
   $('adlg').showModal();
