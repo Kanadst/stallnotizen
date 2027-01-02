@@ -265,7 +265,7 @@ details>summary small{font:500 15px Barlow,sans-serif;color:var(--mute)}
   <div class="selbar" id="selbar"><button id="selcancel">Abbrechen</button><button id="seldel" disabled>Löschen</button></div>
   <button id="donebtn" class="link" aria-expanded="false">Erledigt anzeigen</button>
   <div id="donelist" hidden></div>
-  <p class="small">Notiz antippen zum Ändern oder Löschen. Erledigte Notizen werden nach 7 Tagen gelöscht. <span id="st"></span> <span class="ver" id="ver">Version 48</span></p>
+  <p class="small">Notiz antippen zum Ändern oder Löschen. Erledigte Notizen werden nach 7 Tagen gelöscht. <span id="st"></span> <span class="ver" id="ver">Version 50</span></p>
   <pre id="log" hidden></pre>
 </main>
 <dialog id="adlg"><form id="aform">
@@ -565,6 +565,7 @@ try{if(!localStorage.getItem('stallnotizen.gruppen3')){const NM='Milchkühe und 
   else if(ab&&!mk){ab.name=NM;ab.art='kuh'}
   localStorage.setItem(GKEY,JSON.stringify(GD));localStorage.setItem('stallnotizen.gruppen3','1')}}catch(e){}
 // Einmalig: Alters-Einheit je Gruppe – Kälberboxen und Tränkeautomat in Tagen, alle anderen als Jahre,Monate (1,01)
+try{if(!localStorage.getItem('stallnotizen.horn1')){for(const g of GD.groups)if(g.horn===undefined&&/kaelberbox|traenk/.test(norm(g.name)))g.horn=true;localStorage.setItem(GKEY,JSON.stringify(GD));localStorage.setItem('stallnotizen.horn1','1')}}catch(e){}
 try{if(!localStorage.getItem('stallnotizen.mindest1')){for(const g of GD.groups)if(g.minD===undefined&&/traenk/.test(norm(g.name)))g.minD=42;localStorage.setItem(GKEY,JSON.stringify(GD));localStorage.setItem('stallnotizen.mindest1','1')}}catch(e){}
 try{if(!localStorage.getItem('stallnotizen.einheit1')){for(const g of GD.groups)if(g.unit===undefined||g.unit===null){const n=norm(g.name);g.unit=/kaelberbox|traenk/.test(n)?'d':'y'}
   localStorage.setItem(GKEY,JSON.stringify(GD));localStorage.setItem('stallnotizen.einheit1','1')}}catch(e){}
@@ -592,9 +593,10 @@ const subId=a=>[(a.hb||a.tr)?om4(a):'',(a.hb||a.tr||om4(a))?dname(a):''].filter(
 const noteLabel=a=>a.hb?'Halsband '+a.hb+(om4(a)?' ('+om4(a)+')':''):a.tr?'Kalb '+a.tr+(om4(a)?' (Ohrmarke '+om4(a)+')':''):om4(a)?'Ohrmarke '+om4(a):(a.name||'');
 // Mindestalter der Gruppe (z. B. Tränkeautomat ab 42 Tagen): wie viele Tage fehlen noch?
 const todayISO=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
-// Enthornen: weibliche Kälber, die weder hornlos noch enthornt sind
-const isCalf=a=>(a.art||(grpOf(a.g)||{}).art)==='kalb';
-const hornDue=a=>a.sex!=='m'&&!a.horn&&isCalf(a);
+// Enthornen: nur in Gruppen mit horn-Kennzeichen (Kälberboxen, Tränkeautomat), nur weibliche Tiere
+const hornGrp=a=>a.sex!=='m'&&!!(grpOf(a.g)||{}).horn;
+const hornDue=a=>a.sex!=='m'&&!a.horn&&(!!(grpOf(a.g)||{}).horn||!!a.hornMiss);
+const hornLos=a=>hornGrp(a)&&a.horn==='hl';
 function youngBy(a,g){g=g||grpOf(a.g);if(!g||!g.minD||!a.born)return 0;const d=ageDays(a.born);return d<g.minD?g.minD-d:0}
 function ageDays(b){const [y,m,d]=b.split('-').map(Number),now=new Date();return Math.max(0,Math.round((new Date(now.getFullYear(),now.getMonth(),now.getDate())-new Date(y,m-1,d))/864e5))}
 const autoUnit=days=>days<60?'d':days<183?'w':days<730?'m':'y';
@@ -622,7 +624,7 @@ const gopts=(none)=>(none?`<option value="">${none}</option>`:'')+GD.groups.map(
 // Kurzname für kleine Schilder: „(entwöhnt)“, sonst Teil vor „und“, davon das letzte Wort
 function shortG(n){n=String(n||'');const m=/\(([^)]+)\)/.exec(n);if(m)return m[1];const f=n.split(/\s+und\s+/)[0].trim().split(/\s+/);return f[f.length-1]||n}
 function arow(a,showG){const g=grpOf(a.g),p=a.plan&&grpOf(a.plan),on=gsel&&gsel.has(a.id);
-  const tags=[isNew(a)?'<span class="nmv" title="umgestellt">NEU</span>':'',hornDue(a)?'<span class="hdue">enthornen</span>':a.horn==='hl'&&a.sex!=='m'&&isCalf(a)?'<span class="hlos">hornlos</span>':'',a.art&&(misfit(a)||showG)?`<span class="atag art-${a.art}">${artName(a.art)}</span>`:'',
+  const tags=[isNew(a)?'<span class="nmv" title="umgestellt">NEU</span>':'',hornDue(a)?'<span class="hdue">enthornen</span>':hornLos(a)?'<span class="hlos">hornlos</span>':'',a.art&&(misfit(a)||showG)?`<span class="atag art-${a.art}">${artName(a.art)}</span>`:'',
     showG&&g?`<span class="gtag" style="--gc:${esc(g.color)}" title="${esc(g.name)}">${esc(shortG(g.name))}</span>`:'',p?`<span class="plan" title="${esc(p.name)}">→ ${esc(shortG(p.name))}</span>`:''].filter(Boolean);
   return `<div class="an${on?' sel':''}${isNew(a)?' isnew':''}" data-a="${esc(a.id)}">${gsel?`<span class="ack">${on?'✓':''}</span>`:''}<b class="aid${a.zw?' zw':''}">${mainHtml(a)}</b>`+(a.hb&&a.tr?`<span class="gurt" title="Tränke-Gurt">Gurt ${esc(a.tr)}</span>`:'')+
   `<span class="asub"><span class="l1">${subHtml(a)}${a.sex==='m'?' <span class="male" title="männlich">♂</span>':''}${a.note?' <span title="Notiz">✎</span>':''}</span>${tags.length?`<span class="atags">${tags.join('')}</span>`:''}</span>`+
@@ -679,8 +681,9 @@ const ARANK={kalb:1,jv:2,kalbin:3,kuh:4};
 function promote(a,g){if(!g||!g.art)return;if(!a.art){a.art=g.art;return}if(g.art!=='kuh'&&ARANK[g.art]>ARANK[a.art])a.art=g.art}
 // Frisch umgestellt: Markierung für einstellbare Tage
 let neuTage=3;try{const v=parseInt(localStorage.getItem('stallnotizen.neuTage'),10);if(v>=0)neuTage=v}catch(e){}
-function markMoved(a,from){if(from&&from!==a.g){a.mvAt=Date.now();a.mvFrom=from}}
-const mvSnap=a=>[a.mvAt,a.mvFrom],mvBack=(a,s)=>{if(s[0]){a.mvAt=s[0];a.mvFrom=s[1]}else{delete a.mvAt;delete a.mvFrom}};
+// verlässt ein weibliches Kalb die Enthorn-Gruppen, ohne enthornt/hornlos zu sein → bleibt „enthornen“ auch später
+function markMoved(a,from){if(from&&from!==a.g){a.mvAt=Date.now();a.mvFrom=from;if(a.sex!=='m'&&!a.horn&&(grpOf(from)||{}).horn&&!(grpOf(a.g)||{}).horn)a.hornMiss=true}}
+const mvSnap=a=>[a.mvAt,a.mvFrom,a.hornMiss],mvBack=(a,s)=>{if(s[0]){a.mvAt=s[0];a.mvFrom=s[1]}else{delete a.mvAt;delete a.mvFrom}if(s[2])a.hornMiss=true;else delete a.hornMiss};
 const agoTxt=t=>{const d=Math.floor((new Date().setHours(0,0,0,0)-new Date(t).setHours(0,0,0,0))/864e5);return d<=0?'heute':d===1?'gestern':'vor '+d+' Tagen'};
 const isNew=a=>!!(a.mvAt&&neuTage>0&&Date.now()-a.mvAt<neuTage*864e5);
 let gTo=null,gMore=false;
@@ -691,7 +694,7 @@ function nextGroup(id){const i=GD.groups.findIndex(g=>g.id===id),G=GD.groups;if(
 function moveSel(to,plan){const g=grpOf(to);if(!gsel||!gsel.size||!g)return;
   const as=GD.animals.filter(a=>gsel.has(a.id)),prev=as.map(a=>[a,a.g,a.plan]);
   const prevArt=as.map(a=>a.art),prevMv=as.map(mvSnap);as.forEach(a=>{if(plan)a.plan=a.g===to?null:to;else{const f=a.g;a.g=to;a.plan=null;promote(a,g);markMoved(a,f)}});gsel=null;if(rub==='grp')T.value='';gsave();grender();
-  const yg=as.filter(a=>youngBy(a,g)).length;toast(as.length+(as.length===1?' Tier':' Tiere')+(plan?' im Umstellplan → ':' umgestellt → ')+g.name+(yg?' · Achtung: '+yg+(yg===1?' Kalb':' Kälber')+' unter '+g.minD+' Tagen':''),()=>{prev.forEach(([a,og,op],i)=>{a.g=og;a.plan=op;if(prevArt[i])a.art=prevArt[i];else delete a.art;mvBack(a,prevMv[i])});gsave()})}
+  const yg=as.filter(a=>youngBy(a,g)).length;toast(as.length+(as.length===1?' Tier':' Tiere')+(plan?' im Umstellplan → ':' umgestellt → ')+g.name+(yg?' · Achtung: '+yg+(yg===1?' Kalb':' Kälber')+' unter '+g.minD+' Tagen':'')+((k=>k?' · '+k+' noch nicht enthornt':'')(plan?0:as.filter(a=>a.hornMiss&&!a.horn&&!g.horn).length)),()=>{prev.forEach(([a,og,op],i)=>{a.g=og;a.plan=op;if(prevArt[i])a.art=prevArt[i];else delete a.art;mvBack(a,prevMv[i])});gsave()})}
 $('gmove').addEventListener('click',()=>moveSel(gTo,false));
 $('gmark').addEventListener('click',()=>moveSel(gTo,true));
 $('pbanner').addEventListener('click',()=>$('gplan').click());
@@ -713,7 +716,7 @@ function openAnimal(id,g){
   $('atitle').textContent=a?mainId(a)+(a.name?' · '+dname(a):''):'Neues Tier';
   for(const k of ['hb','tr','om','name','born','note'])F(k).value=a?(a[k]||''):'';F('zw').checked=!!(a&&a.zw);F('horn').value=a&&a.horn||'';F('hornAt').value=a&&a.hornAt||'';
   if(!a)F('om').value='AT';
-  F('sex').value=a?(a.sex||'w'):'w';hornUI();F('g').value=a?a.g:g;F('plan').value=a?(a.plan||''):'';
+  F('sex').value=a?(a.sex||'w'):'w';F('g').value=a?a.g:g;F('plan').value=a?(a.plan||''):'';hornUI();
   F('msg').textContent='';F('del').hidden=!a;F('del').textContent='Tier entfernen (z. B. verkauft)';F('notes').hidden=false;
   $('amv').hidden=!(a&&a.mvAt);if(a&&a.mvAt)$('amv').textContent='Umgestellt '+agoTxt(a.mvAt)+' von '+((grpOf(a.mvFrom)||{}).name||'?');
   $('aq').hidden=!a;if(a){const t=grpOf(nextGroup(a.g))||{};$('aqgo').dataset.to=t.id||'';$('aqgo').textContent='→ '+(t.name||'?')+' umstellen';$('aqother').hidden=true;$('aqmore').textContent='▸ andere Gruppe …';$('aqother').innerHTML=mvBtns(a.g)}
@@ -721,7 +724,7 @@ function openAnimal(id,g){
 }
 function quickMove(to){const a=acur,g=grpOf(to);if(!a||!g||to===a.g)return;const before=JSON.parse(JSON.stringify(a));
   F('g').value=to;if(F('plan').value===to)F('plan').value='';const r=saveAnimal();if(!r)return;promote(r,g);gsave();$('adlg').close();clearSearch();grender();
-  toast(mainId(r)+' umgestellt → '+g.name+(youngBy(r,g)?' · Achtung: erst '+ageDays(r.born)+' Tage alt (ab '+g.minD+')':''),()=>{for(const k of Object.keys(r))delete r[k];Object.assign(r,before);gsave()})}
+  toast(mainId(r)+' umgestellt → '+g.name+(youngBy(r,g)?' · Achtung: erst '+ageDays(r.born)+' Tage alt (ab '+g.minD+')':'')+(r.hornMiss&&!r.horn&&!g.horn?' · noch nicht enthornt':''),()=>{for(const k of Object.keys(r))delete r[k];Object.assign(r,before);gsave()})}
 $('aqgo').addEventListener('click',()=>quickMove($('aqgo').dataset.to));
 $('aqmore').addEventListener('click',()=>{const h=$('aqother').hidden;$('aqother').hidden=!h;$('aqmore').textContent=(h?'▾':'▸')+' andere Gruppe …'});
 $('aqother').addEventListener('click',e=>{const b=e.target.closest('[data-to]');if(b&&!b.disabled)quickMove(b.dataset.to)});
@@ -740,8 +743,8 @@ F('save').addEventListener('click',()=>{const n=anew,a=saveAnimal();if(!a)return
 F('cancel').addEventListener('click',()=>$('adlg').close());
 F('g').addEventListener('change',()=>{if(anew){F('art').value=(grpOf(F('g').value)||{}).art||'';F('calved').hidden=F('art').value!=='kalbin'}});
 F('art').addEventListener('change',()=>F('calved').hidden=F('art').value!=='kalbin');
-function hornUI(){F('hornrow').hidden=F('sex').value==='m';F('hornAtl').hidden=F('horn').value!=='e'}
-F('sex').addEventListener('change',hornUI);F('horn').addEventListener('change',()=>{if(F('horn').value==='e'&&!F('hornAt').value)F('hornAt').value=todayISO();hornUI()});
+function hornUI(){F('hornrow').hidden=F('sex').value==='m'||!((grpOf(F('g').value)||{}).horn||(acur&&acur.hornMiss&&!acur.horn));F('hornAtl').hidden=F('horn').value!=='e'}
+F('sex').addEventListener('change',hornUI);F('g').addEventListener('change',hornUI);F('horn').addEventListener('change',()=>{if(F('horn').value==='e'&&!F('hornAt').value)F('hornAt').value=todayISO();hornUI()});
 F('calved').addEventListener('click',()=>{F('art').value='kuh';const a=saveAnimal();if(!a)return;$('adlg').close();clearSearch();grender();toast(mainId(a)+' ist jetzt Kuh',()=>{a.art='kalbin';gsave()})});
 $('aform').addEventListener('submit',e=>e.preventDefault());
 F('del').addEventListener('click',()=>{const a=acur;if(!a)return;
@@ -803,7 +806,7 @@ $('pprint').addEventListener('click',()=>{const map=new Map([...planMap()].map((
 let lG=null;const SNAME={hb:'Halsband-Nr.',om:'Ohrmarke',name:'Name',sex:'Geschlecht',age:'Alter'};
 function openListPrint(gid){lG=gid;const g=grpOf(gid);$('lone').textContent='Nur „'+(g?g.name:'?')+'“';$('lsort').textContent=(SNAME[gsort]||'Alter')+(gdir>0?' aufsteigend':' absteigend');pfRender();$('ldlg').showModal()}
 function printList(gs){const d=new Date(),all=gs.length>1;let tot=0;
-  const hint=a=>{const h=[];if(hornDue(a))h.push('<b>enthornen</b>');else if(a.horn==='hl'&&a.sex!=='m'&&isCalf(a))h.push('hornlos');if(youngBy(a))h.push('<b>erst '+ageDays(a.born)+' Tage</b>');if(a.zw)h.push('<span class="zwt">Zwitter</span>');if(a.sex==='m')h.push('männlich');if(a.art&&misfit(a))h.push(artName(a.art));if(isNew(a))h.push('neu (von '+esc((grpOf(a.mvFrom)||{}).name||'?')+')');if(a.note)h.push(esc(a.note));return h.join(', ')};
+  const hint=a=>{const h=[];if(hornDue(a))h.push('<b>enthornen</b>');else if(hornLos(a))h.push('hornlos');if(youngBy(a))h.push('<b>erst '+ageDays(a.born)+' Tage</b>');if(a.zw)h.push('<span class="zwt">Zwitter</span>');if(a.sex==='m')h.push('männlich');if(a.art&&misfit(a))h.push(artName(a.art));if(isNew(a))h.push('neu (von '+esc((grpOf(a.mvFrom)||{}).name||'?')+')');if(a.note)h.push(esc(a.note));return h.join(', ')};
   let b='';for(const g of gs){const as=GD.animals.filter(a=>a.g===g.id).sort(sorter(gsort,gdir));if(!as.length&&all)continue;tot+=as.length;
     b+=`<div class="pb${as.length>(pQuer?6:10)?' long':''}"><table><thead><tr><th colspan="7" class="ph2"><div style="--gc:${esc(g.color)}">${esc(g.name)}<small>${as.length} ${as.length===1?'Tier':'Tiere'}${g.cap?' · '+g.cap+' Liegeplätze':''}</small></div></th></tr>`+
     `<tr><th>✓</th><th>Nr.</th><th>Ohrmarke</th><th>Name</th><th>Alter</th><th>Geboren</th><th>Hinweis</th></tr></thead><tbody>`+
